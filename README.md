@@ -14,31 +14,7 @@ Every new session starts blank. The agent no longer knows the goal, your correct
 
 ### The pipeline
 
-Indexing runs on your machine when you run `ck index`. The proxy path runs on each prompt.
-
-```mermaid
-flowchart TB
-  subgraph index["ck index · on your machine"]
-    T["Claude Code, Codex and Hermes transcripts"] --> DB[("SQLite<br/>~/.cheatingkit")]
-    DB --> W["MiniLM windows<br/>+ keyword index"]
-    DB --> L["GLiNER 2.5 labels<br/>goal · constraint · correction · decision"]
-  end
-  subgraph proxy["each prompt · local proxy"]
-    P["Your prompt"] --> R{"Router<br/>MiniLM"}
-    R -- "needs no earlier work" --> O["Forwarded unchanged"]
-    R -- "needs earlier work" --> S["Search this folder's sessions<br/>prompt + recent turns<br/>keyword · meaning · shared names"]
-    S --> B["Project brief<br/>newest goal, corrections, limits"]
-    B --> V["Rewriter<br/>e.g. SubQ Savant"]
-    S --> V
-    V --> C{"Local checks<br/>paths, numbers, limits kept?"}
-    C -- "no" --> O
-    C -- "yes" --> F["Original prompt<br/>+ guided version<br/>+ project context<br/>+ transcript paths"]
-  end
-  W -.-> S
-  L -.-> B
-  O --> M["Your model"]
-  F --> M
-```
+<img src="docs/readme/found.jpg" alt="Goal found, corrections found, permission found: the agent continues">
 
 - **Router.** A small local model scores the prompt against example phrases, the way Log's prompt router does. A clear follow-up ("do the same for the other page") goes through the pipeline; a standalone question goes straight on. When it is unsure, or slower than 150 ms, the local rules decide. A prompt the index mostly cannot read, such as heavy typos, goes to the rewrite.
 - **Search.** The prompt and the last few turns, so a short follow-up still finds the earlier work. Keyword, MiniLM, and a vote for messages that name the same files or libraries are combined by evidence fusion.
@@ -75,8 +51,6 @@ Earlier session transcripts you can open for full detail:
 ```
 
 Your words come first and win. The model can open the transcripts itself, so the brief only has to point at them.
-
-<img src="docs/readme/found.jpg" alt="Goal found, corrections found, permission found: the agent continues">
 
 <img src="docs/readme/savant.jpg" alt="SubQ Savant reads the whole history at once, millions of tokens">
 
