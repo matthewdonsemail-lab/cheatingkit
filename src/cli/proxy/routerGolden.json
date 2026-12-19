@@ -1,0 +1,34 @@
+{
+  "context": [
+    "alright so we need to go through and basically make it so we are able to then merge in mandeeps work into main",
+    "apply that same logic into this here so the proxy does the semantic search",
+    "fix that bug from yesterday in the proxy",
+    "keep going on the redesign",
+    "now hook the brief into the forwarding like we discussed",
+    "can you do the same thing for the hermes adapter",
+    "it still does not work after your change",
+    "carry on with the migration",
+    "make the other two match the first one",
+    "use what we built in log for this",
+    "go back to the approach before the refactor",
+    "finish wiring the router into the proxy",
+    "outline those two prs to me before we merge them",
+    "do it the way mandeep did it in the other pr"
+  ],
+  "direct": [
+    "add a unit test for slugify in src/text.ts covering unicode input",
+    "what is a closure in javascript",
+    "thanks that worked",
+    "explain what a junction is on windows",
+    "write a bash one liner that counts lines in all ts files",
+    "what does ERR_DLOPEN_FAILED mean",
+    "rename handleClick to onSubmit in src/form.tsx",
+    "how do i read a file line by line in python",
+    "convert this csv to json",
+    "what is the capital of portugal",
+    "show me how to create a sqlite index",
+    "list the files in the current directory",
+    "format this sql query",
+    "what is the difference between merge and rebase"
+  ]
+}

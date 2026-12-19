@@ -1,0 +1,11 @@
+# Hermes hooks
+
+Hermes has a native plugin boundary with `pre_llm_call` and tool events. CheatingKit's Hermes adapter reads `state.db` for durable session records and uses the plugin for timely context delivery.
+
+## Event flow
+
+Before a model call, the plugin sends session identity, workspace, and current user message to the local context service. The service retrieves prior user goals and corrections, then returns a bounded context pack with source message IDs. After a turn or tool event, the adapter reads new durable rows from `state.db`. Hermes message IDs make replay idempotent.
+
+## Installation
+
+`ck setup` or `ck hooks install` writes a native plugin to `~/.hermes/plugins/cheatingkit` and enables it with `hermes plugins enable cheatingkit`. The plugin calls the same local context command as the other harnesses and returns `{"context": "..."}` from `pre_llm_call`. It delivers context only and does not enforce the [per-message gate](/docs/gate/); enforcement requires the local proxy. If Hermes is not on PATH during installation, run the enable command after installing it. `ck hooks remove` disables and removes the plugin. [Getting started](/docs/getting-started/) shows the installed commands.
