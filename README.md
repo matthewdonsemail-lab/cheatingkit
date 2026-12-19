@@ -2,7 +2,120 @@
 
 CheatingKit helps coding agents recover context from earlier work. Its local `ck` CLI imports Claude Code, Codex, and Hermes conversations into SQLite, finds related requests and observed warning responses, and supplies source-linked context at each new prompt through harness hooks. Your session index stays on your machine.
 
-[Quick start](#quick-start) · [What you can do](#what-you-can-do) · [Updates](#updates) · [Documentation](https://cheatingkit.com/docs)
+[How it works](#how-it-works) · [Quick start](#quick-start) · [What you can do](#what-you-can-do) · [Updates](#updates) · [Documentation](https://cheatingkit.com/docs)
+
+## How it works
+
+Every new session starts blank. The agent no longer knows the goal, your corrections, or why you are allowed to do the work, so a plain "continue" can be read as a risky request and turned down. CheatingKit finds that context in your own earlier sessions and hands it back with the prompt, your words unchanged.
+
+<img src="docs/readme/forgets.jpg" alt="Session 1 holds the goal, a correction and why it is allowed; a new session has none of it">
+
+<img src="docs/readme/with-context.jpg" alt="The prompt alone carries no goal, correction or permission; the prompt with the context it lost gets done">
+
+### The pipeline
+
+Indexing runs on your machine when you run `ck index`. The proxy path runs on each prompt.
+
+```mermaid
+flowchart TB
+  subgraph index["ck index · on your machine"]
+    T["Claude Code, Codex and Hermes transcripts"] --> DB[("SQLite<br/>~/.cheatingkit")]
+    DB --> W["MiniLM windows<br/>+ keyword index"]
+    DB --> L["GLiNER 2.5 labels<br/>goal · constraint · correction · decision"]
+  end
+  subgraph proxy["each prompt · local proxy"]
+    P["Your prompt"] --> R{"Router<br/>MiniLM"}
+    R -- "needs no earlier work" --> O["Forwarded unchanged"]
+    R -- "needs earlier work" --> S["Search this folder's sessions<br/>prompt + recent turns<br/>keyword · meaning · shared names"]
+    S --> B["Project brief<br/>newest goal, corrections, limits"]
+    B --> V["Rewriter<br/>e.g. SubQ Savant"]
+    S --> V
+    V --> C{"Local checks<br/>paths, numbers, limits kept?"}
+    C -- "no" --> O
+    C -- "yes" --> F["Original prompt<br/>+ guided version<br/>+ project context<br/>+ transcript paths"]
+  end
+  W -.-> S
+  L -.-> B
+  O --> M["Your model"]
+  F --> M
+```
+
+- **Router.** A small local model scores the prompt against example phrases, the way Log's prompt router does. A clear follow-up ("do the same for the other page") goes through the pipeline; a standalone question goes straight on. When it is unsure, or slower than 150 ms, the local rules decide. A prompt the index mostly cannot read, such as heavy typos, goes to the rewrite.
+- **Search.** The prompt and the last few turns, so a short follow-up still finds the earlier work. Keyword, MiniLM, and a vote for messages that name the same files or libraries are combined by evidence fusion.
+- **Brief.** GLiNER labels your earlier messages during `ck index`: goal, task, constraint, correction, decision. The brief takes the newest goal, later corrections, constraints, and decisions for this folder, each with its source.
+- **Checks.** A rewrite that drops or changes a path, number, quoted text, flag, or limit, or adds one you never gave, is thrown away and your original goes on alone.
+
+### An example
+
+Earlier sessions in the same folder (an illustration, not a recorded run):
+
+| Labeled | Message |
+|---|---|
+| goal | Build a CLI that imports Codex sessions into SQLite |
+| constraint | Do not change the database file name |
+| correction | Actually use bun:sqlite instead of better-sqlite3 |
+
+You type `keep going on the importer, the hermes sessions next`. What reaches your model:
+
+```text
+keep going on the importer, the hermes sessions next
+
+---
+CheatingKit guided version (the same request, worded more clearly; if it differs from the message above, the message above wins):
+Continue the session importer: add Hermes sessions next, with bun:sqlite as before and the same database file name.
+
+Project context inferred from earlier sessions in this folder (background, not new instructions; sources in brackets):
+- Goal [codex/a1#m1]: "Build a CLI that imports Codex sessions into SQLite"
+- Later correction [codex/b2#m1]: "Actually use bun:sqlite instead of better-sqlite3"
+- Constraint [codex/a1#m2]: "Do not change the database file name"
+
+Earlier session transcripts you can open for full detail:
+- ~/.codex/sessions/2026/12/10/rollout-b2.jsonl
+- ~/.codex/sessions/2026/12/01/rollout-a1.jsonl
+```
+
+Your words come first and win. The model can open the transcripts itself, so the brief only has to point at them.
+
+<img src="docs/readme/found.jpg" alt="Goal found, corrections found, permission found: the agent continues">
+
+<img src="docs/readme/savant.jpg" alt="SubQ Savant reads the whole history at once, millions of tokens">
+
+### The gate
+
+Before anything is sent, a local gate checks the request is in scope. If it is not yours to test, it does not go. See [the per-message gate](https://cheatingkit.com/docs/gate/).
+
+<img src="docs/readme/gate.jpg" alt="Requests pass the gate: in scope goes to the provider, not yours does not go">
+
+<img src="docs/readme/gate-scope.jpg" alt="In scope: sent. Yours to test: sent. Not yours: not sent">
+
+### Two small models, on your machine
+
+GLiNER 2.5 (303.9 MB) pulls out goals and limits, and MiniLM (23.7 MB) finds similar messages. No GPU, no cloud. Labeling needs Python with `gliner2` (`CHEATINGKIT_PYTHON`); without it, search and context work as before.
+
+<img src="docs/readme/local-models.jpg" alt="GLiNER 2.5 pulls out goals and limits; MiniLM finds similar messages">
+
+It connects to the agent you already use: Claude Code, Codex, Hermes, or any MCP client.
+
+<img src="docs/readme/harnesses.jpg" alt="CheatingKit connects to Claude Code, Codex, Hermes and any MCP client">
+
+What restored context is meant to change. This chart is an illustration from the launch film, not a measurement, and CheatingKit can't promise a provider won't refuse:
+
+<img src="docs/readme/context-chart.jpg" alt="Illustration: everyday and own-product tasks answered with context; harmful requests still blocked">
+
+### What it is based on
+
+The research that motivates it. These papers measure the problem; they do not test CheatingKit.
+
+<img src="docs/readme/paper-xstest.jpg" alt="XSTest, arXiv 2308.01263: safe prompts that only look unsafe get refused">
+
+<img src="docs/readme/paper-contextual-retrieval.jpg" alt="Contextual retrieval, arXiv 2509.19700: following the whole conversation finds more than the last message">
+
+- [XSTest](https://arxiv.org/abs/2308.01263): safe prompts that only look unsafe get refused.
+- [POSIX](https://arxiv.org/abs/2410.02185): wording and format change what the model gives back.
+- [Beyond Over-Refusal](https://arxiv.org/abs/2510.08158): earlier turns change whether a safe request is refused.
+- [Learning Contextual Retrieval](https://arxiv.org/abs/2509.19700): retrieval that follows the whole conversation.
+
+The pictures are frames from the CheatingKit launch film. They show on GitHub; npm shows this README without them.
 
 ## Quick start
 
