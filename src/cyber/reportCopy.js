@@ -5,6 +5,7 @@ export const page = {
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Did we contact you?',
+  check: 'Check your app',
 }
 
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']

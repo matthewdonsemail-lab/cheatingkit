@@ -6,22 +6,17 @@ import { getSession } from './reportApi.js'
 import { page } from './reportCopy.js'
 import PeopleScene from './PeopleScene.jsx'
 import ReportWizard from './ReportWizard.jsx'
+import { SiteHeader } from './SiteChrome.jsx'
 
 export default function BreachPage() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => window.location.hash === '#open')
   const [session, setSession] = useState({})
   useEffect(() => { getSession().then(setSession, () => {}) }, [])
   const label = session.signedIn ? page.resume : page.open
 
   return (
     <div className="home breach">
-      <header className="site-header">
-        <div className="header-bar">
-          <a href="/" className="wordmark" aria-label="BreachKit home">breachkit</a>
-          <span />
-          <div className="header-actions"><Button href="/#contacted" tone="outline">Did we contact you?</Button></div>
-        </div>
-      </header>
+      <SiteHeader action={<button type="button" className="button button-solid" onClick={() => setOpen(true)}>{session.signedIn ? page.resume : page.check}</button>} />
       <main id="content">
         <Hero title={page.title} body={page.body} scene={<PeopleScene tall={0.3} />}>
           <button type="button" className="button button-solid" onClick={() => setOpen(true)}>{label}<Arrow /></button>
