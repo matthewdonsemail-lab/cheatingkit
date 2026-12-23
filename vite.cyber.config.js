@@ -22,7 +22,11 @@ export default defineConfig(({ command }) => ({
     {
       name: 'cyber-fonts',
       apply: 'build',
-      closeBundle: () => cpSync(resolve(here, 'public', fonts), resolve(here, 'dist-cyber', fonts), { recursive: true }),
+      closeBundle: () => {
+        const out = resolve(here, 'dist-cyber')
+        cpSync(resolve(here, 'public', fonts), resolve(out, fonts), { recursive: true })
+        cpSync(resolve(here, 'cyber/og.png'), resolve(out, 'og.png'))
+      },
     },
   ],
 }))
