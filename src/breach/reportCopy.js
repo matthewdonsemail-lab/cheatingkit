@@ -1,13 +1,13 @@
 // Every word on the breach-exposure report page.
 export const page = {
   title: ['Did we', 'contact you?'],
-  body: 'Then we found some of your team **exposed in a known data breach**. Open your report with your website and the code in our message.',
+  body: 'If we sent you a **one-time code**, use it here with your website to open your report. Only your company’s results are in it.',
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Check with us',
 }
 
-// Two steps: give your details, then read your report. The exposure is already found, so there is no
+// Two steps: give your details, then read your report. The check has already run, so there is no
 // live "run" step as the cyber report has.
 export const stages = ['Your details', 'Your report']
 

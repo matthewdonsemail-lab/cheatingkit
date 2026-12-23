@@ -19,7 +19,7 @@ export default function BreachPage() {
         <div className="header-bar">
           <a href="/" className="wordmark" aria-label="BreachKit home">breachkit</a>
           <span />
-          <div className="header-actions"><Button href="https://cheatingkit.com/#contacted" tone="outline">Did we contact you?</Button></div>
+          <div className="header-actions"><Button href="/#contacted" tone="outline">Did we contact you?</Button></div>
         </div>
       </header>
       <main id="content">
