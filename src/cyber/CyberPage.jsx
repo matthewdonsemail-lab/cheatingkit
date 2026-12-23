@@ -53,7 +53,7 @@ export default function CyberPage() {
           <button type="button" className="button button-solid" onClick={() => setOpen(true)}>{label}<Arrow /></button>
           <Button href="#contacted" tone="outline">{page.ask}</Button>
         </Hero>
-        <FundLogos />
+        <FundLogos label="Backers of companies we’ve found issues in" />
         <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawSlices} weak={weak} />
         <InsideBox id="why" content={partners} />
         <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} at={points} />
