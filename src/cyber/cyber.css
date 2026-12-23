@@ -1,3 +1,40 @@
+/* CyberKit is orange. The same orange is in main.jsx for the canvases. */
+:root { --accent: #ff8a3d; --focus: #ff8a3d; --accent-deep: #43240f; --accent-dim: #2a1a10; --accent-ink: #110f0d; }
+
+/* The app picture. --u matches u in AppScene.jsx, and the window is 84 by 50 of them. */
+.app-scene { position: relative; width: 100%; height: 100%; container-type: size; }
+.app-scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.app-cards { --u: min(1cqh, 1.12cqw); --at: var(--mid); --middle: max(var(--at) * 100cqh, 25 * var(--u) + 84px); position: absolute; inset: 0; overflow: hidden; }
+.home .app-name { position: absolute; top: calc(var(--middle) - 22 * var(--u)); left: 50%; padding: .2em .6em; background: var(--ink); color: var(--paper); font: 400 clamp(.625rem, calc(1.6 * var(--u)), .875rem)/1 var(--font-mono); translate: -50% -50%; }
+.app-card { --gap: calc(50cqw - 42 * var(--u)); position: absolute; top: calc(var(--middle) + var(--line) * var(--u)); width: min(15rem, var(--gap) - 4rem); border: 1px solid #484848; background: #0c0c0cf2; translate: 0 -50%; animation: mark .35s steps(4) both; }
+.app-card::before { position: absolute; top: 50%; right: 100%; width: 2.25rem; height: 2px; background: var(--paper); content: ""; }
+.app-card.is-critical { left: calc(100cqw - var(--gap) + 2rem); border-color: var(--accent); }
+.app-card.is-critical::before { background: var(--accent); }
+.app-card:not(.is-critical) { right: calc(100cqw - var(--gap) + 2rem); }
+.app-card:not(.is-critical)::before { right: auto; left: 100%; }
+.app-card small { display: block; padding: .5rem .8rem; border-bottom: 1px solid #303030; color: var(--accent); font: 700 .75rem/1.2 var(--font-mono); }
+.app-card.is-critical small { background: var(--accent); color: var(--ink); font-size: .9375rem; }
+.app-card b { display: block; padding: .7rem .8rem 0; font-size: .9375rem; line-height: 1.3; }
+.home .app-card dl { margin: 0; padding: .45rem .8rem .65rem; }
+.app-card dl div { display: flex; justify-content: space-between; gap: .75rem; padding-block: .2rem; font-size: .8125rem; line-height: 1.35; }
+.app-card dt { color: var(--soft); }
+.home .app-card dd { margin: 0; text-align: right; }
+@container (max-aspect-ratio: 1/1) { .app-cards { --at: var(--tall); } }
+/* No room at the sides: only the critical one, under the window. */
+@container (max-width: 68rem) {
+  .app-card:not(.is-critical) { display: none; }
+  .app-card.is-critical { top: calc(var(--middle) + 27 * var(--u)); left: 50%; width: min(17rem, 88cqw); translate: -50% 0; }
+  .app-card.is-critical::before { top: auto; right: 24%; bottom: 100%; width: 2px; height: calc(12 * var(--u)); }
+}
+/* No room under it either, once the headline is there. */
+@container (max-width: 68rem) and ((min-aspect-ratio: 1/1) or (max-height: 48rem)) { .hero-scene .app-card.is-critical { display: none; } }
+/* The wizard's short strip on a phone has its own card. */
+@container (max-width: 44rem) and (min-aspect-ratio: 1/1) { .app-card.is-critical { display: none; } }
+
+/* The picture is the point here, so the hero's fade starts below it. */
+.cyber .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 64%, #0c0c0ce6 80%, var(--ink)); }
+@media (max-width: 60rem) { .cyber .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 54%, #0c0c0ce6 66%, var(--ink)); } }
+
 /* The report wizard. Colours, type, buttons, scenes and cards come from site.css. */
 .cyber .wizard { flex-direction: column; width: min(70rem, calc(100% - 2rem)); max-width: none; height: min(44rem, calc(100dvh - 2rem)); max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid #383838; background: var(--ink); color: var(--paper); }
 .cyber .wizard[open] { display: flex; }
@@ -75,14 +112,14 @@
 .cyber .wizard-copy .install-command { min-width: 0; margin: 0; border: 1px solid #383838; background: var(--panel); }
 .cyber .wizard-text p.wizard-problem { padding: .85rem 1rem; border: 1px solid var(--paper); color: var(--paper); }
 
-.cyber .days { flex: none; }
-.cyber .days-bars { height: 8.5rem; }
+.cyber .wizard .days { flex: none; }
+.cyber .wizard .days-bars { height: 8.5rem; }
 .day-hits { position: absolute; inset: 0; display: grid; gap: clamp(.25rem, .9vw, .8rem); padding-inline: 1rem; }
 .day-hits button { padding: 0; border: 0; background: none; cursor: default; }
 .day-hits button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.cyber .days .is-shown :is(.day-cap, .day-hot) { background: var(--paper); }
-.cyber .days .is-shown .day-base { background: #383838; }
-.cyber .days.is-found .is-hot.is-shown .day-hot { background: var(--accent); }
+.cyber .wizard .days .is-shown :is(.day-cap, .day-hot) { background: var(--paper); }
+.cyber .wizard .days .is-shown .day-base { background: #383838; }
+.cyber .wizard .days.is-found .is-hot.is-shown .day-hot { background: var(--accent); }
 .cyber .wizard-text .is-open .days-bars p { visibility: hidden; }
 .day-tip { position: absolute; z-index: 2; top: calc(100% + 2.5rem); left: clamp(0px, calc(1rem + (100% - 2rem) * var(--at) - 9.5rem), 100% - 19rem); width: 19rem; border: 1px solid #484848; background: var(--panel); pointer-events: none; }
 .day-tip-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .25rem 1rem; padding: 1.1rem 1.25rem; color: var(--paper); font-size: .9375rem; font-weight: 500; line-height: 1.35; }
@@ -132,4 +169,34 @@
   .wizard-bar .header-actions .button > span:not(.pixel-icon) { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
   .send-menu { right: -3.25rem; width: min(19rem, calc(100vw - 2.5rem)); }
   .cyber > .site-header .header-actions .button { display: none; }
+}
+
+/* Going into a file, and the radar. */
+.dive { display: grid; grid-template-columns: 1.7fr 1fr; border-top: 1px solid #303030; }
+.dive canvas { display: block; width: 100%; height: 31rem; background: #0c0c0c; }
+.dive ol { display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; border-left: 1px solid #303030; }
+.dive li { display: grid; gap: .35rem; margin-left: calc(var(--n) * 1.1rem); padding: .9rem 1rem; border-left: 2px solid #303030; color: #6b6b6b; transition: color .3s, border-color .3s, background .3s; }
+.dive li b { font: 700 1.0625rem/1.2 var(--font-mono); letter-spacing: -.03em; }
+.dive li span { font-size: .9375rem; line-height: 1.4; }
+.dive .is-done { border-color: var(--soft); color: var(--soft); }
+.dive .is-on { border-color: var(--accent); background: #1c1c1c; color: var(--paper); }
+.radar { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 2rem; padding: 2rem; border: 1px solid #303030; background: #101010; }
+.radar canvas { display: block; width: 100%; height: 34rem; }
+.radar li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid #303030; }
+.radar li b { font: 700 1.0625rem/1.3 var(--font-mono); letter-spacing: -.03em; }
+.radar li span { color: var(--soft); }
+.radar .is-critical :is(b, span) { color: var(--accent); }
+@media (max-width: 60rem) {
+  .dive, .radar { grid-template-columns: 1fr; }
+  .dive canvas { height: 21rem; }
+  .dive ol { padding: 1rem; border-left: 0; border-top: 1px solid #303030; }
+  .dive li { margin-left: calc(var(--n) * .6rem); padding: .6rem .75rem; }
+  .radar { gap: 1rem; padding: 1rem; }
+  .radar canvas { height: 20rem; }
+}
+/* The see-through box's labels. */
+.home.cyber .globe-note { top: 6%; }
+.home.cyber .globe-note + .globe-note { top: 46%; }
+@media (max-width: 60rem) {
+  .home.cyber .globe-note, .home.cyber .globe-note + .globe-note { top: auto; bottom: 1rem; width: 48%; }
 }

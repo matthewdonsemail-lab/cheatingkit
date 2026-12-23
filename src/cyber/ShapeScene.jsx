@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react'
 import { drawContact } from '../components/contactScene.js'
 import SceneCards from '../components/SceneCards.jsx'
 import { useCanvasLoop } from '../components/useCanvasLoop.js'
-import VaultScene from '../components/VaultScene.jsx'
+import AppScene from './AppScene.jsx'
 
 // The landing's "Did we contact you?" blocks, by the name of the shape they make.
 const SHAPES = { app: 0, message: 1, report: 2, shield: 3 }
@@ -29,7 +29,7 @@ function Blocks({ shape }) {
 export default function ShapeScene({ shape, card }) {
   return (
     <div className="work-view wizard-scene" aria-hidden="true">
-      {shape === 'vault' ? <VaultScene /> : <Blocks shape={shape} />}
+      {shape === 'open' ? <AppScene mid={0.62} tall={0.36} /> : <Blocks shape={shape} />}
       {card && <SceneCards key={card.title} cards={[card]} beat={card.rows.length + 1} />}
     </div>
   )

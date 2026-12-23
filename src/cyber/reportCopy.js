@@ -1,10 +1,10 @@
 // Every word on the report page.
 export const page = {
-  title: ['Did we', 'contact you?'],
-  body: 'Then we **found a security problem** in your software. Open your report with your website and the code in our message.',
+  title: ['We open your app.', 'You fix it first.'],
+  body: 'CyberKit takes apart the app you ship, finds the ==security problems inside== and gives you **the exact place and the fix**.',
   open: 'Open your report',
   resume: 'Back to your report',
-  ask: 'Check with us',
+  ask: 'Did we contact you?',
 }
 
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']

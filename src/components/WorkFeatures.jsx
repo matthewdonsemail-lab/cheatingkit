@@ -14,7 +14,8 @@ const clamp = (n, low, high) => Math.min(high, Math.max(low, n))
 
 // The stage stays in view. Scrolling moves the object through every step and
 // turns it into the next one, so scrolling back plays it in reverse.
-export default function WorkFeatures({ id, items, label }) {
+// A sister site passes its own cards, scene and label points.
+export default function WorkFeatures({ id, items, label, cards = workCards, scene = drawWork, at = points }) {
   const section = useRef(null)
   const canvas = useRef(null)
   const bars = useRef(null)
@@ -30,14 +31,14 @@ export default function WorkFeatures({ id, items, label }) {
       const local = place - story
       const through = clamp(local / STEPS, 0, 0.9999) * 4
       const m = story < last ? clamp((local - STEPS) / (1 - STEPS), 0, 1) : 0
-      drawWork(ctx, w, h, story, Math.floor(through), through % 1, m, now)
+      scene(ctx, w, h, story, Math.floor(through), through % 1, m, now)
 
       const next = m > 0.5
       const view = { shown: story + next, step: next ? 0 : Math.floor(through), moving: m > 0, beat: m > 0 ? 0 : beatAt(through % 1, 0.08, 0.17) }
       bars.current.style.setProperty('--through', next ? 0 : through)
       setView((old) => (old.shown === view.shown && old.step === view.step && old.moving === view.moving && old.beat === view.beat ? old : view))
     }
-  }, [last, placeAt])
+  }, [last, placeAt, scene])
   useCanvasLoop(canvas, draw, { scale: 1 / 3, fps: 24, followScroll: true })
 
   const goTo = (index) => {
@@ -63,8 +64,8 @@ export default function WorkFeatures({ id, items, label }) {
           <div className="work-scene" aria-hidden="true">
             <div className="work-view">
               <canvas ref={canvas} />
-              {note && !moving && <p key={`${shown}${step}`} className={`work-note is-${note.at}`} style={{ left: `${points[note.at][0]}%`, top: `${points[note.at][1]}%` }}>{note.text}</p>}
-              <SceneCards key={`cards${shown}${step}`} cards={workCards[shown][step]} beat={beat} />
+              {note && !moving && <p key={`${shown}${step}`} className={`work-note is-${note.at}`} style={{ left: `${at[note.at][0]}%`, top: `${at[note.at][1]}%` }}>{note.text}</p>}
+              <SceneCards key={`cards${shown}${step}`} cards={cards[shown][step]} beat={beat} />
             </div>
             <div className="work-caption">
               <div className="work-steps" ref={bars}>{[0, 1, 2, 3].map((n) => <i key={n} style={{ '--n': n }} />)}</div>

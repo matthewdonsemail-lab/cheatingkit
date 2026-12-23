@@ -4,8 +4,8 @@ import Button from './Button.jsx'
 import Solid from './Solid.jsx'
 import Visual from './visuals/Visual.jsx'
 
-export default function OpenSource({ id }) {
-  const { title, body, reasons, cta, href } = openSource
+export default function OpenSource({ id, content = openSource }) {
+  const { title, body, reasons, cta, href } = content
   return (
     <Visual id={id} title={title} body={body}>
       <ul className="reasons">
@@ -13,7 +13,7 @@ export default function OpenSource({ id }) {
           <li key={name}><span className="tile"><Solid id={shape} /></span><h3>{name}</h3><p>{rich(text)}</p></li>
         ))}
       </ul>
-      <Button href={href} arrow>{cta}</Button>
+      {cta && <Button href={href} arrow>{cta}</Button>}
     </Visual>
   )
 }

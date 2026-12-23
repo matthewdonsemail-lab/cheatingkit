@@ -18,15 +18,23 @@ const HIDE = 2.6
 const CLICK = 5.6
 const END = 9.8
 
-export default function ReportView() {
+const site = {
+  id: 'disclosure', title: 'What we publish.',
+  body: 'We found a flaw in a sample company’s updater and wrote it up. The public and the company read the same report, but **not the same details**.',
+  options: ['Public', 'The team'], held: 'Held back', rows, now,
+}
+
+// rows: [term, text, covered until the second reader]
+export default function ReportView({ content = site }) {
+  const { rows, now } = content
   const { ref, t, seek } = useTimeline(END)
   const open = t >= CLICK
   let secrets = 0
   return (
-    <Visual id="disclosure" title="What we publish." body="We found a flaw in a sample company’s updater and wrote it up. The public and the company read the same report, but **not the same details**.">
+    <Visual id={content.id} title={content.title} body={content.body}>
       <Frame now={now} step={open ? 1 : 0} frameRef={ref}>
         <div className="report">
-          <Switch label="Who is reading" options={['Public', 'The team']} value={open ? 1 : 0} onChange={(index) => (index ? seek(CLICK, END - 0.5) : seek(HIDE - 0.2, CLICK - 1.4))}>
+          <Switch label="Who is reading" options={content.options} value={open ? 1 : 0} onChange={(index) => (index ? seek(CLICK, END - 0.5) : seek(HIDE - 0.2, CLICK - 1.4))}>
             <Pointer t={t} show={CLICK - 1.2} click={CLICK} from={[230, 420]} to={[76, 55]} />
           </Switch>
           <dl>
@@ -43,7 +51,7 @@ export default function ReportView() {
                       <Typed text={text} t={t} at={0.2 + index * 0.22} speed={44} />
                       {secret && <i className="cover" style={{ clipPath: `inset(0 ${(1 - cover) * 100}% 0 ${lift * 100}%)` }} />}
                     </span>
-                    {secret && <small className={hidden ? 'is-in' : undefined}>Held back</small>}
+                    {secret && <small className={hidden ? 'is-in' : undefined}>{content.held}</small>}
                   </dd>
                 </div>
               )

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { hash } from './dither.js'
+import { accent, hash } from './dither.js'
 import { useCanvasLoop } from './useCanvasLoop.js'
 
 // Columns of green climbing out of the black.
@@ -10,9 +10,9 @@ function drawRise(ctx, w, h, t) {
   for (let i = 0; i < count; i++) {
     const top = h * (0.12 + hash(i, 2) * 0.5 + Math.sin(t * (0.5 + hash(i, 4) * 0.7) + hash(i, 6) * 6) * 0.1)
     const fade = ctx.createLinearGradient(0, top, 0, h)
-    fade.addColorStop(0, '#54d48300')
-    fade.addColorStop(0.75, '#54d483cc')
-    fade.addColorStop(1, '#54d483')
+    fade.addColorStop(0, accent('00'))
+    fade.addColorStop(0.75, accent('cc'))
+    fade.addColorStop(1, accent())
     ctx.fillStyle = fade
     ctx.fillRect(Math.floor(i * wide), top, Math.ceil(wide), h - top)
   }
@@ -42,11 +42,11 @@ function drawTunnel(ctx, w, h, t) {
   ctx.globalAlpha = 1
 }
 
-export default function GreenEnding({ id, title, body, ticker, children }) {
+export default function GreenEnding({ id, title, body, ticker, children, below = drawRise, screen = drawTunnel }) {
   const rise = useRef(null)
   const tunnel = useRef(null)
-  useCanvasLoop(rise, drawRise)
-  useCanvasLoop(tunnel, drawTunnel)
+  useCanvasLoop(rise, below)
+  useCanvasLoop(tunnel, screen)
   return (
     <section className="ending" id={id}>
       <canvas ref={rise} className="ending-rise" aria-hidden="true" />
