@@ -6,7 +6,20 @@ export const INK = [12, 12, 12]
 export const STEEL = [72, 72, 72]
 export const ASH = [140, 140, 140]
 export const PAPER = [250, 250, 250]
-export const GREEN = [84, 212, 131]
+export const GREEN = [84, 212, 131] // the accent; a sister site changes it with tint()
+
+// Each product has its own accent on the same black: CheatingKit green, BreachKit blue, CyberKit orange.
+// Call once, before the first render. The CSS half is --accent.
+export const tint = (rgb) => {
+  GREEN.splice(0, 3, ...rgb)
+  const mix = (from, to, k) => css(from.map((n, i) => Math.round(n + (to[i] - n) * k)))
+  SHADES.splice(0, 7, ...[0.02, 0.1, 0.2, 0.36, 0.62, 1].map((k) => mix(INK, rgb, k)), mix(rgb, PAPER, 0.6))
+}
+const css = (rgb) => `#${rgb.map((n) => n.toString(16).padStart(2, '0')).join('')}`
+// The accent as a CSS colour, for canvases that aren't dithered. alpha: two hex digits.
+export const accent = (alpha = '') => css(GREEN) + alpha
+// The accent from nearly black to nearly white.
+export const SHADES = ['#0f1311', '#14241b', '#1b3a28', '#27593b', '#368a58', '#54d483', '#b9f0cd']
 
 export const hash = (x, y) => {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453

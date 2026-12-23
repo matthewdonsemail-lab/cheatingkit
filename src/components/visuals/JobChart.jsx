@@ -9,13 +9,20 @@ const days = [
 ]
 const HOT = days.findIndex((day) => day.hot)
 
-export default function JobChart() {
+const job = {
+  id: 'days', title: 'A review, day by day.',
+  body: 'Each bar is one day of a sample job, and how much we looked through. **Day 8** is when the problem turned up.',
+  label: 'Thirteen bars, one for each day of a sample job. Day eight stands out: that is when the problem was found.',
+  found: 'Day 8: found it',
+}
+
+export default function JobChart({ content = job }) {
   const { ref, t } = useTimeline(10)
   const look = Math.min(HOT, Math.floor((t - 2.1) / 0.28))
   const found = t > 2.1 + HOT * 0.28 + 0.3
   return (
-    <Visual id="days" title="A review, day by day." body="Each bar is one day of a sample job, and how much we looked through. **Day 8** is when the problem turned up.">
-      <div className={`days${found ? ' is-found' : ''}`} ref={ref} role="img" aria-label="Thirteen bars, one for each day of a sample job. Day eight stands out: that is when the problem was found.">
+    <Visual id={content.id} title={content.title} body={content.body}>
+      <div className={`days${found ? ' is-found' : ''}`} ref={ref} role="img" aria-label={content.label}>
         <div className="days-bars">
           {days.map(({ base, mid, cap, top, hot }, index) => (
             <div key={index} className={`${t > 2.1 && look === index && !found ? 'is-looking' : ''}${hot ? ' is-hot' : ''}`} style={{ transform: `scaleY(${ramp(t, 0.25 + index * 0.09, 0.9)})` }}>
@@ -26,7 +33,7 @@ export default function JobChart() {
               <i className="day-base" style={{ height: `${base * 2.4}px` }} />
             </div>
           ))}
-          <p style={{ '--at': (HOT + 0.5) / days.length }}>Day {HOT + 1}: found it</p>
+          <p style={{ '--at': (HOT + 0.5) / days.length }}>{content.found}</p>
         </div>
         <div className="days-axis" aria-hidden="true">{days.map((_, index) => <span key={index}>{index + 1}</span>)}</div>
       </div>

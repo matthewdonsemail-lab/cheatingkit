@@ -1,9 +1,9 @@
 import { rich } from './rich.jsx'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import { partners } from '../data/team.js'
 import { land } from '../data/land.js'
 import Button from './Button.jsx'
-import { ASH, dither, GREEN, STEEL } from './dither.js'
+import { accent, ASH, dither, GREEN, STEEL } from './dither.js'
 import { useCanvasLoop } from './useCanvasLoop.js'
 
 const { PI, sin, cos, asin, atan2, sqrt, floor, max, abs, acos } = Math
@@ -65,7 +65,7 @@ function drawGlobe(ctx, w, h, t) {
     arc.forEach((point, n) => {
       const [x, y, z] = place(point)
       if (z < 0.02 && sqrt((x - cx) ** 2 + (y - cy) ** 2) < r) return
-      ctx.fillStyle = n <= head && n > head - 9 ? '#fafafa' : '#54d483'
+      ctx.fillStyle = n <= head && n > head - 9 ? '#fafafa' : accent()
       ctx.fillRect(floor(x), floor(y), n <= head && n > head - 9 ? 2 : 1, n <= head && n > head - 9 ? 2 : 1)
     })
     for (const end of [arc[0], arc[40]]) {
@@ -73,7 +73,7 @@ function drawGlobe(ctx, w, h, t) {
       if (z < 0.05) continue
       ctx.fillStyle = '#0c0c0c'
       ctx.fillRect(floor(x) - 4, floor(y) - 4, 9, 9)
-      ctx.fillStyle = '#54d483'
+      ctx.fillStyle = accent()
       ctx.fillRect(floor(x) - 3, floor(y) - 3, 7, 7)
       ctx.fillStyle = '#0c0c0c'
       ctx.fillRect(floor(x) - 1, floor(y) - 1, 3, 3)
@@ -81,11 +81,10 @@ function drawGlobe(ctx, w, h, t) {
   })
 }
 
-export default function TeamGlobe({ id }) {
+export default function TeamGlobe({ id, content = partners, scene = drawGlobe }) {
   const ref = useRef(null)
-  const draw = useMemo(() => drawGlobe, [])
-  useCanvasLoop(ref, draw, { scale: 1 / 3, fps: 18 })
-  const { title, body, notes, points, cta, href } = partners
+  useCanvasLoop(ref, scene, { scale: 1 / 3, fps: 18 })
+  const { title, body, notes, points, cta, href } = content
   return (
     <section className="globe" id={id}>
       <div className="wrap">

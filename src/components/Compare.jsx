@@ -31,20 +31,20 @@ function Field({ draw }) {
   return <canvas ref={ref} aria-hidden="true" />
 }
 
-export default function Compare({ id }) {
+export default function Compare({ id, content = compare, messyScene = drawNoise, clearScene = drawCalm }) {
   const { ref, t } = useTimeline(10)
-  const { title, body, messy, clear } = compare
+  const { title, body, messy, clear } = content
   return (
     <section className="wrap compare" id={id}>
       <header><h2>{title}</h2><p>{rich(body)}</p></header>
       <div className="compare-sides handles" ref={ref}>
         <div className="compare-messy">
-          <Field draw={drawNoise} />
+          <Field draw={messyScene} />
           <h3>{messy.title}</h3>
           <ul>{messy.notes.map((note, index) => <li key={note} className={t > 0.4 + index * 0.55 ? 'is-in' : undefined} style={{ '--n': index }}>{note}</li>)}</ul>
         </div>
         <div className="compare-clear">
-          <Field draw={drawCalm} />
+          <Field draw={clearScene} />
           <h3>{clear.title}</h3>
           <ul>
             {clear.notes.map((note, index) => (

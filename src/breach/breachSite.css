@@ -1,0 +1,75 @@
+/* The BreachKit site: its footer and its picture. Everything else is the landing’s own styles. */
+/* footer */
+.breach-footer { border-top: 1px solid #1f1f1f; margin-top: 2rem; padding-block: 3.5rem; }
+.breach-footer .footer-inner { display: flex; flex-wrap: wrap; gap: 2.5rem 4rem; justify-content: space-between; }
+.breach-footer .wordmark { font: 700 1.125rem/1 var(--font-mono); letter-spacing: -.06em; color: var(--paper); }
+.breach-footer .footer-cols { display: flex; flex-wrap: wrap; gap: 2.5rem 4rem; }
+.breach-footer h2 { margin: 0 0 .9rem; color: var(--soft); font-size: .8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.breach-footer ul { display: grid; gap: .6rem; }
+.breach-footer a { color: var(--grey); font-size: .95rem; }
+.breach-footer a:hover { color: var(--paper); }
+
+/* The team picture. --u matches u in PeopleScene.jsx. */
+.people-scene { position: relative; width: 100%; height: 100%; container-type: size; }
+.people-scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.people-marks { --u: min(1cqh, .85cqw); --at: var(--mid); position: absolute; inset: 0; overflow: hidden; }
+.people-marks > div { position: absolute; top: calc(var(--at) * 100cqh + var(--y) * var(--u)); left: calc(50cqw + var(--x) * var(--u)); animation: mark .35s steps(4) both; }
+.people-marks i { --c: linear-gradient(var(--paper), var(--paper)); position: absolute; width: calc(17 * var(--s) * var(--u)); aspect-ratio: 1; translate: -50% -50%; background: var(--c) 0 0 / 10px 2px, var(--c) 0 0 / 2px 10px, var(--c) 100% 0 / 10px 2px, var(--c) 100% 0 / 2px 10px, var(--c) 0 100% / 10px 2px, var(--c) 0 100% / 2px 10px, var(--c) 100% 100% / 10px 2px, var(--c) 100% 100% / 2px 10px; background-repeat: no-repeat; }
+.people-marks span { position: absolute; top: calc(11 * var(--s) * var(--u)); display: flex; gap: .6rem; padding: .4rem .6rem; translate: -50% 0; background: var(--paper); color: var(--ink); font: 400 .8125rem/1 var(--font-mono); white-space: nowrap; }
+.people-marks b { font-weight: 700; }
+@container (max-aspect-ratio: 1/1) { .people-marks { --at: var(--tall); } }
+@container (max-width: 44rem) { .people-marks .is-edge span { display: none; } .people-marks span { gap: .4rem; padding: .3rem .4rem; font-size: .6875rem; } }
+
+/* The picture is the point here, so the hero's fade starts below it. */
+.breach .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 18%, #0c0c0c00 55%, #0c0c0ce6 78%, var(--ink)); }
+@media (max-width: 60rem) { .breach .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 48%, #0c0c0ce6 60%, var(--ink)); } }
+
+/* Who to fix first: rows that swap places. */
+.ranking { border: 1px solid #303030; background: #101010; }
+.ranking-asks { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #303030; }
+.ranking-asks li { padding: 1rem 1.25rem; border-top: 2px solid #0000; color: #6b6b6b; font: 400 .875rem/1.3 var(--font-mono); transition: color .3s, border-color .3s; }
+.ranking-asks .is-on { border-color: var(--accent); color: var(--paper); }
+.ranking-rows { --row: 4.25rem; position: relative; height: calc(var(--count) * var(--row) + 1.5rem); }
+.ranking-rows > div { position: absolute; inset: .75rem 1.25rem auto; display: grid; grid-template-columns: 2rem 7rem 1fr 11rem; align-items: center; gap: 1rem; height: var(--row); transform: translateY(calc(var(--place) * 100%)); transition: transform .8s cubic-bezier(.3, .9, .3, 1); }
+.ranking-rows span { color: #6b6b6b; font: 400 .9375rem/1 var(--font-mono); }
+.ranking-rows b { font: 700 1.0625rem/1 var(--font-mono); letter-spacing: -.04em; }
+.ranking-rows i { height: 1.5rem; background: linear-gradient(var(--grey), var(--grey)) no-repeat, repeating-linear-gradient(90deg, #242424 0 2px, #0000 2px 8px); background-size: calc(var(--score) * 100%) 100%, auto; transition: background-size .8s cubic-bezier(.3, .9, .3, 1); }
+.ranking-rows small { color: var(--soft); font-size: .875rem; text-align: right; }
+.ranking-rows .is-first i { background-image: linear-gradient(var(--accent), var(--accent)), repeating-linear-gradient(90deg, #242424 0 2px, #0000 2px 8px); }
+.ranking-rows .is-first :is(span, b, small) { color: var(--accent); }
+@media (max-width: 60rem) {
+  .ranking-asks { grid-template-columns: 1fr 1fr; }
+  .ranking-asks li { padding: .75rem; font-size: .75rem; }
+  .ranking-rows > div { grid-template-columns: 1.25rem 5.5rem 1fr; gap: .6rem; inset-inline: .75rem; }
+  .ranking-rows small { display: none; }
+}
+
+/* Who sees what: a code goes in and the lines clear. */
+.unlock { display: grid; grid-template-columns: 24rem 1fr; border: 1px solid #303030; background: #101010; }
+.unlock-code { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.75rem; border-right: 1px solid #303030; transition: background .3s, color .3s; }
+.unlock-code small { color: var(--soft); font: 400 .8125rem/1 var(--font-mono); }
+.unlock-code > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.unlock-code b { display: grid; place-items: center; height: 4.5rem; border: 1px solid #484848; font: 700 2rem/1 var(--font-mono); }
+.unlock-code .is-next { border-color: var(--accent); }
+.unlock-code .is-in { border-color: var(--paper); }
+.unlock-code p { display: flex; align-items: center; gap: .75rem; font: 700 1.125rem/1 var(--font-mono); }
+.unlock-code i { position: relative; width: 1.25rem; height: 1rem; background: currentColor; }
+.unlock-code i::before { position: absolute; bottom: 100%; left: .2rem; width: .85rem; height: .7rem; border: 3px solid; border-bottom: 0; transform-origin: 100% 100%; transition: transform .3s; content: ""; }
+.unlock.is-open .unlock-code { background: var(--accent); color: var(--ink); }
+.unlock.is-open :is(.unlock-code small, .unlock-code b) { border-color: var(--ink); color: var(--ink); }
+.unlock.is-open i::before { transform: translateY(-3px) rotate(28deg); }
+.unlock dl { margin: 0; padding: .5rem 1.75rem; }
+.unlock dl div { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; padding-block: 1.15rem; border-bottom: 1px solid #242424; }
+.unlock dl div:last-child { border: 0; }
+.unlock dt { color: var(--soft); font-size: .9375rem; }
+.unlock dd { min-width: 0; margin: 0; color: #5a5a5a; font: 400 .9375rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.unlock .is-clear dd { color: var(--paper); }
+.home .unlock-now { grid-column: 1 / -1; min-height: 4.2em; padding: 1rem 1.75rem; border-top: 1px solid #303030; color: var(--soft); }
+.unlock .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 60rem) {
+  .unlock { grid-template-columns: 1fr; }
+  .unlock-code { padding: 1.25rem; border-right: 0; border-bottom: 1px solid #303030; }
+  .unlock-code b { height: 3.25rem; font-size: 1.5rem; }
+  .unlock dl { padding-inline: 1.25rem; }
+  .unlock dl div { grid-template-columns: 6.5rem 1fr; min-height: 5rem; }
+}
