@@ -5,10 +5,10 @@ import { contact } from '../../data/links.js'
 // A staff badge, a message, a report, a padlock and a speech bubble: scenes/contact.js.
 export const contacted = {
   title: 'Did we contact you?',
-  body: 'Then we found **someone on your team** in a known data breach. ==Don’t worry, this isn’t an attack.== We’re telling you so the old password can be shut off before anyone tries it.',
+  body: 'Then we’d like to check **your team** against known data breaches. ==Don’t worry, this isn’t an attack.== If an old password is out there, you can shut it off before anyone tries it.',
   steps: [
-    { name: 'We found a match', text: 'We check the names and emails your company has published. ==One of them turned up in a known breach.==' },
-    { name: 'We told you privately', text: 'We write to the company. We **don’t post who was found**, or where.' },
+    { name: 'We check your team', text: 'We look for the names and emails your company has published ==in known breaches==.' },
+    { name: 'We write to you privately', text: 'Our message says what we do. It **never says who was found**, or where.' },
     { name: 'You open your report', text: 'Your website and the **one-time code** from our message open it. It shows who, where and what leaked.' },
     { name: 'You shut it off', text: 'Change the password, turn on a ==second sign-in step== and check who still needs access.' },
     { name: 'Ask us anything', text: 'We can go through it with your team. We’ll **never ask for a password**.' },
@@ -24,7 +24,7 @@ export const contactCards = [
   ],
   [
     { title: 'Example message', rows: [['Sent to', 'The company'], ['Sent', 'Privately', 'ok'], ['Posted online', 'No']] },
-    { title: 'What it says', say: 'One of your team is in a known breach. Can we show you?' },
+    { title: 'What it says', say: 'We check teams against known breaches. Can we show you yours?' },
   ],
   [
     { title: 'Example report', rows: [['Who', 'j•••@acme.example'], ['What leaked', 'A password', 'bad'], ['The password', 'Not shown', 'ok']] },
@@ -175,7 +175,7 @@ export const steps = {
   body: 'A sample engineer used the same password on an old forum and at work. Here’s how we’d **find it and help shut it off**.',
   items: [
     { scene: [0, 1], name: 'Find', heading: 'Find your team.', text: 'We start from your own public pages: the people you name, with the emails and handles you’ve published.', facts: [['Where we look', 'Your public pages'], ['Who we check', 'Your team only']], card: { title: 'Example team', rows: [['People named', '12'], ['Clear', '9 people', 'ok'], ['In a breach', '3 people', 'bad']] } },
-    { scene: [1, 2], name: 'Match', heading: 'Match the leak.', text: 'Each one is checked against a licensed breach source. A match tells us which breach, when, and what kind of detail leaked.', facts: [['What we keep', 'The fact that it leaked'], ['What we don’t', 'The password']], card: { title: 'The match', rows: [['Matched on', 'Work email'], ['Leaked', 'A password', 'bad'], ['Shown', 'Masked', 'ok']] } },
+    { scene: [1, 2], name: 'Match', heading: 'Match the leak.', text: 'Each one is checked against known breaches. A match tells us which breach, when, and what kind of detail leaked.', facts: [['What we keep', 'The fact that it leaked'], ['What we don’t', 'The password']], card: { title: 'The match', rows: [['Matched on', 'Work email'], ['Leaked', 'A password', 'bad'], ['Shown', 'Masked', 'ok']] } },
     { scene: [0, 2], name: 'Rank', heading: 'Rank it.', text: 'Likely production access, how recent the breach is, whether a password leaked and whether it was reused all push someone up the list.', facts: [['First', 'Whoever can do the most damage'], ['Last', 'A name with nothing else']], card: { title: 'Engineer', rows: [['Reaches production', 'Likely', 'bad'], ['Password leaked', 'Yes', 'bad'], ['Severity', 'Critical', 'bad']] } },
     { scene: [2, 2], name: 'Shut it off', heading: 'Shut it off.', text: 'Your report gives the exact move for each person: change the password, add a second sign-in step, review what they can reach.', facts: [['The old password', 'Opens nothing'], ['The new sign-in', 'Takes two steps']], card: { title: 'The fix', rows: [['Password', 'Changed', 'ok'], ['Second step', 'On', 'ok'], ['Access', 'Reviewed', 'ok']] } },
   ],

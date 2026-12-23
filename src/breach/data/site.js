@@ -36,9 +36,9 @@ export const hero = {
 
 export const faq = [
   { q: 'Who is this for?', a: 'Companies that want to know which of their people are exposed in known breaches — starting with whoever holds **production access**.' },
-  { q: 'Did you contact us?', a: 'If we reached out, we found some of your team exposed in a known breach. Open your report with your website and the code in our message.' },
+  { q: 'Did you contact us?', a: 'If we wrote to you, it’s to offer your company a check against known breaches. We **don’t say who was found** in a message. Your report opens with your website and the one-time code we send you.' },
   { q: 'Do you store our passwords?', a: 'No. We store the **fact** of an exposure, ==masked==. No plaintext credentials, ever — not at rest, and we hand them to no one.' },
-  { q: 'Where does the data come from?', a: 'A **licensed breach-intelligence source**. We only ever check the identifiers you have published about your own team.' },
+  { q: 'Where does the data come from?', a: 'Only from sources whose terms **allow this use**. We don’t collect dumps ourselves, and we only ever check the identifiers you have published about your own team.' },
   { q: 'Is this a people search?', a: 'No. It’s per-company, from your own public identifiers, for remediation — ==never a profile of an individual==.' },
 ]
 
@@ -61,7 +61,7 @@ export const data = {
     body: 'Six rules for ==what we keep, what we show and who sees it==.',
     reasons: [
       { shape: 'lock', name: 'No plaintext at rest', text: 'Every exposure is reduced to a **masked fact** before it is stored. A masked fact is all it takes to tell you to rotate. No plaintext passwords, ever.' },
-      { shape: 'gate', name: 'Licensed source only', text: 'We work from a **licensed breach-intelligence source**, under terms that permit this defensive use. We don’t collect dumps ourselves.' },
+      { shape: 'gate', name: 'Permitted sources only', text: 'We only use sources whose **terms permit this defensive use**. We don’t collect dumps ourselves.' },
       { shape: 'orbit', name: 'Your own people, defensively', text: 'Findings cover only your company’s own published identifiers, for remediation. ==No internet-wide people search, no dossiers.==' },
       { shape: 'terminal', name: 'Opens only with your code', text: 'A report needs your website and the one-time code we sent you. It shows **that company’s results only**, and the code stops working once it’s used.' },
       { shape: 'model', name: 'Credentials go to no one', text: 'A source may return a credential; we never store it and we ==hand it to nobody==, verified or not. You get the exposure and the fix.' },
