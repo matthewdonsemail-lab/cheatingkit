@@ -8,7 +8,7 @@ export default function WizardBar({ stage, through, onClose, children }) {
   return (
     <header className="site-header wizard-bar">
       <div className="header-bar">
-        <span className="wordmark">cheatingkit</span>
+        <span className="wordmark">breachkit</span>
         {stage < stages.length - 1 && <ol aria-label="Steps">
           {stages.map((name, index) => <li key={name} className={index < stage ? 'is-done' : undefined} aria-current={index === stage ? 'step' : undefined}>{index < stage && <Pixels shape="tick" />}{name}</li>)}
         </ol>}

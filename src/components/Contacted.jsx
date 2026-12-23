@@ -11,8 +11,8 @@ import { useScrollPlace } from './useScrollPlace.js'
 const LENGTH = 0.85 // screens of scrolling for each step
 
 // For people we've written to: what happened, why, and what comes next.
-export default function Contacted({ id }) {
-  const { title, body, steps, note, cta, href } = contacted
+export default function Contacted({ id, content = contacted, cards = contactCards, scene = drawContact, weak = { text: 'Updates', at: weakPoint } }) {
+  const { title, body, steps, note, cta, href } = content
   const section = useRef(null)
   const canvas = useRef(null)
   const list = useRef(null)
@@ -22,11 +22,11 @@ export default function Contacted({ id }) {
     const place = placeAt(now)
     const step = Math.min(steps.length - 1, Math.floor(place))
     const k = place - step
-    drawContact(ctx, w, h, step, k, now)
+    scene(ctx, w, h, step, k, now)
     list.current.style.setProperty('--through', place)
     const beat = step ? beatAt(k, 0.36, 0.11) : beatAt(k, 0.12, 0.14)
     setView((old) => (old.step === step && old.beat === beat ? old : { step, beat }))
-  }, [placeAt, steps.length])
+  }, [placeAt, steps.length, scene])
   useCanvasLoop(canvas, draw, { scale: 1 / 3, fps: 24, followScroll: true })
   const goTo = (index) => window.scrollTo({ top: section.current.getBoundingClientRect().top + window.scrollY + (index + 0.9) * LENGTH * window.innerHeight })
 
@@ -50,8 +50,8 @@ export default function Contacted({ id }) {
           <div className="work-scene" aria-hidden="true">
             <div className="work-view">
               <canvas ref={canvas} />
-              {step === 0 && beat > 3 && <p className="work-note" style={{ left: `${weakPoint[0]}%`, top: `${weakPoint[1]}%` }}>Updates</p>}
-              <SceneCards key={step} cards={contactCards[step]} beat={beat} />
+              {step === 0 && beat > 3 && <p className="work-note" style={{ left: `${weak.at[0]}%`, top: `${weak.at[1]}%` }}>{weak.text}</p>}
+              <SceneCards key={step} cards={cards[step]} beat={beat} />
             </div>
           </div>
         </div>

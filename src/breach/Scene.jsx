@@ -1,11 +1,6 @@
-import VaultScene from '../components/VaultScene.jsx'
+import PeopleScene from './PeopleScene.jsx'
 
-// The wizard's picture. The exposure is already found, so the breach report doesn't morph through the
-// cyber report's shapes - it keeps the landing's vault throughout, which is the credentials motif.
+// The wizard's picture: the same team as the hero, so the two read as one place.
 export default function Scene() {
-  return (
-    <div className="work-view wizard-scene" aria-hidden="true">
-      <VaultScene />
-    </div>
-  )
+  return <div className="work-view wizard-scene" aria-hidden="true"><PeopleScene mid={0.62} tall={0.47} /></div>
 }

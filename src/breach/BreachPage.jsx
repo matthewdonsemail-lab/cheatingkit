@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import Button, { Arrow } from '../components/Button.jsx'
 import Hero from '../components/Hero.jsx'
-import HeroMarks from '../components/HeroMarks.jsx'
-import VaultScene from '../components/VaultScene.jsx'
 import { contact } from '../data/links.js'
 import { getSession } from './reportApi.js'
 import { page } from './reportCopy.js'
+import PeopleScene from './PeopleScene.jsx'
 import ReportWizard from './ReportWizard.jsx'
 
 export default function BreachPage() {
@@ -18,13 +17,13 @@ export default function BreachPage() {
     <div className="home breach">
       <header className="site-header">
         <div className="header-bar">
-          <a href="https://cheatingkit.com/" className="wordmark" aria-label="CheatingKit home">cheatingkit</a>
+          <a href="/" className="wordmark" aria-label="BreachKit home">breachkit</a>
           <span />
           <div className="header-actions"><Button href="https://cheatingkit.com/#contacted" tone="outline">Did we contact you?</Button></div>
         </div>
       </header>
       <main id="content">
-        <Hero title={page.title} body={page.body} scene={<><VaultScene /><HeroMarks /></>}>
+        <Hero title={page.title} body={page.body} scene={<PeopleScene tall={0.3} />}>
           <button type="button" className="button button-solid" onClick={() => setOpen(true)}>{label}<Arrow /></button>
           <Button href={contact} tone="outline">{page.ask}</Button>
         </Hero>

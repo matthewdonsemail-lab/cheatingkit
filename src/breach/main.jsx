@@ -2,6 +2,10 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
 import './breach.css'
-import BreachPage from './BreachPage.jsx'
+import './breachSite.css'
+import App from './App.jsx'
+import { tint } from '../components/dither.js'
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><BreachPage /></React.StrictMode>)
+tint([91, 157, 255]) // --accent in breach.css
+
+createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>)

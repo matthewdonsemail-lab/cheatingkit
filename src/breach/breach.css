@@ -1,3 +1,6 @@
+/* BreachKit is blue. The same blue is in main.jsx for the canvases. */
+:root { --accent: #5b9dff; --focus: #5b9dff; --accent-deep: #16294a; --accent-dim: #141d2e; --accent-ink: #0e0f11; }
+
 /* The report wizard. Colours, type, buttons, scenes and cards come from site.css. */
 .breach .wizard { flex-direction: column; width: min(70rem, calc(100% - 2rem)); max-width: none; height: min(44rem, calc(100dvh - 2rem)); max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid #383838; background: var(--ink); color: var(--paper); }
 .breach .wizard[open] { display: flex; }
@@ -75,14 +78,14 @@
 .breach .wizard-copy .install-command { min-width: 0; margin: 0; border: 1px solid #383838; background: var(--panel); }
 .breach .wizard-text p.wizard-problem { padding: .85rem 1rem; border: 1px solid var(--paper); color: var(--paper); }
 
-.breach .days { flex: none; }
-.breach .days-bars { height: 8.5rem; }
+.breach .wizard .days { flex: none; }
+.breach .wizard .days-bars { height: 8.5rem; }
 .day-hits { position: absolute; inset: 0; display: grid; gap: clamp(.25rem, .9vw, .8rem); padding-inline: 1rem; }
 .day-hits button { padding: 0; border: 0; background: none; cursor: default; }
 .day-hits button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.breach .days .is-shown :is(.day-cap, .day-hot) { background: var(--paper); }
-.breach .days .is-shown .day-base { background: #383838; }
-.breach .days.is-found .is-hot.is-shown .day-hot { background: var(--accent); }
+.breach .wizard .days .is-shown :is(.day-cap, .day-hot) { background: var(--paper); }
+.breach .wizard .days .is-shown .day-base { background: #383838; }
+.breach .wizard .days.is-found .is-hot.is-shown .day-hot { background: var(--accent); }
 .breach .wizard-text .is-open .days-bars p { visibility: hidden; }
 .day-tip { position: absolute; z-index: 2; top: calc(100% + 2.5rem); left: clamp(0px, calc(1rem + (100% - 2rem) * var(--at) - 9.5rem), 100% - 19rem); width: 19rem; border: 1px solid #484848; background: var(--panel); pointer-events: none; }
 .day-tip-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .25rem 1rem; padding: 1.1rem 1.25rem; color: var(--paper); font-size: .9375rem; font-weight: 500; line-height: 1.35; }
@@ -131,5 +134,5 @@
 @media (max-width: 30rem) {
   .wizard-bar .header-actions .button > span:not(.pixel-icon) { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
   .send-menu { right: -3.25rem; width: min(19rem, calc(100vw - 2.5rem)); }
-  .breach > .site-header .header-actions .button { display: none; }
+  .breach > .site-header .header-actions .button-outline { display: none; }
 }

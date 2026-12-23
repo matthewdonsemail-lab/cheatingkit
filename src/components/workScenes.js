@@ -1,5 +1,5 @@
 import { createCamera } from './blocks.js'
-import { ASH, dither, GREEN, hash, PAPER, STEEL } from './dither.js'
+import { accent, ASH, dither, GREEN, hash, PAPER, STEEL } from './dither.js'
 
 // One object that tells three stories as you scroll. A product made of blocks
 // folds into a finished app, which comes apart, closes and rounds into an AI model.
@@ -172,7 +172,7 @@ function drawModel(ctx, w, h, step, k, now) {
     ctx.fillStyle = colour
     ctx.fillRect(floor(x - size / 2), floor(y - size / 2), size, size)
   }
-  const [green, white] = ['#54d483', '#fafafa']
+  const [green, white] = [accent(), '#fafafa']
   if (!intro) return
   ctx.globalAlpha = intro
   for (let x = 3; x < w; x += 5) if (x < cx - r * 1.3 || x > cx + r * 1.12) put(x, cy0, 1, '#8c8c8c')

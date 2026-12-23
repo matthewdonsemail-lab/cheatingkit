@@ -1,10 +1,8 @@
-import { useRef } from 'react'
-import { hash } from '../dither.js'
+import { useMemo, useRef } from 'react'
+import { accent, hash } from '../dither.js'
 import { useCanvasLoop } from '../useCanvasLoop.js'
 import { ramp, useTicks, useTimeline } from './useTimeline.js'
 import Visual from './Visual.jsx'
-
-const GREEN = '#54d483'
 
 // A padlock on a -1 to 1 grid, used as a stencil for the digits.
 function lock(x, y) {
@@ -17,7 +15,7 @@ function lock(x, y) {
   return r > 0.27 && r < 0.46 && y > -0.88 ? 1 : 0
 }
 
-function drawBits(ctx, w, h, t) {
+const drawBits = (stencil) => (ctx, w, h, t) => {
   const [cw, ch] = [11, 13]
   const cols = Math.floor(w / cw)
   const rows = Math.floor(h / ch)
@@ -33,18 +31,20 @@ function drawBits(ctx, w, h, t) {
     for (let col = 0; col < cols; col++) {
       const x = (col + 0.5) * cw + (w - cols * cw) / 2
       const y = (row + 0.5) * ch
-      const part = hash(col, row) < formed ? lock((x - w / 2) / size, (y - h / 2) / size) : 0
+      const part = hash(col, row) < formed ? stencil((x - w / 2) / size, (y - h / 2) / size) : 0
       const flip = hash(col + beat * 3.1, row) > 0.965
       if (part === 2) continue
-      ctx.fillStyle = part ? (flip ? '#fafafa' : GREEN) : flip ? '#8c8c8c' : '#3a3a3a'
+      ctx.fillStyle = part ? (flip ? '#fafafa' : accent()) : flip ? '#8c8c8c' : '#3a3a3a'
       ctx.fillText(part ? '1' : flip ? '1' : '0', x, y)
     }
   }
 }
 
-function Bits() {
+// stencil(x, y): 1 inside the shape, 2 for a gap in it, 0 outside.
+export function Bits({ stencil = lock }) {
   const ref = useRef(null)
-  useCanvasLoop(ref, drawBits, { scale: 1 / 2, fps: 12 })
+  const draw = useMemo(() => drawBits(stencil), [stencil])
+  useCanvasLoop(ref, draw, { scale: 1 / 2, fps: 12 })
   return <canvas ref={ref} aria-hidden="true" />
 }
 
@@ -68,7 +68,7 @@ function drawDots(ctx, w, h, t) {
       const x = left + col * gap
       const y = top + row * gap
       if (on || marked) {
-        ctx.fillStyle = on ? GREEN : '#fafafa'
+        ctx.fillStyle = on ? accent() : '#fafafa'
         ctx.fillRect(x - 3.5, y - 3.5, 7, 7)
       } else {
         ctx.strokeStyle = '#484848'
@@ -78,7 +78,7 @@ function drawDots(ctx, w, h, t) {
   }
 }
 
-function Dots() {
+export function Dots() {
   const ref = useRef(null)
   useCanvasLoop(ref, drawDots, { scale: 1 / 2, fps: 18 })
   return <canvas ref={ref} aria-hidden="true" />
@@ -93,7 +93,8 @@ const stops = [
 ]
 const legs = stops.slice(1).map((to, index) => ({ from: stops[index], to }))
 
-function Route() {
+// names: [name, note] for each of the four stops.
+export function Route({ names }) {
   const { ref, t } = useTimeline(8.5)
   return (
     <svg ref={ref} viewBox="0 0 400 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -113,7 +114,8 @@ function Route() {
           </g>
         )
       })}
-      {stops.map(({ name, note, x, y, label: [lx, ly, anchor] }, index) => {
+      {stops.map(({ x, y, label: [lx, ly, anchor], ...stop }, index) => {
+        const [name, note] = names?.[index] ?? [stop.name, stop.note]
         const reached = t > (index ? 0.7 + (index - 1) * 1.5 + 0.8 : 0.3)
         const pop = ramp(t, index ? 0.7 + (index - 1) * 1.5 + 0.8 : 0.3, 0.5)
         const box = 26 - 12 * pop
@@ -129,7 +131,7 @@ function Route() {
   )
 }
 
-const checks = [
+const parts = [
   ['sign-in', 'passed'],
   ['updates', 'needs a fix'],
   ['file upload', 'passed'],
@@ -139,23 +141,23 @@ const checks = [
   ['sign-up', 'passed'],
 ]
 
-function Checklist() {
+export function Checklist({ checks = parts, head = ['part', 'result'], good = 'passed' }) {
   const { ref, n } = useTicks(950)
   return (
     <div className="checks" ref={ref} aria-hidden="true">
-      <div className="checks-head"><span>part</span><span>result</span></div>
+      <div className="checks-head"><span>{head[0]}</span><span>{head[1]}</span></div>
       <div className="checks-rows">
         {Array.from({ length: 8 }, (_, slot) => {
           const index = n + slot - 1
           const [part, result] = checks[((index % checks.length) + checks.length) % checks.length]
-          return <div key={index} className={result === 'passed' ? undefined : 'is-lit'} style={{ '--slot': slot - 1 }}><span>{part}</span><span>{result}</span></div>
+          return <div key={index} className={result === good ? undefined : 'is-lit'} style={{ '--slot': slot - 1 }}><span>{part}</span><span>{result}</span></div>
         })}
       </div>
     </div>
   )
 }
 
-function Pages() {
+export function Pages() {
   const { ref, n } = useTicks(2100)
   return (
     <div className="pages" ref={ref} aria-hidden="true">
@@ -179,9 +181,12 @@ const tiles = [
   { id: 'pages', title: 'Write it down.', text: 'Clear pages, with the private parts covered.', picture: <Pages /> },
 ]
 
-export default function Bento() {
+const review = { title: 'What a review involves.', body: 'While we go through a company’s software, these ==five things happen at once==.', tiles }
+
+export default function Bento({ content = review }) {
+  const { title, body, tiles } = content
   return (
-    <Visual id="inside" title="What a review involves." body="While we go through a company’s software, these ==five things happen at once==.">
+    <Visual id="inside" title={title} body={body}>
       <div className="bento">
         {tiles.map(({ id, title, text, picture }) => (
           <article key={id} className={`bento-${id}`}><p><b>{title}</b> {text}</p><div>{picture}</div></article>
