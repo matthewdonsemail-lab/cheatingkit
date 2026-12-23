@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
@@ -9,8 +9,9 @@ import react from '@vitejs/plugin-react'
 // writes dist-breach/. In dev, /api goes to BreachKit's vector/reportServer.py (port 8791).
 const here = import.meta.dirname
 const fonts = 'opencode/fonts'
-// Every path App.jsx knows. The report server has no fallback, so each one gets its own index.html.
-const pages = ['product', 'our-data', 'check']
+// Every path App.jsx knows. The report server has no fallback, so each one gets its own index.html,
+// with its own title and address for link previews.
+const pages = { product: 'How it works', 'our-data': 'Our data', check: 'Open your report' }
 
 export default defineConfig(({ command }) => ({
   root: resolve(here, 'breach'),
@@ -27,9 +28,14 @@ export default defineConfig(({ command }) => ({
       closeBundle: () => {
         const out = resolve(here, 'dist-breach')
         cpSync(resolve(here, 'public', fonts), resolve(out, fonts), { recursive: true })
-        for (const page of pages) {
+        cpSync(resolve(here, 'breach/og.png'), resolve(out, 'og.png'))
+        const home = readFileSync(resolve(out, 'index.html'), 'utf8')
+        const homeTitle = home.match(/<title>(.*?)<\/title>/)[1]
+        for (const [page, name] of Object.entries(pages)) {
           mkdirSync(resolve(out, page), { recursive: true })
-          cpSync(resolve(out, 'index.html'), resolve(out, page, 'index.html'))
+          writeFileSync(resolve(out, page, 'index.html'), home
+            .replaceAll(homeTitle, `${name} | BreachKit`)
+            .replaceAll('"https://breach.cheatingkit.com/"', `"https://breach.cheatingkit.com/${page}/"`))
         }
       },
     },
