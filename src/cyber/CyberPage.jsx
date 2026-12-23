@@ -45,7 +45,7 @@ export default function CyberPage() {
         <div className="header-bar">
           <a href="/" className="wordmark" aria-label="CyberKit home">cyberkit</a>
           <nav className="header-nav" aria-label="Primary"><a href="#work">What we do</a><a href="#binary">How we read a file</a><a href="#faq">Questions</a></nav>
-          <div className="header-actions"><Button href="#contacted" tone="outline">Did we contact you?</Button></div>
+          <div className="header-actions"><button type="button" className="button button-solid" onClick={() => setOpen(true)}>{session.signedIn ? page.resume : page.check}</button></div>
         </div>
       </header>
       <main id="content">

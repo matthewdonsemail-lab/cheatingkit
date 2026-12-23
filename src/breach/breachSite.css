@@ -73,3 +73,4 @@
   .unlock dl { padding-inline: 1.25rem; }
   .unlock dl div { grid-template-columns: 6.5rem 1fr; min-height: 5rem; }
 }
+@media (max-width: 22rem) { .breach > .site-header .header-actions .button { padding-inline: .7rem; font-size: .8125rem; } }

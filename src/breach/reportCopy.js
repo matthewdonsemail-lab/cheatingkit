@@ -5,6 +5,7 @@ export const page = {
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Check with us',
+  check: 'Check your exposure',
 }
 
 // Two steps: give your details, then read your report. The check has already run, so there is no

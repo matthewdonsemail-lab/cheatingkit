@@ -168,7 +168,6 @@
 @media (max-width: 30rem) {
   .wizard-bar .header-actions .button > span:not(.pixel-icon) { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
   .send-menu { right: -3.25rem; width: min(19rem, calc(100vw - 2.5rem)); }
-  .cyber > .site-header .header-actions .button { display: none; }
 }
 
 /* Going into a file, and the radar. */
