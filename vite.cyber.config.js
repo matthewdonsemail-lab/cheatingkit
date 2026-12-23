@@ -1,6 +1,8 @@
-import { cpSync } from 'node:fs'
+import { cpSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
+import { createServer, defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
@@ -9,6 +11,20 @@ import react from '@vitejs/plugin-react'
 // writes dist-cyber/. In dev, /api goes to CyberKit's vector/reportServer.py.
 const here = import.meta.dirname
 const fonts = 'opencode/fonts'
+
+// Puts the page's text in its HTML, so search engines and AI tools can read it without running its scripts.
+async function prerender(file) {
+  const vite = await createServer({ configFile: false, root: here, plugins: [react()], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' })
+  try {
+    const { default: CyberPage } = await vite.ssrLoadModule('/src/cyber/CyberPage.jsx')
+    const html = readFileSync(file, 'utf8')
+    const empty = '<div id="root"></div>'
+    if (!html.includes(empty)) throw new Error('No empty root to fill in the CyberKit page')
+    writeFileSync(file, html.replace(empty, () => `<div id="root">${renderToString(createElement(CyberPage))}</div>`))
+  } finally {
+    await vite.close()
+  }
+}
 
 export default defineConfig(({ command }) => ({
   root: resolve(here, 'cyber'),
@@ -22,10 +38,11 @@ export default defineConfig(({ command }) => ({
     {
       name: 'cyber-fonts',
       apply: 'build',
-      closeBundle: () => {
+      closeBundle: async () => {
         const out = resolve(here, 'dist-cyber')
         cpSync(resolve(here, 'public', fonts), resolve(out, fonts), { recursive: true })
-        cpSync(resolve(here, 'cyber/og.png'), resolve(out, 'og.png'))
+        for (const name of ['og.png', 'llms.txt', 'robots.txt', 'sitemap.xml']) cpSync(resolve(here, 'cyber', name), resolve(out, name))
+        await prerender(resolve(out, 'index.html'))
       },
     },
   ],

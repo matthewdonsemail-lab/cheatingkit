@@ -1,0 +1,28 @@
+# CyberKit
+
+> CyberKit takes apart the app a company ships, finds the security problems inside and gives its engineers the exact place and the fix. It is part of CheatingKit, an open-source cybersecurity team. Companies are told privately, and only they can open their report.
+
+## What CyberKit looks for
+
+- Old packages: parts written by others, with known problems that already have a fix.
+- Keys left inside: passwords for services, readable by anyone who opens the file.
+- Every address the app calls: the servers it talks to, including forgotten ones.
+
+## What a report has
+
+- Problems: each known problem, the package and version, and the path inside the app. The most serious come first.
+- Fixes: usually an update or a new key. The report can be sent to a coding agent.
+- The map: the components found and the servers the app calls. Keys are masked.
+
+## If CyberKit contacted you
+
+- It means CyberKit believes it found a security problem in your software. It is not an attack.
+- Reports open at https://cyber.cheatingkit.com/ with the company's website and the one-time code from the message, or with a DNS record if the code has run out.
+- Not sure the message is real? Ask at https://matthew.listeningkit.com before you reply. Never send passwords or private details to prove who you are.
+
+## Pages
+
+- [CyberKit](https://cyber.cheatingkit.com/): What it does, how a file is read, and questions and answers.
+- [Did we contact you?](https://cyber.cheatingkit.com/#contacted): What a message from CyberKit means and what to do next.
+- [CheatingKit](https://cheatingkit.com/): The open-source cybersecurity team behind CyberKit.
+- [GitHub repository](https://github.com/matthewdonsemail-lab/cheatingkit): Source code for CheatingKit and this website.
