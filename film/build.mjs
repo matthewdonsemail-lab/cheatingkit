@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import { bento } from '../src/cyber/artCopy.js'
-import { shots } from './shots.js'
+import { AFTER, BEFORE, shots } from './shots.js'
 
 // Makes the HyperFrames project in film/build from the site's own bento, its styles and shots.js.
 // npm run film            the project, then HyperFrames' check
@@ -29,12 +29,20 @@ await build({
 })
 
 // Each number on the board is cut across the middle on purpose, so HyperFrames is told to allow it.
-const tiles = bento.text.map(([id, title, text]) => `<article class="bento-${id}" data-tile="${id}"${id === 'board' ? ' data-layout-allow-overflow data-layout-allow-overlap' : ''}><p><b>${title}</b> ${text}</p><div>${id === 'board' ? '' : '<canvas></canvas>'}</div></article>`)
+const card = (id, words) => `<article class="bento-${id}" data-tile="${id}"${id === 'board' ? ' data-layout-allow-overflow data-layout-allow-overlap' : ''}>${words}<div>${id === 'board' ? '' : '<canvas></canvas>'}</div></article>`
+const all = `<div class="film-card is-all"><header><span class="wordmark">cyberkit</span><p>cyber.cheatingkit.com</p></header><div class="bento">${bento.text.map(([id, title, text]) => card(id, `<p><b>${title}</b> ${text}</p>`)).join('')}</div></div>`
+// A scene is on screen a little before its cut and a little after its end, for the transitions on both sides.
+const scene = ({ id, tile, from, to, wide }, n) => {
+  const start = n ? from - BEFORE : 0
+  const end = n < shots.length - 1 ? to + AFTER : to
+  const inside = tile ? `<div class="film-card bento" style="width:${wide}px;height:${wide * 9 / 16}px">${card(tile, '')}</div>` : all
+  return `<section id="${id}" class="clip" data-start="${+start.toFixed(2)}" data-duration="${+(end - start).toFixed(2)}" data-track-index="${1 + n % 2}">${inside}</section>`
+}
 writeFileSync(resolve(out, 'index.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>CyberKit film</title><link rel="stylesheet" href="assets/film.css"></head>
 <body><div id="root" class="home cyber" data-composition-id="main" data-start="0" data-duration="${shots.at(-1).to}" data-width="1920" data-height="1080" data-fps="30" data-no-timeline>
-<div id="world"><header><span class="wordmark">cyberkit</span><p>cyber.cheatingkit.com</p></header>
-<div class="bento">${tiles.join('\n')}</div></div>
+${shots.map(scene).join('\n')}
+<canvas id="blocks" width="1920" height="1080"></canvas>
 </div><script src="assets/film.js"></script></body></html>
 `)
 
