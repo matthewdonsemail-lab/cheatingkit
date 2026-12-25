@@ -4,8 +4,8 @@ import { useCanvasLoop } from './useCanvasLoop.js'
 
 const PERIOD = 5.5 // seconds: the step plays, then holds
 
-// One step of a scroll story, playing on its own. at: [story, step].
-export default function StoryLoop({ draw: drawStory, at: [story, step], card }) {
+// One step of a scroll story, playing on its own. at: [story, step]. times: when each card row fills.
+export default function StoryLoop({ draw: drawStory, times, at: [story, step], card }) {
   const ref = useRef(null)
   const [beat, setBeat] = useState(0)
   const draw = useMemo(() => {
@@ -14,10 +14,11 @@ export default function StoryLoop({ draw: drawStory, at: [story, step], card }) 
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       start ??= still ? 0 : now
       const t = (now - start) % PERIOD
-      drawStory(ctx, w, h, story, step, Math.min(1, t / 3), 0, now)
-      setBeat(beatAt(t, 0.45, 0.8))
+      const k = Math.min(1, t / 3)
+      drawStory(ctx, w, h, story, step, k, 0, now)
+      setBeat(beatAt(k, times))
     }
-  }, [drawStory, story, step])
+  }, [drawStory, times, story, step])
   useCanvasLoop(ref, draw, { scale: 1 / 3, fps: 24 })
   return (
     <div className="eng-scene">

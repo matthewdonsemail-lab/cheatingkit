@@ -4,7 +4,7 @@ import { contactCards } from '../data/sceneCards.js'
 import { contacted } from '../data/team.js'
 import Button from './Button.jsx'
 import SceneCards, { beatAt } from './SceneCards.jsx'
-import { drawContact, weakPoint } from './contactScene.js'
+import { contactTimes, drawContact, weakPoint } from './contactScene.js'
 import { useCanvasLoop } from './useCanvasLoop.js'
 import { useScrollPlace } from './useScrollPlace.js'
 import { useSlowScroll } from './useSlowScroll.js'
@@ -12,12 +12,13 @@ import { useSlowScroll } from './useSlowScroll.js'
 const LENGTH = 1 // screens of scrolling for each step
 
 // For people we've written to: what happened, why, and what comes next.
-export default function Contacted({ id, content = contacted, cards = contactCards, scene = drawContact, weak = { text: 'Updates', at: weakPoint } }) {
+// times: when the scene's picture turns into the next one, and when each card row fills (SceneCards.jsx).
+export default function Contacted({ id, content = contacted, cards = contactCards, scene = drawContact, times = contactTimes, weak = { text: 'Updates', at: weakPoint } }) {
   const { title, body, steps, note, cta, href } = content
   const section = useRef(null)
   const canvas = useRef(null)
   const list = useRef(null)
-  const [{ step, beat }, setView] = useState({ step: 0, beat: 0 })
+  const [{ step, card, beat }, setView] = useState({ step: 0, card: 0, beat: 0 })
   const placeAt = useScrollPlace(section, LENGTH, steps.length)
   useSlowScroll(section, LENGTH)
   const draw = useMemo(() => (ctx, w, h, now) => {
@@ -26,9 +27,12 @@ export default function Contacted({ id, content = contacted, cards = contactCard
     const k = place - step
     scene(ctx, w, h, step, k, now)
     list.current.style.setProperty('--through', place)
-    const beat = step ? beatAt(k, 0.36, 0.11) : beatAt(k, 0.12, 0.14)
-    setView((old) => (old.step === step && old.beat === beat ? old : { step, beat }))
-  }, [placeAt, steps.length, scene])
+    // The last picture's card stays up, filled in, until the picture has turned.
+    const turning = step > 0 && k < times.next[0]
+    const card = turning ? step - 1 : step
+    const beat = turning ? times.next.length : beatAt(k, step ? times.next : times.first)
+    setView((old) => (old.step === step && old.card === card && old.beat === beat ? old : { step, card, beat }))
+  }, [placeAt, steps.length, scene, times])
   useCanvasLoop(canvas, draw, { scale: 1 / 3, fps: 24, followScroll: true })
   const goTo = (index) => window.scrollTo({ top: section.current.getBoundingClientRect().top + window.scrollY + (index + 0.9) * LENGTH * window.innerHeight })
 
@@ -53,8 +57,8 @@ export default function Contacted({ id, content = contacted, cards = contactCard
           <div className="work-scene" aria-hidden="true">
             <div className="work-view">
               <canvas ref={canvas} />
-              {step === 0 && beat > 3 && <p className="work-note" style={{ left: `${weak.at[0]}%`, top: `${weak.at[1]}%` }}>{weak.text}</p>}
-              <SceneCards key={step} cards={cards[step]} beat={beat} />
+              {step === 0 && beat === times.first.length && <p className="work-note" style={{ left: `${weak.at[0]}%`, top: `${weak.at[1]}%` }}>{weak.text}</p>}
+              <SceneCards key={card} cards={cards[card]} beat={beat} />
             </div>
           </div>
         </div>

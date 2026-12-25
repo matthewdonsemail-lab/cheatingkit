@@ -85,4 +85,11 @@ function belt(step, k, now) {
 const paint = (n, light, p, out) => { out.tone = n.tone; return light * n.glow }
 const { drawStory, project } = createStories([rack, layers, belt], [0.6, 0.42, 0.235, [0.34, 0.95, 0.66]], paint)
 export { drawStory }
+// When each card row fills, by story and step: as the line passes that crate, as that layer is read, or
+// as the piece lands. [card appears, row 1, row 2, ...]
+export const times = [
+  [[0.06, 0.23, 0.64], [0.06, 0.35, 0.67], [0.06, 0.28, 0.85], [0.06, 0.5, 0.64]],
+  [[0.06, 0.25, 0.5], [0.06, 0.5, 0.85], [0.06, 0.19, 0.32, 0.53], [0.06, 0.3, 0.59]],
+  [[0.06, 0.35, 0.6], [0.06, 0.35, 0.71], [0.06, 0.6, 0.75], [0.06, 0.69, 0.9]],
+]
 export const points = { old: project([crates[OLD].x, 0.35, 0.95]), key: project([-0.3, -0.14, 1.3]) }

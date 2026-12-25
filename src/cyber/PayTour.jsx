@@ -6,11 +6,12 @@ import { founders } from '../data/team.js'
 import mandeep from './team/mandeep.jpg'
 import matthew from './team/matthew.jpg'
 import { tour } from './reportCopy.js'
-import { drawBoard, drawChange, drawTree } from './scenes/tiles.js'
+import { drawChange, drawTree } from './scenes/tiles.js'
+import VersionBoard from './VersionBoard.jsx'
 
 const HOLD = 6000 // how long each card stays
 const photos = { 'Matthew Don': matthew, 'Mandeep Singh': mandeep }
-const pictures = { places: drawTree, fixes: drawChange, again: drawBoard }
+const pictures = { places: drawTree, fixes: drawChange }
 
 function Locked({ summary }) {
   const { severity, keys, fixable } = summary
@@ -51,7 +52,7 @@ export default function PayTour({ summary }) {
       <article key={id} className={`tour-card is-${id}`}>
         <h3>{title}</h3>
         <p>{text}</p>
-        {id === 'report' ? <Locked summary={summary} /> : id === 'team' ? <Team /> : <div className="tour-picture"><Picture draw={pictures[id]} /></div>}
+        {id === 'report' ? <Locked summary={summary} /> : id === 'team' ? <Team /> : <div className="tour-picture">{id === 'again' ? <VersionBoard /> : <Picture draw={pictures[id]} />}</div>}
       </article>
       <div className="tour-steps">
         {steps.map((step, n) => <button key={step.id} type="button" aria-label={step.title} aria-current={n === at || undefined} onClick={() => { setAt(n); setHeld(true) }} />)}

@@ -22,15 +22,16 @@ import Radar from './Radar.jsx'
 import { getSession } from './reportApi.js'
 import { page } from './reportCopy.js'
 import ReportWizard from './ReportWizard.jsx'
-import { drawSlices, weak } from './scenes/contact.js'
+import { drawSlices, times as contactTimes, weak } from './scenes/contact.js'
 import { drawPrintout, drawTicks, drawTiles, drawWall, stairs } from './scenes/fields.js'
-import { drawStory, points } from './scenes/stories.js'
-import { drawBoard, drawCables, drawChange, drawKeys, drawTree } from './scenes/tiles.js'
+import { drawStory, points, times } from './scenes/stories.js'
+import { drawCables, drawChange, drawKeys, drawTree } from './scenes/tiles.js'
+import VersionBoard from './VersionBoard.jsx'
 import { compare, ending, faq, outcomes, partners } from './siteCopy.js'
 
-const pictures = { tree: drawTree, route: drawCables, board: drawBoard, keys: drawKeys, change: drawChange }
-const review = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: <Picture draw={pictures[id]} /> })) }
-const steps = engagement.steps.map(({ card, ...step }, n) => ({ ...step, visual: <StoryLoop draw={drawStory} at={[2, n]} card={card} /> }))
+const pictures = { tree: drawTree, route: drawCables, keys: drawKeys, change: drawChange }
+const review = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: id === 'board' ? <VersionBoard /> : <Picture draw={pictures[id]} /> })) }
+const steps = engagement.steps.map(({ card, ...step }, n) => ({ ...step, visual: <StoryLoop draw={drawStory} times={times[2][n]} at={[2, n]} card={card} /> }))
 
 export default function CyberPage() {
   const [open, setOpen] = useState(false)
@@ -63,9 +64,9 @@ export default function CyberPage() {
           <Button href="#contacted" tone="outline">{page.ask}</Button>
         </Hero>
         <FundLogos label="Backers of companies we’ve found issues in" />
-        <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawSlices} weak={weak} />
+        <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawSlices} times={contactTimes} weak={weak} />
         <TeamGlobe id="why" content={partners} />
-        <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} at={points} />
+        <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} times={times} at={points} />
         <Dive />
         <Bento content={review} />
         <PinnedSteps id="engagement" title={engagement.title} body={engagement.body} steps={steps} />

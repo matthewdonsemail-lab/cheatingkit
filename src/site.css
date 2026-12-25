@@ -386,9 +386,9 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .globe { padding-block: 4rem 7rem; overflow: hidden; }
 .globe header { margin-bottom: 1rem; }
 .globe-view { position: relative; height: clamp(22rem, 44vw, 38rem); overflow: hidden; }
-.globe canvas { position: absolute; top: 0; left: 50%; display: block; width: clamp(24rem, 58vw, 52rem); aspect-ratio: 1; transform: translateX(-50%); image-rendering: pixelated; }
-.home .globe-note { position: absolute; top: 34%; left: 3%; width: 15rem; padding: .9rem 1.1rem; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 14px 2px, linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 14px, linear-gradient(var(--accent), var(--accent)) 100% 0 / 14px 2px, linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 14px, linear-gradient(var(--accent), var(--accent)) 0 100% / 14px 2px, linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 14px, linear-gradient(var(--accent), var(--accent)) 100% 100% / 14px 2px, linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 14px, #0c0c0ce6; background-repeat: no-repeat; color: var(--soft); line-height: 1.4; }
-.home .globe-note + .globe-note { top: 52%; right: 3%; left: auto; }
+.globe canvas { position: absolute; top: 0; left: 50%; display: block; width: clamp(24rem, 54vw, 52rem); aspect-ratio: 1; transform: translateX(-50%); image-rendering: pixelated; }
+.home .globe-note { position: absolute; top: 1rem; left: 0; width: clamp(12rem, 17vw, 15rem); padding: .9rem 1.1rem; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 14px 2px, linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 14px, linear-gradient(var(--accent), var(--accent)) 100% 0 / 14px 2px, linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 14px, linear-gradient(var(--accent), var(--accent)) 0 100% / 14px 2px, linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 14px, linear-gradient(var(--accent), var(--accent)) 100% 100% / 14px 2px, linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 14px, #0c0c0ce6; background-repeat: no-repeat; color: var(--soft); line-height: 1.4; }
+.home .globe-note + .globe-note { right: 0; left: auto; }
 .globe-note b { display: block; color: var(--accent); font: 700 1.125rem/1.4 var(--font-mono); letter-spacing: -.04em; }
 .globe ul { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ink); }
 .globe li { padding: 1.75rem; }
@@ -432,15 +432,21 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .home .button-clear:hover { background: var(--ink); color: var(--accent); }
 .ending .button-row { justify-content: center; }
 
-/* Trackers inside the scroll scenes */
-.scene-card { position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); border: 1px solid #484848; background: #0c0c0cf2; animation: card-in .35s cubic-bezier(.2, .8, .2, 1); transition: opacity .3s, transform .4s cubic-bezier(.2, .8, .2, 1); }
-.scene-card.is-second { right: auto; bottom: auto; top: 2%; left: -1%; width: min(15rem, 50%); }
-.scene-card.is-waiting { opacity: 0; transform: translateY(.75rem); }
+/* Boxes inside the scroll scenes. They look like the boxes the CyberKit dive goes into, and open the same way. */
+.scene-card { position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); padding: .7rem .8rem .75rem; border: 3px solid var(--accent); background: #1f1f1f; transform-origin: 100% 100%; animation: card-open .45s cubic-bezier(.2, .8, .2, 1); transition: opacity .3s, transform .45s cubic-bezier(.2, .8, .2, 1); }
+.scene-card.is-second { right: auto; bottom: auto; top: 2%; left: -1%; width: min(15rem, 50%); transform-origin: 0 0; }
+.scene-card.is-waiting { opacity: 0; transform: scale(.35); }
 @keyframes card-in { from { opacity: 0; transform: translateY(.75rem); } }
+@keyframes card-open { from { opacity: 0; transform: scale(.35); } }
+.scene-card > b { display: block; font: 700 1.0625rem/1.2 var(--font-mono); letter-spacing: -.04em; }
+.scene-card svg { display: block; width: 100%; height: .8rem; margin-top: .6rem; fill: color-mix(in srgb, var(--accent) 45%, #0000); }
+.scene-card.is-solid { background: var(--accent); color: var(--ink); }
+.scene-card.is-solid svg { fill: #0c0c0c40; }
 .scene-card small { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid #303030; color: var(--muted); font: 400 .75rem/1.2 var(--font-mono); }
 .scene-card small::before { width: .45rem; height: .45rem; background: var(--accent); content: ""; }
-.home .scene-card p { padding: .7rem .8rem .8rem; color: var(--paper); font-size: .9375rem; line-height: 1.4; }
-.home .scene-card dl { margin: 0; padding: .35rem .8rem .45rem; }
+.home .scene-card p { margin-top: .4rem; color: var(--paper); font-size: .9375rem; font-weight: 500; line-height: 1.4; }
+.home .is-solid p { color: var(--ink); }
+.home .scene-card dl { margin: .35rem 0 0; }
 .home .scene-card dd { margin: 0; }
 .scene-card dl div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .3rem 0; font-size: .875rem; line-height: 1.3; }
 .scene-card dt { color: var(--soft); }
@@ -708,11 +714,13 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .contacted .work-stage > .wrap { padding-top: 7rem; }
   .scene-card { right: 50%; bottom: 0; width: 15rem; translate: 50% 0; }
   .scene-card.is-second { display: none; }
-  .scene-card small { padding: .4rem .65rem; }
-  .home .scene-card dl { padding: .25rem .65rem .35rem; }
+  .scene-card { padding: .45rem .65rem .5rem; transform-origin: 50% 100%; }
+  .scene-card > b { font-size: .9375rem; }
+  .scene-card svg { height: .55rem; margin-top: .35rem; }
+  .home .scene-card dl { margin-top: .15rem; }
   .scene-card dl div:not(.is-now) { display: none; }
   .scene-card dl div { padding: .12rem 0; font-size: .8125rem; }
-  .home .scene-card p { padding: .5rem .65rem .6rem; font-size: .875rem; }
+  .home .scene-card p { margin-top: .2rem; font-size: .875rem; }
   .contacted .work-view { width: min(100%, 31svh); }
   .contacted-text { flex: none; width: 100%; max-width: none; }
   .funds { margin-bottom: 1.5rem; }
@@ -722,6 +730,9 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .contacted-end { gap: 1rem; margin-top: 1rem; }
   .evidence-list { gap: 4rem; }
   .binary { grid-template-columns: 1fr; }
+  /* The notes sit under the globe, side by side. */
+  .globe-view { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: .75rem; height: auto; padding: 25rem 0 1.5rem; }
+  .home .globe-note, .home .globe-note + .globe-note { position: static; width: auto; padding: .7rem .8rem; font-size: .875rem; }
   .bento { grid-template: none / 1fr; grid-auto-rows: 25rem; }
   .bento-route { grid-row: auto; }
   .bento .bento-route { height: 38rem; }
@@ -752,9 +763,6 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .compare-messy ul { top: 5.5rem; }
   .compare-messy li { left: calc(4% + mod(var(--n) * 17, 26) * 1%); max-width: 70%; font-size: .8125rem; }
   .compare-clear ul { margin-top: 2rem !important; }
-  .globe-view { height: 29rem; }
-  .home .globe-note { top: auto; bottom: 1rem; left: 0; width: 48%; padding: .7rem .8rem; font-size: .875rem; }
-  .home .globe-note + .globe-note { top: auto; right: 0; }
   .home .reasons { grid-template-columns: 1fr; }
   .stack { padding-block: 5rem; }
   .stack li { --bar: 3.5rem; top: calc(5.5rem + var(--i) * var(--bar)); }

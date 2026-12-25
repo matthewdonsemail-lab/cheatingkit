@@ -84,6 +84,9 @@ const paint = (n, light, p, out) => {
 }
 
 const MORPH = 0.5 // the part of each step spent turning into its shape
+// The blocks are half way to the next shape at 0.25. On the first step the line passes the two safe
+// parts, then the weak one comes forward.
+export const contactTimes = { first: [0.12, 0.3, 0.39, 0.47], next: [0.25, 0.33, 0.4, 0.47] }
 export function drawContact(ctx, w, h, step, k, now) {
   const [from, to] = [layouts[max(0, step - 1)], layouts[step]]
   const m = step ? k / MORPH : 1
@@ -107,7 +110,7 @@ export function drawContact(ctx, w, h, step, k, now) {
     n.tone = unread ? ASH : tones[tone]
     n.glow = abs(n.y - line) < CELL * 0.6 ? 1.35 : tone === 'a' || unread ? 0.62 : 1
     if (!step && tone === 'w' && !unread) {
-      n.z += 0.2 * ease((k - 0.55) / 0.2)
+      n.z += 0.2 * ease((k - 0.38) / 0.1)
       n.glow = 1.1 + 0.15 * sin(now * 5)
     }
   })

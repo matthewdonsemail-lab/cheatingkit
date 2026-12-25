@@ -99,9 +99,11 @@ export function drawEngagement(ctx, w, h, scene, t) {
 
 // Loop length per scene, and the tracker card that fills while it plays.
 export const PERIODS = { choose: 5, confirm: 3.2, fix: 3.2, lesson: 5.5 }
+// Seconds into the loop: [card appears, row 1, row 2, ...], as the picture shows each one.
+export const TIMES = { choose: [0.2, 0.63, 1.02, 2.6], confirm: [0.1, 0.25, 0.73, 1.7], fix: [0.1, 0.25, 0.7, 1.9], lesson: [0.3, 1.8, 2.1, 3.6] }
 export const ENGAGEMENT_CARDS = {
   choose: { title: 'Example product', rows: [['Web app', 'Checked', 'ok'], ['API', 'Checked', 'ok'], ['Desktop app', 'Start here', 'bad']] },
   confirm: { title: 'The test', rows: [['Update file', 'Swapped'], ['A check?', 'None', 'bad'], ['Customer PC', 'Ran it', 'bad']] },
   fix: { title: 'After the fix', rows: [['Update check', 'Added', 'ok'], ['Fake update', 'Blocked', 'ok'], ['Customer PC', 'Safe', 'ok']] },
-  lesson: { title: 'What we publish', rows: [['The method', 'Public', 'ok'], ['Company name', 'Private'], ['Risky details', 'Private']] },
+  lesson: { title: 'What we publish', rows: [['Company name', 'Private'], ['Risky details', 'Private'], ['The method', 'Public', 'ok']] },
 }

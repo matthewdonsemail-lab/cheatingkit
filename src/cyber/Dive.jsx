@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCanvasLoop } from '../components/useCanvasLoop.js'
 import Visual, { Frame } from '../components/visuals/Visual.jsx'
-import { drawDive, EACH } from './scenes/dive.js'
+import { drawDive, EACH, stepAt } from './scenes/dive.js'
 
 const steps = [
   ['YourApp.exe', 'The file your customers install.', 'We start with the finished file and map everything in it.'],
@@ -20,7 +20,7 @@ export default function Dive() {
     clock.current ??= now
     const t = still ? EACH * 3.5 : (now - clock.current) % (EACH * steps.length)
     drawDive(ctx, w, h, t)
-    setStep(Math.floor(t / EACH))
+    setStep(stepAt(t))
   }).current
   useCanvasLoop(canvas, draw, { scale: 1, fps: 30 })
   useEffect(() => {

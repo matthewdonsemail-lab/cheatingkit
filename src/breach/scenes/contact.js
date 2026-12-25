@@ -41,4 +41,7 @@ export function drawHalftone(ctx, w, h, step, k, now) {
     }
   }
 }
+// Half the dots have turned when the ripple is 0.22 of the way, and the last at 0.44. The first picture
+// is read from the top down.
+export const times = { first: [0.1, 0.22, 0.34, 0.46], next: [0.22, 0.3, 0.37, 0.44] }
 export const weak = { text: 'In a breach', at: [50, 29] }
