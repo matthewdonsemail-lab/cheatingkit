@@ -62,9 +62,23 @@ export function useSlowScroll(section, length) {
       frame = requestAnimationFrame(glide)
     }
 
-    const onTouch = () => {
+    // The steps stop a swipe one at a time. A step already passed lets go, so a short swipe
+    // stays where the finger leaves it and isn't pulled back.
+    let from = null
+    const stops = () => section.current.querySelectorAll(':scope > [data-stop]')
+    const onTouch = (event) => {
       stop()
+      from = event.touches[0].clientY
       if (!motion.matches) root.classList.add('is-stepping')
+    }
+    const onDrag = (event) => {
+      const moved = from - event.touches[0].clientY
+      if (Math.abs(moved) < 6) return
+      from = event.touches[0].clientY
+      for (const at of stops()) {
+        const top = at.getBoundingClientRect().top
+        at.style.scrollSnapAlign = (moved > 0 ? top <= 2 : top >= -2) ? 'none' : ''
+      }
     }
     // A link or a key goes where it says, without stopping on the way.
     const free = () => {
@@ -73,12 +87,14 @@ export function useSlowScroll(section, length) {
     }
     window.addEventListener('wheel', onWheel, { passive: false, capture: true })
     window.addEventListener('touchstart', onTouch, { passive: true })
+    window.addEventListener('touchmove', onDrag, { passive: true })
     window.addEventListener('click', free, true)
     window.addEventListener('keydown', free, true)
     return () => {
       free()
       window.removeEventListener('wheel', onWheel, { capture: true })
       window.removeEventListener('touchstart', onTouch)
+      window.removeEventListener('touchmove', onDrag)
       window.removeEventListener('click', free, true)
       window.removeEventListener('keydown', free, true)
     }

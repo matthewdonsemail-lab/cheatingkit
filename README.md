@@ -201,8 +201,9 @@ The default track is stable. You can also rerun the [website installer](https://
 
 cheatingkit.com, CyberKit and BreachKit are built from this repo.
 
+- **Design.** [docs/design.md](docs/design.md) has the colours and how each kind of card looks and moves.
 - **Contrast.** Text needs 4.5:1 against what's behind it, or 3:1 when it's 24px or larger ([the W3C's minimum](https://www.w3.org/TR/WCAG22/#contrast-minimum)). On our black, `--muted` is the darkest grey for words. Darker greys are for lines and shapes. `npm run contrast:check` checks the colours in the code. It can't see a picture behind text, so look at that in a browser.
-- **Copy.** `npm run copy:check` looks for phrases that sound like AI wrote them. It needs [slop-linter](https://github.com/matthewdonsemail-lab/slop-linter), which is private, cloned and built next to this repo.
+- **Copy.** `npm run copy:check` looks for phrases that sound like AI wrote them. It needs [slop-linter](https://github.com/matthewdonsemail-lab/slop-linter) cloned and built next to this repo.
 
 ## Documentation
 

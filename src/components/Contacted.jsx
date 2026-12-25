@@ -38,7 +38,7 @@ export default function Contacted({ id, content = contacted, cards = contactCard
 
   return (
     <section className="contacted" id={id} ref={section} style={{ height: `${steps.length * LENGTH * 100 + 110}svh` }}>
-      {steps.map(({ name }, index) => <i key={name} className="contacted-stop" style={{ top: `${(index + 0.5) * LENGTH * 100}svh` }} aria-hidden="true" />)}
+      {steps.map(({ name }, index) => <i key={name} className="contacted-stop" data-stop="" style={{ top: `${(index + 0.5) * LENGTH * 100}svh` }} aria-hidden="true" />)}
       <div className="work-stage">
         <div className="wrap">
           <div className="contacted-text">
