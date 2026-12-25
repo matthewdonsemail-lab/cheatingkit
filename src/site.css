@@ -432,13 +432,13 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .home .button-clear:hover { background: var(--ink); color: var(--accent); }
 .ending .button-row { justify-content: center; }
 
-/* Cards inside the scroll scenes, in the bento's greys: one along the top and down the left, the words bottom right on another. */
-.scene-card { --side: 1.5rem; position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); padding-left: var(--side); border: 1px solid #484848; background: #303030; transition: opacity .2s; }
+/* Cards inside the scroll scenes, in the bento's two colours: its header's along the top and down the left, the flip card's behind the words. */
+.scene-card { --side: 1.5rem; position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); padding-left: var(--side); border: 1px solid #303030; background: #101010; transition: opacity .2s; }
 .scene-card.is-second { right: auto; bottom: auto; top: 2%; left: -1%; width: min(15rem, 50%); }
 .scene-card.is-waiting { opacity: 0; }
 @keyframes card-in { from { opacity: 0; transform: translateY(.75rem); } }
 .scene-card > b { display: block; margin-left: calc(var(--side) / -2); padding: .5rem .8rem .5rem 0; font: 700 1rem/1.2 var(--font-mono); letter-spacing: -.04em; }
-.scene-card-body { padding: .7rem .85rem .75rem; border: solid #484848; border-width: 1px 0 0 1px; background: #101010; color: var(--paper); }
+.scene-card-body { padding: .7rem .85rem .75rem; background: #262626; color: var(--paper); }
 .home .scene-card p { color: var(--paper); font-size: .9375rem; font-weight: 500; line-height: 1.4; }
 .home .scene-card :is(dl, dd) { margin: 0; }
 .scene-card dl div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .3rem 0; font-size: .875rem; line-height: 1.3; }
@@ -673,7 +673,7 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .menu-toggle span { width: 1.125rem; height: 1px; background: currentColor; transition: transform .2s; }
   .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(.23rem) rotate(45deg); }
   .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-.23rem) rotate(-45deg); }
-  .mobile-menu { display: block; max-height: calc(100dvh - 6rem); padding: .5rem 1rem 1.25rem; overflow-y: auto; border-top: 1px solid var(--line); }
+  .mobile-menu { display: block; max-height: calc(100dvh - 6rem); padding: .5rem 1rem 1.25rem; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); }
   .mobile-menu summary, .mobile-menu > a { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; font: 700 1.125rem/1.2 var(--font-mono); letter-spacing: -.05em; list-style: none; cursor: pointer; }
   .mobile-menu summary::-webkit-details-marker { display: none; }
   .mobile-menu ul { padding-bottom: .75rem; }

@@ -69,7 +69,7 @@ export default function SiteHeader({ docs = false, home = false }) {
           </>
         )}
       </div>
-      <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile" hidden={!mobile} onClick={(event) => { if (event.target.closest('a')) setMobile(false) }}>
+      <nav id="mobile-menu" className="mobile-menu" data-lenis-prevent aria-label="Mobile" hidden={!mobile} onClick={(event) => { if (event.target.closest('a')) setMobile(false) }}>
         {menus.map(({ id, label, links }) => (
           <details key={id}><summary>{label}<Chevron /></summary><MenuLinks links={links} /></details>
         ))}
