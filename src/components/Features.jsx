@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import Button from './Button.jsx'
+import Pixels from './Pixels.jsx'
 import Solid, { MorphSolid } from './Solid.jsx'
 
 export default function Features({ id, items, label }) {
@@ -15,7 +16,7 @@ export default function Features({ id, items, label }) {
           <article key={id} id={id} className="wrap feature">
             <Solid id={shape} />
             <div>
-              <span className="pill">{tag}</span>
+              <span className="pill"><Pixels size={4} />{tag}</span>
               <h2 className="display">{title}</h2>
               <p>{body}</p>
               <Button href={href}>{cta}</Button>
