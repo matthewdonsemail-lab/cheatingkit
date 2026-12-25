@@ -1,0 +1,21 @@
+/* The bento from site.css, one card to a scene. film.js sets the camera and everything that moves. */
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+/* The card's own colour fills the scene. No card shows round the picture, on its own. */
+#root > section { position: absolute; inset: 0; overflow: hidden; background: #101010; }
+#root > #all { background: var(--ink); }
+#blocks { position: absolute; inset: 0; }
+.film-card { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+#root .film-card.bento { display: block; }
+#root .film-card.bento article { height: 100%; overflow: visible; border: 0; background: none; }
+
+.film-card.is-all { width: 1532px; }
+.film-card header { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 1.5rem; }
+.film-card .wordmark { font-size: 2rem; }
+.film-card header p { font-size: 1.5rem; }
+
+/* On its own, a card has no words above its picture, so the fade behind them goes. */
+.film-card.bento > .bento-route::after { display: none; }
+#root .film-card .flap { transform: rotateX(var(--angle, -180deg)); }
+#root .film-card .flip > .is-bottom { visibility: var(--under, hidden); }
+#root .film-card .flap > .is-top { visibility: var(--front, hidden); }
+#root .film-card .flap .sheet::after { opacity: var(--shade, 0); }

@@ -34,11 +34,10 @@ export function drawTree(ctx, w, h, t) {
   })
 }
 
-// Every server the app talks to, reached by cables that bend round each other.
+// Every server the app talks to, reached by cables that bend round each other. top: the room kept for the tile's words.
 const servers = [['sign-in', 'yours'], ['payments', 'a partner'], ['photos', 'yours'], ['old test server', 'forgotten', 1], ['updates', 'yours']]
-export function drawCables(ctx, w, h, t) {
+export function drawCables(ctx, w, h, t, top = 165) {
   const now = t % 8.5
-  const top = 165
   const [cx, floorY] = [w * 0.5, h - 62]
   ctx.clearRect(0, 0, w, h)
   const gap = (floorY - 95 - top) / (servers.length - 1)
