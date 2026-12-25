@@ -1,3 +1,4 @@
+import { rich } from './rich.jsx'
 import Steps from './Steps.jsx'
 
 // Cards are timed from the picture beside them. Each step has [when the card appears, when row 1
@@ -16,7 +17,7 @@ export default function SceneCards({ cards, beat }) {
         <b>{title}</b>
         <div className="scene-card-body">
           <Steps />
-          {say && <p>{say}</p>}
+          {say && <p>{rich(say)}</p>}
           {rows && (
             <dl style={{ '--rows': rows.length, '--now': now }}>
               {rows.map(([label, result, look], row) => (
