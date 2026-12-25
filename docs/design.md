@@ -21,15 +21,15 @@ The accent is for what matters right now: the current row, a tick, a highlighted
 
 - One grey, `#1f1f1f`, runs along the top behind the title and down the left side for the full height.
 - The words sit in the bottom right on `--panel`, with a 1px line between the two.
-- The site's colour drifts behind the words in small squares, at 22% so the words stay readable.
-- A mark slides to the row the picture is on: a 3px accent line with a 20% accent tint.
+- Behind the words, even steps of the accent climb to the bottom right (`Steps.jsx`). The strongest is 14%, so the words stay readable. No patchy noise behind words.
+- A mark slides to the row the picture is on: a 3px accent line with a 24% accent tint. It keeps a gap inside the panel and never touches the card's edge.
 - The title fades up once. Cards don't bounce, scale or zoom, and there's no strip of dots or square beside the title.
 
 ## Boxes above a title
 
 `.pill`
 
-Filled with `--accent-dim` and the same drifting squares. Never just an outline.
+Filled with `--accent-dim` and the same steps. Never just an outline.
 
 ## Scrolling cards
 

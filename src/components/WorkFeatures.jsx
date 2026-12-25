@@ -2,8 +2,8 @@ import { rich } from './rich.jsx'
 import { useMemo, useRef, useState } from 'react'
 import { workCards } from '../data/sceneCards.js'
 import Button from './Button.jsx'
-import Pixels from './Pixels.jsx'
 import SceneCards, { beatAt } from './SceneCards.jsx'
+import Steps from './Steps.jsx'
 import { useCanvasLoop } from './useCanvasLoop.js'
 import { useScrollPlace } from './useScrollPlace.js'
 import { drawWork, points, times as workTimes } from './workScenes.js'
@@ -55,7 +55,7 @@ export default function WorkFeatures({ id, items, label, cards = workCards, scen
           <div className="work-texts">
             {items.map(({ id, tag, title, body, cta, href }, index) => (
               <article key={id} className={index === shown ? 'is-shown' : index < shown ? 'is-past' : undefined} onFocus={() => goTo(index)}>
-                <span className="pill"><Pixels size={4} />{tag}</span>
+                <span className="pill"><Steps />{tag}</span>
                 <h2 className="display">{title}</h2>
                 <p>{rich(body)}</p>
                 <Button href={href}>{cta}</Button>

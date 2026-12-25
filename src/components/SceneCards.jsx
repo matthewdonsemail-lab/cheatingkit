@@ -1,11 +1,11 @@
-import Pixels from './Pixels.jsx'
+import Steps from './Steps.jsx'
 
 // Cards are timed from the picture beside them. Each step has [when the card appears, when row 1
 // fills, row 2, ...], as how far through the step (0 to 1) the picture shows that same thing.
 export const beatAt = (k, times) => times.filter((at) => k >= at).length
 
 // The cards over a scene. The header's grey runs along the top, behind the title, and down the left.
-// The words sit bottom right with the site's colour drifting behind them, and a mark slides down to
+// The words sit bottom right with steps of the site's colour behind them, and a mark slides down to
 // whichever row the picture is on.
 export default function SceneCards({ cards, beat }) {
   if (!beat) return null
@@ -15,7 +15,7 @@ export default function SceneCards({ cards, beat }) {
       <div key={title} className={`scene-card is-${index ? 'second' : 'first'}${index && beat < 3 ? ' is-waiting' : ''}`}>
         <b>{title}</b>
         <div className="scene-card-body">
-          <Pixels seed={index + 1} size={7} />
+          <Steps />
           {say && <p>{say}</p>}
           {rows && (
             <dl style={{ '--rows': rows.length, '--now': now }}>
