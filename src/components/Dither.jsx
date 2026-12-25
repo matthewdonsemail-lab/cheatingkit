@@ -2,15 +2,30 @@ import { useMemo, useRef } from 'react'
 import { ASH, dither, GREEN } from './dither.js'
 import { useCanvasLoop } from './useCanvasLoop.js'
 
-const { sin } = Math
+const { sin, cos } = Math
 
 const fields = {
   // Drifting green weather, densest at the top right.
-  field: (w, h, t) => (x, y, out) => {
-    const [u, v] = [x / h, y / h]
-    const wave = sin(u * 3.1 + t * 0.35 + sin(v * 4 - t * 0.2) * 1.3) * 0.5 + sin(v * 5.2 - u * 1.7 + t * 0.28) * 0.5
-    out.tone = GREEN
-    return (wave * 0.5 + 0.42) * (0.25 + (x / w) * 0.95)
+  // Each wave is sin(column + row), so its parts are worked out once per column and row, not per dot.
+  field: (w, h, t) => {
+    const columns = Array.from({ length: w }, (_, x) => [sin(x / h * 3.1), cos(x / h * 3.1), sin(x / h * 1.7), cos(x / h * 1.7), 0.25 + (x / w) * 0.95])
+    let row = -1
+    let [s1, c1, s2, c2] = [0, 0, 0, 0]
+    return (x, y, out) => {
+      if (y !== row) {
+        row = y
+        const a = t * 0.35 + sin(y / h * 4 - t * 0.2) * 1.3
+        const b = y / h * 5.2 + t * 0.28
+        s1 = sin(a)
+        c1 = cos(a)
+        s2 = sin(b)
+        c2 = cos(b)
+      }
+      const at = columns[x]
+      const wave = (at[0] * c1 + at[1] * s1) * 0.5 + (s2 * at[3] - c2 * at[2]) * 0.5
+      out.tone = GREEN
+      return (wave * 0.5 + 0.42) * at[4]
+    }
   },
   // Fades down from the top of a docs page.
   haze: (w, h, t) => (x, y, out) => {

@@ -40,6 +40,16 @@ export function installReveal(root = document) {
   return () => io.disconnect()
 }
 
+// Pauses a section's CSS animations while it's off screen. Left running, they make the
+// browser repaint on every frame, which slows scrolling everywhere on the page.
+export function restOffScreen(root = document) {
+  const io = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) target.classList.toggle('is-away', !isIntersecting)
+  })
+  for (const el of root.querySelectorAll('section, footer')) io.observe(el)
+  return () => io.disconnect()
+}
+
 let smooth = null
 // Moves the page at once, keeping Lenis in step where it runs. CyberKit has no Lenis.
 export const moveTo = (top) => (smooth ? smooth.scrollTo(top, { immediate: true, force: true }) : window.scrollTo({ top, behavior: 'instant' }))

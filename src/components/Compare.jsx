@@ -9,17 +9,21 @@ const { sin, abs, floor, max } = Math
 
 // The same signal twice: jagged on one side, steady on the other.
 function drawNoise(ctx, w, h, t) {
-  dither(ctx, w, h, (x, y, out) => {
+  const heights = Array.from({ length: w }, (_, x) => {
     const column = floor(x / 4)
-    const tall = (0.08 + hash(column, floor(t * 5 + hash(column, 2) * 4)) ** 2 * 0.62) * (0.45 + (x / w) * 0.75)
+    return (0.08 + hash(column, floor(t * 5 + hash(column, 2) * 4)) ** 2 * 0.62) * (0.45 + (x / w) * 0.75)
+  })
+  dither(ctx, w, h, (x, y, out) => {
+    const tall = heights[x]
     const far = abs(y - h * 0.56) / h
     out.tone = far < tall * 0.45 ? GREEN : STEEL
     return far < tall && x % 4 < 3 ? 0.62 - far * 0.9 : 0.015
   }, null)
 }
 function drawCalm(ctx, w, h, t) {
+  const waves = Array.from({ length: w }, (_, x) => h * (0.8 + sin(x * 0.022 - t * 0.8) * 0.06 + sin(x * 0.011 + t * 0.4) * 0.04))
   dither(ctx, w, h, (x, y, out) => {
-    const wave = h * (0.8 + sin(x * 0.022 - t * 0.8) * 0.06 + sin(x * 0.011 + t * 0.4) * 0.04)
+    const wave = waves[x]
     out.tone = INK
     return y > wave ? max(0, 0.34 - ((y - wave) / h) * 0.6) + 0.04 : 0
   }, null)

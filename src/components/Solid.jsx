@@ -29,9 +29,12 @@ const disc = (x, y, z, r, h) => {
   return sqrt(p * p + q * q)
 }
 const rod = (x, y, z, ax, ay, bx, by, r) => {
-  const [dx, dy] = [bx - ax, by - ay]
+  const dx = bx - ax
+  const dy = by - ay
   const k = min(1, max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
-  return hypot(x - ax - dx * k, y - ay - dy * k, z) - r
+  const p = x - ax - dx * k
+  const q = y - ay - dy * k
+  return sqrt(p * p + q * q + z * z) - r
 }
 const pick = (plain, accent) => { green = accent < plain; return min(plain, accent) }
 
