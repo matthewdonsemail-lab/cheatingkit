@@ -10,6 +10,7 @@ import Hero from '../components/Hero.jsx'
 import PinnedSteps from '../components/PinnedSteps.jsx'
 import StackCards from '../components/StackCards.jsx'
 import StoryLoop from '../components/StoryLoop.jsx'
+import TeamGlobe from '../components/TeamGlobe.jsx'
 import Bento from '../components/visuals/Bento.jsx'
 import Picture from '../components/visuals/Picture.jsx'
 import WorkFeatures from '../components/WorkFeatures.jsx'
@@ -17,7 +18,6 @@ import { contact } from '../data/links.js'
 import AppScene from './AppScene.jsx'
 import { bento, contactCards, contacted, engagement, features, workCards } from './artCopy.js'
 import Dive from './Dive.jsx'
-import InsideBox from './InsideBox.jsx'
 import Radar from './Radar.jsx'
 import { getSession } from './reportApi.js'
 import { page } from './reportCopy.js'
@@ -64,7 +64,7 @@ export default function CyberPage() {
         </Hero>
         <FundLogos label="Backers of companies we’ve found issues in" />
         <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawSlices} weak={weak} />
-        <InsideBox id="why" content={partners} />
+        <TeamGlobe id="why" content={partners} />
         <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} at={points} />
         <Dive />
         <Bento content={review} />

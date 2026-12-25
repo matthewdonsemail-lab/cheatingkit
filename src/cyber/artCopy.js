@@ -3,13 +3,13 @@ import { contact } from '../data/links.js'
 
 export const contacted = {
   title: 'Did we contact you?',
-  body: 'Then we believe we **found a security problem** in your app. ==Don’t worry, this isn’t an attack.== We’re telling you so it can be fixed, and **we can help you fix it**.',
+  body: 'Then we believe we found a security problem in your app. ==Don’t worry, this isn’t an attack.== We’re telling you so it can be fixed, and we can help you fix it.',
   steps: [
-    { name: 'We found something', text: 'We opened the app your customers install. ==Something inside it didn’t look safe.==' },
-    { name: 'We told you privately', text: 'We contact the company so its team can act. We **don’t post details** that could put you or your customers at risk.' },
-    { name: 'We show you where', text: 'Your report has **the exact file and version**, so your engineers can check it for themselves.' },
-    { name: 'You swap it out', text: 'Usually it’s an update or a new key. Then ==we check again== to make sure it’s gone.' },
-    { name: 'Other people learn from it', text: 'We share the lesson, **not your private details**.' },
+    { name: 'We found something', text: 'We opened the app your customers install. Something inside it didn’t look safe.' },
+    { name: 'We told you privately', text: 'We contact the company so its team can act. We don’t post details that could put you or your customers at risk.' },
+    { name: 'We show you where', text: 'Your report has the exact file and version, so your engineers can check it for themselves.' },
+    { name: 'You swap it out', text: 'Usually it’s an update or a new key. Then we check again to make sure it’s gone.' },
+    { name: 'Other people learn from it', text: 'We share the lesson, not your private details.' },
   ],
   note: 'Not sure the message came from us? Ask us here before you reply to it.',
   cta: 'Check with us', href: contact,
@@ -34,23 +34,23 @@ export const contactCards = [
 export const features = [
   {
     id: 'packages', tag: 'Find and fix', title: 'Find the part that’s out of date.',
-    body: 'Most of your app was **written by someone else** and comes in packages. We check every one against ==known problems== and tell you which to swap.',
+    body: 'Most of your app was written by someone else and comes in packages. We check every one against ==known problems== and tell you which to swap.',
     steps: [
       { name: 'We check every package', text: 'Each box is one your app ships with.' },
-      { name: 'One is out of date', text: 'It has a ==known problem== that anyone can look up.', note: { at: 'old', text: 'Version 4.2' } },
-      { name: 'You swap it', text: 'The old one comes out and **the fixed version** goes in.' },
+      { name: 'One is out of date', text: 'It has a known problem that anyone can look up.', note: { at: 'old', text: 'Version 4.2' } },
+      { name: 'You swap it', text: 'The old one comes out and the fixed version goes in.' },
       { name: 'We check again', text: 'The same check, to make sure the problem is gone.' },
     ],
     cta: 'Follow one fix', href: '#engagement',
   },
   {
     id: 'layers', tag: 'Take it apart', title: 'See what you really shipped.',
-    body: 'Apps can go out with **things nobody meant to include**. We take the finished file apart and read every layer.',
+    body: 'Apps can go out with ==things nobody meant to include==. We take the finished file apart and read every layer.',
     steps: [
-      { name: 'This is the finished app', text: 'The file your customers install, **all closed up**.' },
+      { name: 'This is the finished app', text: 'The file your customers install, all closed up.' },
       { name: 'We open it into layers', text: 'Screens, code, packages, settings and images.' },
       { name: 'We read each layer', text: 'From the top to the bottom, until nothing is left unread.' },
-      { name: 'A key was left inside', text: 'Anyone who opens the app could ==use it==. You replace it and take it out.', note: { at: 'key', text: 'Key left inside' } },
+      { name: 'A key was left inside', text: 'Anyone who opens the app could use it. You replace it and take it out.', note: { at: 'key', text: 'Key left inside' } },
     ],
     cta: 'Go inside a file', href: '#binary',
   },
@@ -73,7 +73,7 @@ export const workCards = [
 // One fix, start to finish: the third story, a step at a time.
 export const engagement = {
   title: 'One fix, start to finish.',
-  body: 'A sample app with one bad package, from the moment we find it to the moment **it’s gone**.',
+  body: 'A sample app with one bad package, from the moment we find it to the moment it’s gone.',
   steps: [
     { name: 'Find', heading: 'We find the bad piece.', text: 'The app comes in and we check it piece by piece. One has a known problem.', facts: [['Looked at', 'The whole app'], ['Found', 'One old package']], card: { title: 'The app', rows: [['Pieces', '8'], ['Problem', '1', 'bad']] } },
     { name: 'Show', heading: 'We show you which one.', text: 'Your report picks it out: its name, its version and where it sits in your app.', facts: [['Where', 'app/lib/images'], ['Version', '4.2']], card: { title: 'images', rows: [['Version', '4.2', 'bad'], ['Fixed in', '4.3']] } },

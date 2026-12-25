@@ -57,7 +57,7 @@ export function drawDive(ctx, w, h, t) {
       ctx.font = `${hot ? 700 : 400} ${size}px ${MONO}`
       ctx.fillStyle = hot ? '#fafafa' : '#aeaeae'
       ctx.fillText(name, X + gap * 4, Y + gap * 4)
-      ctx.fillStyle = hot ? accent() : '#6b6b6b'
+      ctx.fillStyle = hot ? accent() : '#8c8c8c'
       ctx.fillText(note, X + gap * 4, Y + gap * 4 + size * 1.3)
     })
     ctx.globalAlpha = 1

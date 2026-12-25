@@ -1,7 +1,7 @@
 // Every word on the report page.
 export const page = {
-  title: ['We open your app.', 'You fix it first.'],
-  body: 'CyberKit takes apart the app you ship, finds the ==security problems inside== and gives you **the exact place and the fix**.',
+  title: ['We find security', 'holes in your app.'],
+  body: 'CyberKit takes apart the app your customers install and looks for known security problems. Your report gives your engineers ==the exact place and the fix==.',
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Did we contact you?',

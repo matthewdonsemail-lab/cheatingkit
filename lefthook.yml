@@ -6,6 +6,8 @@ pre-commit:
       run: npm run naming:check
     - name: documentation
       run: npm run docs:check
+    - name: contrast
+      run: npm run contrast:check
     - name: cli-tests
       run: bun run test:cli
 

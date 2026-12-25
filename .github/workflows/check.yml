@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run naming:check && npm run docs:check
+      - run: npm run naming:check && npm run docs:check && npm run contrast:check
       - run: bun run test:cli
       - run: npm run build
       - name: Stage and smoke-test the npm package

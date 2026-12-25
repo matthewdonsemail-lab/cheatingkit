@@ -27,11 +27,11 @@
 /* Who to fix first: rows that swap places. */
 .ranking { border: 1px solid #303030; background: #101010; }
 .ranking-asks { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #303030; }
-.ranking-asks li { padding: 1rem 1.25rem; border-top: 2px solid #0000; color: #6b6b6b; font: 400 .875rem/1.3 var(--font-mono); transition: color .3s, border-color .3s; }
+.ranking-asks li { padding: 1rem 1.25rem; border-top: 2px solid #0000; color: var(--muted); font: 400 .875rem/1.3 var(--font-mono); transition: color .3s, border-color .3s; }
 .ranking-asks .is-on { border-color: var(--accent); color: var(--paper); }
 .ranking-rows { --row: 4.25rem; position: relative; height: calc(var(--count) * var(--row) + 1.5rem); }
 .ranking-rows > div { position: absolute; inset: .75rem 1.25rem auto; display: grid; grid-template-columns: 2rem 7rem 1fr 11rem; align-items: center; gap: 1rem; height: var(--row); transform: translateY(calc(var(--place) * 100%)); transition: transform .8s cubic-bezier(.3, .9, .3, 1); }
-.ranking-rows span { color: #6b6b6b; font: 400 .9375rem/1 var(--font-mono); }
+.ranking-rows span { color: var(--muted); font: 400 .9375rem/1 var(--font-mono); }
 .ranking-rows b { font: 700 1.0625rem/1 var(--font-mono); letter-spacing: -.04em; }
 .ranking-rows i { height: 1.5rem; background: linear-gradient(var(--grey), var(--grey)) no-repeat, repeating-linear-gradient(90deg, #242424 0 2px, #0000 2px 8px); background-size: calc(var(--score) * 100%) 100%, auto; transition: background-size .8s cubic-bezier(.3, .9, .3, 1); }
 .ranking-rows small { color: var(--soft); font-size: .875rem; text-align: right; }
@@ -47,9 +47,9 @@
 /* Who sees what: a code goes in and the lines clear. */
 .unlock { display: grid; grid-template-columns: 24rem 1fr; border: 1px solid #303030; background: #101010; }
 .unlock-code { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.75rem; border-right: 1px solid #303030; transition: background .3s, color .3s; }
-.unlock-code small { color: var(--soft); font: 400 .8125rem/1 var(--font-mono); }
+.unlock-code small { color: var(--soft); font: 400 .8125rem/1 var(--font-mono); transition: color .3s; }
 .unlock-code > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
-.unlock-code b { display: grid; place-items: center; height: 4.5rem; border: 1px solid #484848; font: 700 2rem/1 var(--font-mono); }
+.unlock-code b { display: grid; place-items: center; height: 4.5rem; border: 1px solid #484848; font: 700 2rem/1 var(--font-mono); transition: color .3s, border-color .3s; }
 .unlock-code .is-next { border-color: var(--accent); }
 .unlock-code .is-in { border-color: var(--paper); }
 .unlock-code p { display: flex; align-items: center; gap: .75rem; font: 700 1.125rem/1 var(--font-mono); }

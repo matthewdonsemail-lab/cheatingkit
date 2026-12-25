@@ -81,6 +81,9 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero-scene::after { position: absolute; inset: 0; background: linear-gradient(#0c0c0c99, #0c0c0c00 22%, #0c0c0c00 45%, #0c0c0ccc 72%, var(--ink)); content: ""; }
 .hero-scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .hero-brackets { position: absolute; top: 43%; left: 50%; width: min(38rem, 74vw); transform: translate(-50%, -50%); color: var(--paper); opacity: .13; }
+/* The picture runs behind this text, so it gets a backing dark enough for any dot. */
+.hero-copy > div { position: relative; }
+.hero-copy > div::before { position: absolute; z-index: -1; inset: 0; background: #0c0c0cd9; box-shadow: 0 0 1.5rem 1.25rem #0c0c0cd9; content: ""; }
 .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; align-items: end; gap: 2rem 4rem; padding-bottom: 2.25rem; }
 .hero h1 { font-family: var(--font-mono); font-size: clamp(2.5rem, 5.1vw, 4.75rem); font-weight: 700; line-height: 1; letter-spacing: -.08em; }
 .hero p { margin-bottom: 1.5rem; color: var(--grey); font-size: 1.0625rem; font-weight: 450; line-height: 1.55; }
@@ -285,12 +288,12 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 
 .binary { display: grid; grid-template-columns: 1.15fr 1fr; }
 .hex { display: grid; grid-template-columns: repeat(16, 1fr); align-content: center; padding: 1.5rem; background: var(--ink); font: 400 .8125rem/1 var(--font-mono); }
-.hex span { padding: .62rem 0; color: #6b6b6b; text-align: center; cursor: pointer; transition: background .25s, color .25s; }
+.hex span { padding: .62rem 0; color: var(--muted); text-align: center; cursor: pointer; transition: background .25s, color .25s; }
 .hex .is-on { background: var(--accent-deep); color: var(--accent); }
 .hex .is-on b { color: var(--paper); font-weight: 700; }
 .hex .is-edge { background: var(--accent); color: var(--ink); transition: none; }
 .hex .is-idle { animation: flicker 4s var(--d) steps(1) infinite; }
-@keyframes flicker { 8% { color: #aeaeae; } 14% { color: #6b6b6b; } 17% { color: #aeaeae; } 22% { color: #6b6b6b; } }
+@keyframes flicker { 8% { color: #aeaeae; } 14% { color: #8c8c8c; } 17% { color: #aeaeae; } 22% { color: #8c8c8c; } }
 .home .switch button { position: relative; }
 .progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--ink); transform-origin: left; }
 .decoded { display: flex; flex-direction: column; gap: 2.5rem; min-height: 27rem; padding: 2rem; border-left: 1px solid #303030; }
@@ -448,6 +451,10 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .scene-card .is-bad dd { padding: .1rem .45rem; background: var(--paper); color: var(--ink); }
 
 /* Did we contact you? */
+.contacted { position: relative; }
+/* On a touch screen a flick stops at each step (useSlowScroll.js turns this on). */
+.contacted-stop { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+html.is-stepping { scroll-snap-type: y proximity; }
 .contacted-text { flex: 1; max-width: 36rem; }
 .funds { margin-bottom: 2.25rem; }
 /* Inline emphasis in body copy */
