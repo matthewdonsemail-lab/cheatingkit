@@ -63,7 +63,7 @@ export function drawDoors(ctx, w, h, t) {
     ctx.fillRect(x + wide * 0.78, y + dh * 0.5 + swing * 6, 4, 4)
     text(ctx, 13, swing > 0.5 ? '#fafafa' : '#8c8c8c', n % 2 ? 'right' : 'left')
     ctx.fillText(name, n % 2 ? x - 12 : x + dw + 12, y + dh * 0.38)
-    ctx.fillStyle = swing > 0.5 ? accent() : '#4a4a4a'
+    ctx.fillStyle = swing > 0.5 ? accent() : '#8c8c8c'
     ctx.fillText(swing > 0.5 ? 'open' : 'closed', n % 2 ? x - 12 : x + dw + 12, y + dh * 0.38 + 18)
   })
   // The password.
@@ -118,7 +118,7 @@ export function drawYears(ctx, w, h, t) {
       ctx.fillRect(c * wide + 3, y, wide - 6, 10)
     }
     ctx.globalAlpha = 1
-    text(ctx, 11, c === cols - 1 ? '#fafafa' : '#6b6b6b', 'center')
+    text(ctx, 11, c === cols - 1 ? '#fafafa' : '#8c8c8c', 'center')
     if (c === 0 || c === cols - 1) ctx.fillText(c ? 'now' : 'old', (c + 0.5) * wide, h - 8)
   }
   ctx.fillStyle = '#484848'
@@ -134,7 +134,7 @@ export function drawMask(ctx, w, h, t) {
   let hidden = 0
   record.forEach(([label, value, secret], n) => {
     const y = (n + 0.6) * row
-    text(ctx, 13, '#6b6b6b')
+    text(ctx, 13, '#8c8c8c')
     ctx.fillText(label, 0, y)
     const shown = value.slice(0, max(0, floor((now - n * 0.28) * 26)))
     ctx.fillStyle = n === 4 && now > 3.4 ? accent() : '#d3d3d3'

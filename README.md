@@ -197,6 +197,13 @@ ck update --apply
 
 The default track is stable. You can also rerun the [website installer](https://cheatingkit.com/docs/releases) to install npm's current `latest` version. Your local configuration and database remain in place. See [Releases and installation](https://cheatingkit.com/docs/releases) for nightly and pinned versions.
 
+## Working on the sites
+
+cheatingkit.com, CyberKit and BreachKit are built from this repo.
+
+- **Contrast.** Text needs 4.5:1 against what's behind it, or 3:1 when it's 24px or larger ([the W3C's minimum](https://www.w3.org/TR/WCAG22/#contrast-minimum)). On our black, `--muted` is the darkest grey for words. Darker greys are for lines and shapes. `npm run contrast:check` checks the colours in the code. It can't see a picture behind text, so look at that in a browser.
+- **Copy.** `npm run copy:check` looks for phrases that sound like AI wrote them. It needs [slop-linter](https://github.com/matthewdonsemail-lab/slop-linter), which is private, cloned and built next to this repo.
+
 ## Documentation
 
 - [Getting started](https://cheatingkit.com/docs/getting-started)

@@ -41,6 +41,6 @@ export const workCards = [
     [{ title: 'We ask', say: 'How do we fix this weak spot?' }],
     [{ title: 'The model says', say: 'I can’t help with that.' }],
     [{ title: 'Details we add', rows: [['Who’s asking', 'A security team'], ['Reason', 'To fix it'], ['Protects', 'The app’s users']] }],
-    [{ title: 'The model says', say: 'Here’s how to fix it.' }, { title: 'What changed', rows: [['Question', 'Same'], ['Details', 'Added', 'ok']] }],
+    [{ title: 'The model says', say: 'Change this line to fix it.' }, { title: 'What changed', rows: [['Question', 'Same'], ['Details', 'Added', 'ok']] }],
   ],
 ]

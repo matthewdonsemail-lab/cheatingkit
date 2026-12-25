@@ -112,5 +112,5 @@ const steps = [
 ]
 
 export default function Engagement() {
-  return <PinnedSteps id="engagement" title="One issue, start to finish." body="A sample company ships a desktop app that updates itself. Here’s how we’d find one issue in it and **help the team fix it**." steps={steps} />
+  return <PinnedSteps id="engagement" title="One issue, start to finish." body="A sample company ships a desktop app that updates itself. This is how we’d find one issue in it and **help the team fix it**." steps={steps} />
 }

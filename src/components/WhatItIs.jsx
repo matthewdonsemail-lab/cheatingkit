@@ -16,7 +16,7 @@ const features = [
     title: 'Context-aware, on your machine',
     body: 'Small local CPU models steer the model into the right context before it answers.',
   },
-  { title: 'Say it plainly', body: 'Hard ideas get short sentences. No jargon wall.' },
+  { title: 'Say it plainly', body: 'Hard ideas get short sentences and everyday words.' },
 ]
 
 export default function WhatItIs() {

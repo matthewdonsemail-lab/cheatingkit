@@ -1,7 +1,7 @@
 // Every word on the breach-exposure report page.
 export const page = {
   title: ['Did we', 'contact you?'],
-  body: 'If we sent you a **one-time code**, use it here with your website to open your report. Only your company’s results are in it.',
+  body: 'If we sent you a one-time code, use it here with your website to open your report. Only your company’s results are in it.',
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Check with us',

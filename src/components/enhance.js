@@ -40,11 +40,18 @@ export function installReveal(root = document) {
   return () => io.disconnect()
 }
 
+let smooth = null
+// Moves the page at once, keeping Lenis in step where it runs. CyberKit has no Lenis.
+export const moveTo = (top) => (smooth ? smooth.scrollTo(top, { immediate: true, force: true }) : window.scrollTo({ top, behavior: 'instant' }))
+// Where the page is heading, which is ahead of where it is while Lenis eases.
+export const headingTo = () => smooth?.targetScroll ?? window.scrollY
+
 // Lenis smooth scrolling, with in-page anchor links routed through it so the
 // menu and skip-link still land in the right place.
 export function startLenis() {
   if (reduced()) return () => {}
   const lenis = new Lenis({ lerp: 0.14, smoothWheel: true, wheelMultiplier: 1, touchMultiplier: 1.5 })
+  smooth = lenis
   let frame = requestAnimationFrame(function loop(t) {
     lenis.raf(t)
     frame = requestAnimationFrame(loop)
@@ -67,5 +74,6 @@ export function startLenis() {
     cancelAnimationFrame(frame)
     document.removeEventListener('click', onClick)
     lenis.destroy()
+    smooth = null
   }
 }

@@ -7,8 +7,9 @@ import SceneCards, { beatAt } from './SceneCards.jsx'
 import { drawContact, weakPoint } from './contactScene.js'
 import { useCanvasLoop } from './useCanvasLoop.js'
 import { useScrollPlace } from './useScrollPlace.js'
+import { useSlowScroll } from './useSlowScroll.js'
 
-const LENGTH = 0.85 // screens of scrolling for each step
+const LENGTH = 1 // screens of scrolling for each step
 
 // For people we've written to: what happened, why, and what comes next.
 export default function Contacted({ id, content = contacted, cards = contactCards, scene = drawContact, weak = { text: 'Updates', at: weakPoint } }) {
@@ -18,6 +19,7 @@ export default function Contacted({ id, content = contacted, cards = contactCard
   const list = useRef(null)
   const [{ step, beat }, setView] = useState({ step: 0, beat: 0 })
   const placeAt = useScrollPlace(section, LENGTH, steps.length)
+  useSlowScroll(section, LENGTH)
   const draw = useMemo(() => (ctx, w, h, now) => {
     const place = placeAt(now)
     const step = Math.min(steps.length - 1, Math.floor(place))
@@ -32,6 +34,7 @@ export default function Contacted({ id, content = contacted, cards = contactCard
 
   return (
     <section className="contacted" id={id} ref={section} style={{ height: `${steps.length * LENGTH * 100 + 110}svh` }}>
+      {steps.map(({ name }, index) => <i key={name} className="contacted-stop" style={{ top: `${(index + 0.5) * LENGTH * 100}svh` }} aria-hidden="true" />)}
       <div className="work-stage">
         <div className="wrap">
           <div className="contacted-text">

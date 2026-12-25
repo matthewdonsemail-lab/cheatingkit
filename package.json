@@ -14,10 +14,12 @@
     "cli": "bun src/cli/index.ts",
     "test:cli": "bun test src/cli",
     "naming:check": "node scripts/maintenance/naming-check.mjs",
+    "contrast:check": "node scripts/maintenance/contrast-check.mjs",
+    "copy:check": "node scripts/maintenance/copy-check.mjs",
     "docs:sync": "node scripts/maintenance/docs-sync.mjs --write",
     "docs:check": "node scripts/maintenance/docs-sync.mjs",
     "rename:symbol": "node scripts/maintenance/rename-symbol.mjs",
-    "check": "npm run naming:check && npm run docs:check && bun run test:cli && npm run build",
+    "check": "npm run naming:check && npm run docs:check && npm run contrast:check && bun run test:cli && npm run build",
     "stage:cli": "node scripts/release/stage-cli.mjs",
     "check:package": "npm run stage:cli && npm run check:staged-package",
     "check:staged-package": "node scripts/release/check-package.mjs"

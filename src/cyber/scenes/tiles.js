@@ -180,7 +180,7 @@ export function drawChange(ctx, w, h, t) {
     const gone = kind === '-' ? ease((now - 0.9) / 0.6) : 0
     ctx.globalAlpha = grow
     if (lit) { ctx.fillStyle = accent(); ctx.fillRect(0, y - row / 2 + 2, w, row - 4) }
-    pen(ctx, 15, lit ? '#0c0c0c' : gone ? '#6b6b6b' : '#d3d3d3', 'left', lit ? 700 : 400)
+    pen(ctx, 15, lit ? '#0c0c0c' : gone ? '#8c8c8c' : '#d3d3d3', 'left', lit ? 700 : 400)
     const shown = lit ? text.slice(0, floor(max(0, now - 2.1) * 20)) : text
     ctx.fillText(kind, 10, y)
     ctx.fillText(shown, 28, y)
