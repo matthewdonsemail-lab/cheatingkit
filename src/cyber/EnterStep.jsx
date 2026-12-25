@@ -39,6 +39,12 @@ function CodeForm({ form, setForm, problem, busy, onSubmit, onDns }) {
         <input name="access-code" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} placeholder="32 letters and numbers" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required />
         <small>It’s in the message we sent you. It works once.</small>
       </label>
+      {(form.email !== undefined || problem === 'emailNeeded') && (
+        <label className="wizard-field">
+          <span>Your email</span>
+          <input name="email" type="email" value={form.email || ''} onChange={(event) => setForm({ ...form, email: event.target.value })} autoComplete="email" maxLength={250} required />
+        </label>
+      )}
       {problem && <Problem>{errors[problem] || errors.failed}</Problem>}
       <div className="button-row">
         <button type="submit" className="button button-solid" disabled={busy}>{busy ? 'Checking' : 'Open my report'}<Arrow /></button>
