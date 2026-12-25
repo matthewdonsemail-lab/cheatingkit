@@ -59,7 +59,7 @@ export const features = [
       { name: 'We pull out that one', text: 'Which breach, when, and what was in it.', note: { at: 'record', text: 'Your engineer' } },
       { name: 'We cover it', text: 'We keep ==the fact that it leaked==, never the password.', note: { at: 'record', text: 'Masked' } },
     ],
-    cta: 'Read our data rules', href: '/our-data',
+    cta: 'See what a report shows', href: '/our-data',
   },
   {
     id: 'shut', tag: 'The fix', title: 'Shut the door.',
@@ -125,13 +125,13 @@ export const ranking = {
 // ---- Who sees what ----
 export const report = {
   id: 'report', title: 'Who sees what.',
-  body: 'A sample company’s report. Without the one-time code nobody sees a name. With it, your team gets **everything needed for the fix**, and still no password.',
+  body: 'This is a sample report. Your code opens it, and **your team sees who was found and what to do**. Everyone else sees nothing.',
   options: ['Without the code', 'Your team'], held: 'Covered',
   rows: [
     ['Company', 'Acme', true],
     ['Who', 'An engineer, j•••@acme.example', true],
     ['Where it leaked', 'A forum breach, in March', true],
-    ['The password', 'We never keep it'],
+    ['The password', 'Hidden, even from your team'],
     ['What to do', 'Change it, then add a second sign-in step', true],
   ],
   now: ['Without your code, everything about your company stays covered.', 'Your team sees who, where and what to do about it.'],

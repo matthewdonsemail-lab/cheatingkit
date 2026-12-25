@@ -1,0 +1,32 @@
+# BreachKit
+
+> BreachKit checks which of a company's people are in known data breaches, puts the most serious first and gives the fix for each one. It is part of CheatingKit, an open-source cybersecurity team. Each report is private to the company it is about.
+
+## What a report tells a company
+
+- Who is exposed: the people on its team found in a known breach, most serious first.
+- Where it leaked: which breach, and when.
+- What leaked: an email, a password or something else. Passwords are never shown or kept.
+- What they can reach: whether that person likely has production access.
+- How to fix it: change the password, add a second sign-in step and review access.
+
+## How a check works
+
+1. Find the team from the company's own public pages.
+2. Check the emails and handles it has published against known breaches.
+3. Rank each match by access, how recent the breach is and whether a password leaked.
+4. Give the fix for each person, in the order to do them.
+
+## If BreachKit contacted you
+
+- The message offers your company a check. It is not an attack, and it never says who was found.
+- Reports open with the company's website and the one-time code from the message.
+- Not sure the message is real? Ask at https://matthew.listeningkit.com before you reply. BreachKit never asks for a password.
+
+## Pages
+
+- [BreachKit](https://breach.cheatingkit.com/): What it does, with questions and answers.
+- [How it works](https://breach.cheatingkit.com/product/): One leak, from finding it to shutting it off.
+- [Our data](https://breach.cheatingkit.com/our-data/): What a report shows and who can open it.
+- [Open your report](https://breach.cheatingkit.com/check/): For companies with a one-time code.
+- [CheatingKit](https://cheatingkit.com/): The open-source cybersecurity team behind BreachKit.

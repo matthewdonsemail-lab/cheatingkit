@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { prerender } from './scripts/maintenance/prerender-product.mjs'
 
 // The report page for breach.cheatingkit.com. Its own small build, mirroring vite.cyber.config.js:
 // it uses the landing's components, fonts and styles. `npx vite build -c vite.breach.config.js`
@@ -11,7 +12,11 @@ const here = import.meta.dirname
 const fonts = 'opencode/fonts'
 // Every path App.jsx knows. The report server has no fallback, so each one gets its own index.html,
 // with its own title and address for link previews.
-const pages = { product: 'How it works', 'our-data': 'Our data', check: 'Open your report' }
+const pages = {
+  product: ['How it works', 'How BreachKit finds your team, checks it against known data breaches, ranks what it finds and helps you shut it off.'],
+  'our-data': ['Our data', 'What a BreachKit report tells you: who on your team is exposed, where it leaked and how to fix it. Only your team can open it.'],
+  check: ['Open your report', 'Open your BreachKit report with your website and the one-time code we sent you.'],
+}
 
 export default defineConfig(({ command }) => ({
   root: resolve(here, 'breach'),
@@ -25,18 +30,21 @@ export default defineConfig(({ command }) => ({
     {
       name: 'breach-fonts',
       apply: 'build',
-      closeBundle: () => {
+      closeBundle: async () => {
         const out = resolve(here, 'dist-breach')
         cpSync(resolve(here, 'public', fonts), resolve(out, fonts), { recursive: true })
-        cpSync(resolve(here, 'breach/og.png'), resolve(out, 'og.png'))
+        for (const name of ['og.png', 'llms.txt', 'robots.txt', 'sitemap.xml']) cpSync(resolve(here, 'breach', name), resolve(out, name))
         const home = readFileSync(resolve(out, 'index.html'), 'utf8')
         const homeTitle = home.match(/<title>(.*?)<\/title>/)[1]
-        for (const [page, name] of Object.entries(pages)) {
+        const homeText = home.match(/<meta name="description" content="(.*?)"/)[1]
+        for (const [page, [name, text]] of Object.entries(pages)) {
           mkdirSync(resolve(out, page), { recursive: true })
           writeFileSync(resolve(out, page, 'index.html'), home
             .replaceAll(homeTitle, `${name} | BreachKit`)
-            .replaceAll('"https://breach.cheatingkit.com/"', `"https://breach.cheatingkit.com/${page}/"`))
+            .replaceAll(homeText, text)
+            .replace(/(rel="canonical" href="|og:url" content=")[^"]*/g, `$1https://breach.cheatingkit.com/${page}/`))
         }
+        await prerender(here, '/src/breach/App.jsx', ['', ...Object.keys(pages)].map((page) => ({ file: resolve(out, page, 'index.html'), path: `/${page}` })))
       },
     },
   ],

@@ -25,6 +25,8 @@ export const menus = [
     blurb: 'Tools we built for our own work.',
     links: [
       { label: 'CheatingKit', note: 'Get agents past refusals on legitimate work.', href: '/product/' },
+      { label: 'CyberKit', note: 'Find the security problems in the app you ship.', href: 'https://cyber.cheatingkit.com/' },
+      { label: 'BreachKit', note: 'See who on your team is in a data breach.', href: 'https://breach.cheatingkit.com/' },
       { label: 'Log', note: 'Run your social accounts through your agent.', href: log },
     ],
   },

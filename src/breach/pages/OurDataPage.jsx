@@ -10,9 +10,9 @@ import PeopleScene from '../PeopleScene.jsx'
 export default function OurDataPage() {
   return (
     <>
-      <Hero {...data.hero} scene={<PeopleScene tall={0.3} />}><Button href="#rules">Read the rules</Button></Hero>
-      <OpenSource id="rules" content={data.rules} />
+      <Hero {...data.hero} scene={<PeopleScene tall={0.3} />}><Button href="#report">See a sample report</Button></Hero>
       <Unlock {...report} />
+      <OpenSource id="tells" content={data.tells} />
       <Ending />
     </>
   )
