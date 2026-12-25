@@ -29,19 +29,26 @@ export function createCamera(yaw, pitch, zoom, lights = [0.3, 0.92, 0.56]) {
       low = min(low, n.sv - n.ev)
       high = max(high, n.sv + n.ev)
     }
+    // dither goes row by row, so each row only looks at the blocks that cross it.
+    let row = -1
+    let inRow = blocks
     dither(ctx, w, h, (px, py, out) => {
       const u = (px + 0.5 - w / 2) / unit
       const v = (h / 2 - py - 0.5) / unit
       if (u < left || u > right || v < low || v > high) return 0
+      if (py !== row) {
+        row = py
+        inRow = blocks.filter((n) => abs(v - n.sv) <= n.ev)
+      }
       const ox = u * cy - v * sp * sy
       const oy = v * cp
       const oz = -v * sp * cy - u * sy
       let best = -99
       let hit = null
       let face = 0
-      for (let i = 0; i < blocks.length; i++) {
-        const n = blocks[i]
-        if (abs(u - n.su) > n.eu || abs(v - n.sv) > n.ev) continue
+      for (let i = 0; i < inRow.length; i++) {
+        const n = inRow[i]
+        if (abs(u - n.su) > n.eu) continue
         const fx = (n.x + n.a - ox) * ix
         const fy = (n.y + n.b - oy) * iy
         const fz = (n.z + n.c - oz) * iz

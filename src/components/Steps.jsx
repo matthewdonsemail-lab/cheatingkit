@@ -24,6 +24,6 @@ function draw(ctx, w, h, t) {
 
 export default function Steps() {
   const ref = useRef(null)
-  useCanvasLoop(ref, draw, { scale: 1 / 2, fps: 14 })
+  useCanvasLoop(ref, draw, { scale: 1 / 2, fps: 4 })
   return <canvas ref={ref} aria-hidden="true" />
 }
