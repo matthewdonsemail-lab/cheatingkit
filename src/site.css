@@ -432,13 +432,16 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .home .button-clear:hover { background: var(--ink); color: var(--accent); }
 .ending .button-row { justify-content: center; }
 
-/* Cards inside the scroll scenes, in the bento's two colours: its header's along the top and down the left, the flip card's behind the words. */
-.scene-card { --side: 1.5rem; position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); padding-left: var(--side); border: 1px solid #303030; background: #101010; transition: opacity .2s; }
+/* Cards inside the scroll scenes, in the colours of .frame: its header's along the top and down the left, its panel's behind the words. */
+.scene-card { --side: 1.5rem; position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); padding-left: var(--side); border: 1px solid #303030; background: #1f1f1f; color: var(--paper); transition: opacity .2s; }
 .scene-card.is-second { right: auto; bottom: auto; top: 2%; left: -1%; width: min(15rem, 50%); }
 .scene-card.is-waiting { opacity: 0; }
 @keyframes card-in { from { opacity: 0; transform: translateY(.75rem); } }
-.scene-card > b { display: block; margin-left: calc(var(--side) / -2); padding: .5rem .8rem .5rem 0; font: 700 1rem/1.2 var(--font-mono); letter-spacing: -.04em; }
-.scene-card-body { padding: .7rem .85rem .75rem; background: #262626; color: var(--paper); }
+.scene-card > b { display: flex; align-items: center; gap: .7rem; margin-left: calc(var(--side) / -2 - .275rem); padding: .6rem .8rem .6rem 0; font-size: .9375rem; font-weight: 500; line-height: 1.3; animation: card-title .4s; }
+.scene-card > b::before { flex: none; width: .55rem; height: .55rem; background: var(--accent); animation: card-square 1.8s ease-in-out infinite; content: ""; }
+@keyframes card-title { from { opacity: 0; transform: translateY(.4rem); } }
+@keyframes card-square { 50% { opacity: .3; } }
+.scene-card-body { padding: .7rem .85rem .75rem; border: solid #303030; border-width: 1px 0 0 1px; background: var(--panel); }
 .home .scene-card p { color: var(--paper); font-size: .9375rem; font-weight: 500; line-height: 1.4; }
 .home .scene-card :is(dl, dd) { margin: 0; }
 .scene-card dl div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .3rem 0; font-size: .875rem; line-height: 1.3; }
@@ -708,7 +711,7 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .scene-card { right: 50%; bottom: 0; width: 15rem; translate: 50% 0; }
   .scene-card.is-second { display: none; }
   .scene-card { --side: 1.1rem; }
-  .scene-card > b { padding-block: .35rem; font-size: .9375rem; }
+  .scene-card > b { gap: .55rem; padding-block: .4rem; font-size: .875rem; }
   .scene-card-body { padding: .4rem .65rem .45rem; }
   .scene-card dl div:not(.is-now) { display: none; }
   .scene-card dl div { padding: .12rem 0; font-size: .8125rem; }
