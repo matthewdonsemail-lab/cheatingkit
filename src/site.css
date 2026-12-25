@@ -244,6 +244,7 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .tree .is-accent em { color: var(--accent); }
 .tree .is-accent { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, #0000); }
 .home .tree .is-in.is-dim { opacity: .38; }
+.is-away, .is-away *, .is-away *::before, .is-away *::after { animation-play-state: paused !important; }
 .home .tree .is-checking { border-color: var(--paper); background: linear-gradient(90deg, #0000, color-mix(in srgb, var(--accent) 20%, #0000), #0000) 0 0 / 45% 100% no-repeat; animation: scan .75s linear; }
 .tree .is-checking em { color: var(--paper); }
 @keyframes scan { from { background-position: -80% 0; } to { background-position: 180% 0; } }

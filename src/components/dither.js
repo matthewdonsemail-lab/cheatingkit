@@ -26,23 +26,33 @@ export const hash = (x, y) => {
   return n - Math.floor(n)
 }
 
+// One picture's dots, kept between frames so each draw doesn't allocate them again.
+const buffers = new WeakMap()
+const bufferFor = (ctx, w, h) => {
+  let one = buffers.get(ctx)
+  if (one?.image.width !== w || one.image.height !== h) {
+    const image = ctx.createImageData(w, h)
+    one = { image, dots: new Uint32Array(image.data.buffer) }
+    buffers.set(ctx, one)
+  }
+  return one
+}
+const pack = (tone) => ((255 << 24) | (tone[2] << 16) | (tone[1] << 8) | tone[0]) >>> 0
+
 // shade(x, y, out) returns 0..1 and may set out.tone. Pass background null for
-// transparent gaps.
-export function dither(ctx, w, h, shade, background = INK) {
-  const image = ctx.createImageData(w, h)
-  const { data } = image
+// transparent gaps. span(y, range) can narrow a row to range[0]..range[1], when the
+// rest of it is known to be empty.
+export function dither(ctx, w, h, shade, background = INK, span = null) {
+  const { image, dots } = bufferFor(ctx, w, h)
+  dots.fill(background ? pack(background) : 0)
   const out = { tone: PAPER }
+  const range = [0, w]
   for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+    if (span) span(y, range)
+    const row = (y & 7) * 8
+    for (let x = range[0]; x < range[1]; x++) {
       out.tone = PAPER
-      const on = shade(x, y, out) > BAYER[(y & 7) * 8 + (x & 7)]
-      const tone = on ? out.tone : background
-      if (!tone) continue
-      const i = (y * w + x) * 4
-      data[i] = tone[0]
-      data[i + 1] = tone[1]
-      data[i + 2] = tone[2]
-      data[i + 3] = 255
+      if (shade(x, y, out) > BAYER[row + (x & 7)] && out.tone) dots[y * w + x] = pack(out.tone)
     }
   }
   ctx.putImageData(image, 0, 0)

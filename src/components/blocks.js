@@ -1,6 +1,6 @@
 import { dither, GREEN } from './dither.js'
 
-const { sin, cos, abs, min, max } = Math
+const { sin, cos, abs, min, max, floor, ceil } = Math
 
 // Draws dithered blocks from a fixed, straight-on camera above and to one side.
 // lights: how bright the right, top and front faces are.
@@ -18,28 +18,29 @@ export function createCamera(yaw, pitch, zoom, lights = [0.3, 0.92, 0.56]) {
     const [ix, iy, iz] = [1 / (cp * sy), 1 / sp, 1 / (cp * cy)]
     const point = { x: 0, y: 0, z: 0 }
     // Where each block lands on screen, so a dot only tests the few it could touch.
-    let [left, right, low, high] = [9, -9, 9, -9]
     for (const n of blocks) {
       n.su = n.x * cy - n.z * sy
       n.sv = n.y * cp - (n.x * sy + n.z * cy) * sp
       n.eu = n.a * cy + n.c * sy
       n.ev = n.b * cp + (n.a * sy + n.c * cy) * sp
-      left = min(left, n.su - n.eu)
-      right = max(right, n.su + n.eu)
-      low = min(low, n.sv - n.ev)
-      high = max(high, n.sv + n.ev)
     }
-    // dither goes row by row, so each row only looks at the blocks that cross it.
-    let row = -1
+    // dither goes row by row, so each row only looks at the blocks that cross it,
+    // and only at the dots between the first and the last of them.
     let inRow = blocks
+    const span = (py, range) => {
+      const v = (h / 2 - py - 0.5) / unit
+      inRow = blocks.filter((n) => abs(v - n.sv) <= n.ev)
+      let [left, right] = [9, -9]
+      for (const n of inRow) {
+        left = min(left, n.su - n.eu)
+        right = max(right, n.su + n.eu)
+      }
+      range[0] = max(0, floor(left * unit + w / 2 - 0.5))
+      range[1] = min(w, ceil(right * unit + w / 2 - 0.5) + 1)
+    }
     dither(ctx, w, h, (px, py, out) => {
       const u = (px + 0.5 - w / 2) / unit
       const v = (h / 2 - py - 0.5) / unit
-      if (u < left || u > right || v < low || v > high) return 0
-      if (py !== row) {
-        row = py
-        inRow = blocks.filter((n) => abs(v - n.sv) <= n.ev)
-      }
       const ox = u * cy - v * sp * sy
       const oy = v * cp
       const oz = -v * sp * cy - u * sy
@@ -70,7 +71,7 @@ export function createCamera(yaw, pitch, zoom, lights = [0.3, 0.92, 0.56]) {
       out.tone = GREEN
       const light = paint(hit, lights[face], point, out, face)
       return edge < 0.022 ? light * 0.35 : light
-    }, null)
+    }, null, span)
   }
   return { draw, project }
 }

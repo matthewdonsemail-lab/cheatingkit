@@ -1,23 +1,26 @@
 import { useEffect } from 'react'
 
 const BUDGET = 8 // ms of drawing in one frame. What's left waits for the next, so scrolling stays smooth.
-const REST = 3 // a picture that takes long to draw waits this many times as long before the next one
+const REST = 3 // after drawing for longer than that, every picture waits this many times as long
 
 // Every canvas on the page shares one clock.
 const running = new Set()
 let frame = 0
+let quiet = 0 // no drawing before this, so a slow computer still has most of its time for scrolling
 const tick = (now) => {
+  frame = running.size ? requestAnimationFrame(tick) : 0
   const start = performance.now()
+  if (start < quiet) return
   const due = [...running].filter((one) => now - one.last > one.gap - 2).sort((a, b) => a.last - b.last)
   for (const one of due) {
     const before = performance.now()
     if (before - start > BUDGET) break
     one.paint(now)
     one.last = now
-    one.cost = one.cost * 0.7 + (performance.now() - before) * 0.3
-    one.gap = Math.max(1000 / one.fps, one.cost * REST)
+    one.gap = 1000 / one.fps
   }
-  frame = running.size ? requestAnimationFrame(tick) : 0
+  const spent = performance.now() - start
+  if (spent > BUDGET) quiet = start + spent * (1 + REST)
 }
 const run = (one) => {
   running.add(one)
@@ -51,7 +54,7 @@ export function useCanvasLoop(ref, draw, { scale = 1, fps = 30, followScroll = f
       ctx.setTransform(zoom, 0, 0, zoom, 0, 0)
       draw(ctx, scale === 1 ? wide : w, scale === 1 ? high : h, still() ? 4 : now / 1000)
     }
-    const one = { paint, fps, last: 0, gap: 0, cost: 0 }
+    const one = { paint, fps, last: 0, gap: 0 }
     const start = () => {
       running.delete(one)
       if (!visible) return
