@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { drawEngagement, ENGAGEMENT_CARDS, PERIODS } from './engagementScene.js'
+import { drawEngagement, ENGAGEMENT_CARDS, PERIODS, TIMES } from './engagementScene.js'
 import SceneCards, { beatAt } from './SceneCards.jsx'
 import { useCanvasLoop } from './useCanvasLoop.js'
 
@@ -13,7 +13,7 @@ export default function EngagementScene({ scene }) {
       start ??= seconds
       const t = seconds - start
       drawEngagement(ctx, w, h, scene, t)
-      const b = beatAt(t % PERIODS[scene], 0.45, 0.72)
+      const b = beatAt(t % PERIODS[scene], TIMES[scene])
       setBeat((prev) => (prev === b ? prev : b))
     }
   }, [scene])

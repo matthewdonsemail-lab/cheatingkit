@@ -5,7 +5,7 @@ import Button from './Button.jsx'
 import SceneCards, { beatAt } from './SceneCards.jsx'
 import { useCanvasLoop } from './useCanvasLoop.js'
 import { useScrollPlace } from './useScrollPlace.js'
-import { drawWork, points } from './workScenes.js'
+import { drawWork, points, times as workTimes } from './workScenes.js'
 
 // Scroll distance per story, in screens: four steps, then the change to the next.
 const LENGTH = 2.3
@@ -14,8 +14,8 @@ const clamp = (n, low, high) => Math.min(high, Math.max(low, n))
 
 // The stage stays in view. Scrolling moves the object through every step and
 // turns it into the next one, so scrolling back plays it in reverse.
-// A sister site passes its own cards, scene and label points.
-export default function WorkFeatures({ id, items, label, cards = workCards, scene = drawWork, at = points }) {
+// A sister site passes its own cards, scene, card times and label points.
+export default function WorkFeatures({ id, items, label, cards = workCards, scene = drawWork, times = workTimes, at = points }) {
   const section = useRef(null)
   const canvas = useRef(null)
   const bars = useRef(null)
@@ -34,11 +34,11 @@ export default function WorkFeatures({ id, items, label, cards = workCards, scen
       scene(ctx, w, h, story, Math.floor(through), through % 1, m, now)
 
       const next = m > 0.5
-      const view = { shown: story + next, step: next ? 0 : Math.floor(through), moving: m > 0, beat: m > 0 ? 0 : beatAt(through % 1, 0.08, 0.17) }
+      const view = { shown: story + next, step: next ? 0 : Math.floor(through), moving: m > 0, beat: m > 0 ? 0 : beatAt(through % 1, times[story][Math.floor(through)]) }
       bars.current.style.setProperty('--through', next ? 0 : through)
       setView((old) => (old.shown === view.shown && old.step === view.step && old.moving === view.moving && old.beat === view.beat ? old : view))
     }
-  }, [last, placeAt, scene])
+  }, [last, placeAt, scene, times])
   useCanvasLoop(canvas, draw, { scale: 1 / 3, fps: 24, followScroll: true })
 
   const goTo = (index) => {

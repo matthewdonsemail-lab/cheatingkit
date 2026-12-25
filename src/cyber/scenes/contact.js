@@ -57,4 +57,6 @@ export function drawSlices(ctx, w, h, step, k, now) {
     ctx.globalAlpha = 1
   }
 }
+// Half the strips have changed sides at 0.21, and the last is in at 0.42.
+export const times = { first: [0.1, 0.22, 0.32, 0.42], next: [0.21, 0.28, 0.35, 0.42] }
 export const weak = { text: 'Problem found', at: [50, 30] }

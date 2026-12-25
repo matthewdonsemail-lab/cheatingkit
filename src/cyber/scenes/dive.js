@@ -12,6 +12,8 @@ export const levels = [
 ]
 export const EACH = 3.4 // seconds a level
 const FALL = 1.3 // of them spent falling into the next
+// The words change half way through the fall, when the next box is the one you see.
+export const stepAt = (t) => Math.min(3, Math.floor((t + FALL / 2) / EACH))
 
 export function drawDive(ctx, w, h, t) {
   const now = t % (EACH * 4)

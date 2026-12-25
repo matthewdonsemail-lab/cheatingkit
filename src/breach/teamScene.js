@@ -86,6 +86,13 @@ const paint = (n, light, p, out, face) => {
 
 const { drawStory, project } = createStories([team, match, lock], [0.52, 0.46, 0.25, [0.3, 0.95, 0.66]], paint)
 export const drawTeam = drawStory
+// When each card row fills, by story and step: as the line passes that column, as the record comes out,
+// or as the lock shuts. [card appears, row 1, row 2, ...]
+export const times = [
+  [[0.06, 0.38, 0.49, 0.61], [0.06, 0.49, 0.61], [0.06, 0.3, 0.5, 0.71], [0.06, 0.15, 0.4]],
+  [[0.06, 0.2, 0.45], [0.06, 0.12, 0.27], [0.06, 0.3, 0.5, 0.71], [0.06, 0.3, 0.62]],
+  [[0.06, 0.2, 0.4], [0.06, 0.56, 0.75], [0.06, 0.62, 0.8], [0.06, 0.3, 0.54]],
+]
 
 const first = people[TOP]
 export const points = {

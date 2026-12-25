@@ -15,11 +15,11 @@ import Ending from '../Ending.jsx'
 import PeopleScene from '../PeopleScene.jsx'
 import Ranking from '../Ranking.jsx'
 import Unlock from '../Unlock.jsx'
-import { drawHalftone, weak } from '../scenes/contact.js'
+import { drawHalftone, times as contactTimes, weak } from '../scenes/contact.js'
 import { drawPour, drawRows, ripple } from '../scenes/fields.js'
 import { drawLeaks } from '../scenes/leaks.js'
 import { drawCrowd, drawDoors, drawMails, drawMask, drawYears } from '../scenes/tiles.js'
-import { drawTeam, points } from '../teamScene.js'
+import { drawTeam, points, times } from '../teamScene.js'
 
 const pictures = { mails: drawMails, route: drawDoors, crowd: drawCrowd, years: drawYears, mask: drawMask }
 const check = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: <Picture draw={pictures[id]} /> })) }
@@ -32,9 +32,9 @@ export default function HomePage() {
         <Button href="#contacted" tone="outline">Did we contact you?</Button>
       </Hero>
       <FundLogos label="Backers of companies we’ve found issues in" />
-      <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawHalftone} weak={weak} />
+      <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawHalftone} times={contactTimes} weak={weak} />
       <TeamGlobe id="why" content={partners} scene={drawLeaks} />
-      <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawTeam} at={points} />
+      <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawTeam} times={times} at={points} />
       <Bento content={check} />
       <Ranking {...ranking} />
       <Unlock {...report} />

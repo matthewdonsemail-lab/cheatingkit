@@ -1,7 +1,7 @@
 import { accent, hash } from '../../components/dither.js'
 import { ease } from '../../components/stories.js'
 
-// The five pictures under "What a review involves", and the radar. Names and versions are examples.
+// Four of the pictures under "What a review involves", and the radar. The fifth is VersionBoard.jsx. Names and versions are examples.
 const { abs, atan2, cos, floor, hypot, max, min, sin, PI } = Math
 const MONO = '"OpenTUI Mono", monospace'
 const pen = (ctx, size, colour, align = 'left', weight = 400) => { ctx.font = `${weight} ${size}px ${MONO}`; ctx.fillStyle = colour; ctx.textAlign = align; ctx.textBaseline = 'middle' }
@@ -82,43 +82,6 @@ export function drawCables(ctx, w, h, t) {
   ctx.fillRect(cx - 62, floorY - 20, 124, 44)
   pen(ctx, 14, '#0c0c0c', 'center', 700)
   ctx.fillText('your app', cx, floorY + 3)
-}
-
-// A departures board that flips through each package and stops on the one that's behind.
-const versions = [['charts', '2.8', '2.8'], ['sign-in', '6.1', '6.1'], ['network', '3.0', '3.0'], ['images', '4.2', '4.3']]
-export function drawBoard(ctx, w, h, t) {
-  const now = t % 8
-  const n = min(versions.length - 1, floor(now / 1.1))
-  const flip = min(1, (now - n * 1.1) / 0.55)
-  const [name, have, latest] = versions[n]
-  const behind = have !== latest && flip === 1
-  ctx.clearRect(0, 0, w, h)
-  pen(ctx, 14, '#8c8c8c')
-  ctx.fillText('package', 0, 12)
-  pen(ctx, 20, '#fafafa', 'left', 700)
-  ctx.fillText(name, 0, 38)
-  const wide = (w - 24) / 2
-  const tall = min(130, h - 92)
-  const top = 82
-  ;[['you ship', have, behind], ['latest', latest, false]].forEach(([label, value, hot], side) => {
-    const x = side * (wide + 24)
-    pen(ctx, 13, '#8c8c8c')
-    ctx.fillText(label, x, top - 12)
-    const roll = flip < 1 ? floor(hash(floor(now * 18), side) * 90 + 10) / 10 : value
-    const text = flip < 1 ? Number(roll).toFixed(1) : value
-    ctx.fillStyle = hot ? accent() : '#1c1c1c'
-    ctx.fillRect(x, top, wide, tall)
-    pen(ctx, min(64, wide * 0.42), hot ? '#0c0c0c' : '#fafafa', 'center', 700)
-    ctx.fillText(text, x + wide / 2, top + tall / 2 + 3)
-    // The flap: half the card, folding over the middle.
-    if (flip < 1) {
-      const fold = abs(cos((now * 9) % PI))
-      ctx.fillStyle = '#2e2e2e'
-      ctx.fillRect(x, top + (tall / 2) * (1 - fold), wide, (tall / 2) * fold)
-    }
-    ctx.fillStyle = '#101010'
-    ctx.fillRect(x, top + tall / 2 - 1, wide, 2)
-  })
 }
 
 // Code going by, and a bracket that drops onto the key and covers it.

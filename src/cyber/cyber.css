@@ -211,6 +211,35 @@
   .send-menu { right: -3.25rem; width: min(19rem, calc(100vw - 2.5rem)); }
 }
 
+/* Flip boards for "Compare every version". Every sheet is half a number; the flap turns on the hinge. */
+.board { position: absolute; inset: 1rem 1.25rem 1.25rem; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 1rem 1.25rem; }
+.cyber .board p { grid-column: 1 / -1; margin: 0; }
+.board small { display: block; margin-bottom: .5rem; color: var(--muted); font: 400 .8125rem/1.2 var(--font-mono); }
+.board p b { font: 700 1.25rem/1.2 var(--font-mono); letter-spacing: -.04em; }
+.flip { --tall: clamp(9rem, 13vw, 11.5rem); position: relative; height: var(--tall); perspective: 26rem; perspective-origin: 50% 40%; }
+.sheet { position: absolute; left: 0; width: 100%; height: calc(var(--tall) / 2 - 1px); overflow: hidden; background: linear-gradient(#262626, #1c1c1c); color: var(--paper); backface-visibility: hidden; }
+.sheet.is-top { top: 0; }
+.sheet.is-bottom { bottom: 0; background: linear-gradient(#202020, #2a2a2a); }
+.sheet.is-hot { background: var(--accent); color: var(--ink); }
+.sheet b { position: absolute; left: 0; width: 100%; height: var(--tall); font: 700 clamp(2.6rem, 5vw, 4rem)/var(--tall) var(--font-mono); letter-spacing: -.06em; text-align: center; }
+.sheet.is-top b { top: 0; }
+.sheet.is-bottom b { bottom: 0; }
+/* The old bottom half goes once the flap has covered it, so no edge of it shows. */
+.flip > .is-bottom { visibility: hidden; animation: sheet-stay var(--turn); }
+@keyframes sheet-stay { from, to { visibility: visible; } }
+.flap { position: absolute; z-index: 1; inset: 0; transform-style: preserve-3d; transform: rotateX(-180deg); animation: flap-fall var(--turn) cubic-bezier(.45, .05, .6, 1); }
+.flap .is-bottom { transform: rotateX(180deg); transform-origin: 50% -1px; }
+.flap .sheet::after { position: absolute; inset: 0; background: #0c0c0c; opacity: 0; animation: flap-shade var(--turn) linear; content: ""; }
+.tour-picture .flip { --tall: 8rem; }
+@keyframes flap-fall { from { transform: rotateX(0deg); } 78% { transform: rotateX(-180deg); } 88% { transform: rotateX(-168deg); } }
+@keyframes flap-shade { 40% { opacity: .55; } 80% { opacity: 0; } }
+/* Without motion nothing folds: both halves lie flat. */
+@media (prefers-reduced-motion: reduce) {
+  .flap { transform: none; }
+  .flap .is-top { display: none; }
+  .flap .is-bottom { transform: none; }
+}
+
 /* Going into a file, and the radar. */
 .dive { display: grid; grid-template-columns: 1.7fr 1fr; border-top: 1px solid #303030; }
 .dive canvas { display: block; width: 100%; height: 31rem; background: #0c0c0c; }

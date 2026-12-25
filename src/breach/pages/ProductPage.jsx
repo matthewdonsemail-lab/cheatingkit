@@ -9,9 +9,9 @@ import { product } from '../data/site.js'
 import Ending from '../Ending.jsx'
 import PeopleScene from '../PeopleScene.jsx'
 import { ripple } from '../scenes/fields.js'
-import { drawTeam } from '../teamScene.js'
+import { drawTeam, times } from '../teamScene.js'
 
-const items = steps.items.map(({ scene, card, ...step }) => ({ ...step, visual: <StoryLoop draw={drawTeam} at={scene} card={card} /> }))
+const items = steps.items.map(({ scene, rows, card, ...step }) => ({ ...step, visual: <StoryLoop draw={drawTeam} times={rows ?? times[scene[0]][scene[1]]} at={scene} card={card} /> }))
 
 export default function ProductPage() {
   return (

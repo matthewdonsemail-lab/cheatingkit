@@ -212,6 +212,14 @@ export const points = {
   answer: [100, 40],
 }
 
+// When each card row fills, by story and step: as the line reaches that part, as a layer is read, or as
+// a detail joins the question. [card appears, row 1, row 2, ...]
+export const times = [
+  [[0.06, 0.25, 0.45, 0.64], [0.06, 0.2, 0.4], [0.06, 0.2, 0.45], [0.06, 0.53, 0.66]],
+  [[0.06, 0.2, 0.4], [0.06, 0.3, 0.5, 0.75], [0.06, 0.27, 0.43, 0.6], [0.06, 0.15, 0.33, 0.5]],
+  [[0.06], [0.1], [0.06, 0.33, 0.55, 0.77], [0.45, 0.55, 0.65]],
+]
+
 // story 0, 1 or 2. m is how far the object has turned into the next one.
 export function drawWork(ctx, w, h, story, step, k, m, now) {
   if (story === 2) return drawModel(ctx, w, h, step, k, now)
