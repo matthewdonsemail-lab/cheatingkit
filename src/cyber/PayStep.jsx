@@ -55,7 +55,7 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
   if (!pay.open) return <><p>{errors.noPayments}</p><div className="button-row">{back}</div></>
   return (
     <form onSubmit={submit}>
-      <p>Paying opens every place and every fix. We look again every two weeks and tell you what’s new, what’s fixed and what’s still open.</p>
+      <p>Paying opens every place and every fix. Every two weeks we look again and tell you what’s new, what’s fixed and what’s still open.</p>
       <fieldset className="wizard-plans">
         <legend className="sr-only">Plan</legend>
         {plans.map(({ id, name, price, per, about }) => (
@@ -66,11 +66,11 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
         ))}
       </fieldset>
       {!pay.reader && (
-        <>
+        <div className="wizard-reader">
           <label className="wizard-field"><span>Your name</span>{field('name', { autoComplete: 'name', maxLength: 120, required: true })}</label>
           <label className="wizard-field"><span>Your email</span>{field('email', { type: 'email', autoComplete: 'email', maxLength: 250, required: true })}<small>The receipt goes here. With your code, it also lets you back in.</small></label>
           <label className="wizard-field"><span>What worries you most? (optional)</span>{field('note', { maxLength: 500 })}</label>
-        </>
+        </div>
       )}
       {problem}
       <div className="button-row">

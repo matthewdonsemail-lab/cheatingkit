@@ -14,6 +14,18 @@ export const plans = [
   { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like' },
 ]
 
+// The cards beside the payment form. The pictures in the middle three are examples; the first card is the company's own report.
+export const tour = {
+  steps: [
+    { id: 'report', title: 'Your report.', text: 'The reading is done. This is what’s waiting for you.' },
+    { id: 'places', title: 'Every place.', text: 'The exact file each problem is in, so nobody has to go looking.' },
+    { id: 'fixes', title: 'Every fix.', text: 'The version to move to, or the key to replace.' },
+    { id: 'again', title: 'A new one every two weeks.', text: 'We look again and tell you what’s new, what’s fixed and what’s still open.' },
+    { id: 'team', title: 'Who does the work.', text: 'You talk to us, not to a sales team.' },
+  ],
+  funds: 'Backers of companies we’ve found issues in',
+}
+
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
 
 export const errors = {

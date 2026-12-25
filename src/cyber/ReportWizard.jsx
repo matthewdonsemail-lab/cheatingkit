@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
 import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
+import PayTour from './PayTour.jsx'
 import { billing, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE } from './reportApi.js'
 import { errors, steps } from './reportCopy.js'
 import RunChecklist from './RunChecklist.jsx'
@@ -42,7 +43,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
     setProblem(null)
     try {
       // the report scrolls under the header, so the report's own header isn't needed
-      setReport((await getReport()).replace('</head>', '<style>.top{display:none}</style></head>'))
+      setReport((await getReport()).replace('</head>', '<style>.top{display:none}html{scrollbar-width:none}</style></head>'))
       setView('full')
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
@@ -131,7 +132,6 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: { shape: ready ? 'report' : 'app' },
     stopped: { shape: 'app' },
-    pay: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Places and fixes', 'Locked']] } },
     paying: { shape: 'report', card: { title: 'Your payment', rows: [['Stripe', problem ? 'Not yet' : 'Checking']] } },
     summary: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Exact places', 'Next']] } },
   }[view]
@@ -153,6 +153,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
         )}
       </WizardBar>
       <div className="wizard-body">
+        {view === 'pay' && <PayTour summary={summary} />}
         {scene && <ShapeScene {...scene} />}
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>

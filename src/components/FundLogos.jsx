@@ -8,17 +8,14 @@ const marks = {
   founders: <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" /><path d="M8 18V6h8M8 12h6" stroke="#0c0c0c" strokeWidth="2.2" fill="none" /></svg>,
 }
 
+export const FundList = () => <ul>{funds.items.map(({ id, name }) => <li key={id}><span className="funds-mark">{marks[id]}</span>{name}</li>)}</ul>
+
 export default function FundLogos({ label = funds.label }) {
-  const { items } = funds
   return (
     <section className="funds-band" aria-label={label}>
       <div className="wrap funds">
       <p className="funds-label">{label}</p>
-      <ul>
-        {items.map(({ id, name }) => (
-          <li key={id}><span className="funds-mark">{marks[id]}</span>{name}</li>
-        ))}
-      </ul>
+      <FundList />
       </div>
     </section>
   )
