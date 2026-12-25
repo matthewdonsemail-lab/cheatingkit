@@ -23,7 +23,12 @@ The accent is for what matters right now: the current row, a tick, a highlighted
 - The words sit in the bottom right on `--panel`, with a 1px line between the two.
 - Behind the words, even steps of the accent climb to the bottom right (`Steps.jsx`). The strongest is 14%, so the words stay readable. No patchy noise behind words.
 - A mark slides to the row the picture is on: a 3px accent line with a 24% accent tint. It keeps a gap inside the panel and never touches the card's edge.
+- A result arrives the way the bento covers a key: a bar of the accent wipes over it and off again.
 - The title fades up once. Cards don't bounce, scale or zoom, and there's no strip of dots or square beside the title.
+
+## Words in the scroll scenes
+
+Each step has one `==highlight==`, on the few words that matter most. It wipes across from the left when its step comes up, and it's already in place for anyone who prefers reduced motion.
 
 ## Boxes above a title
 

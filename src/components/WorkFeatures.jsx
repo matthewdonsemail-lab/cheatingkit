@@ -71,7 +71,7 @@ export default function WorkFeatures({ id, items, label, cards = workCards, scen
             <div className="work-caption">
               <div className="work-steps" ref={bars}>{[0, 1, 2, 3].map((n) => <i key={n} style={{ '--n': n }} />)}</div>
               <b>{name}</b>
-              <p>{rich(text)}</p>
+              <p key={text}>{rich(text)}</p>
             </div>
           </div>
         </div>

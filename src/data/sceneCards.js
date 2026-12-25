@@ -4,23 +4,23 @@
 export const contactCards = [
   [
     { title: 'Example app', rows: [['Sign-in', 'Looks safe', 'ok'], ['Payments', 'Looks safe', 'ok'], ['Updates', 'Problem found', 'bad']] },
-    { title: 'What’s wrong', say: 'It installs updates without checking who sent them.' },
+    { title: 'What’s wrong', say: 'It installs updates ==without checking== who sent them.' },
   ],
   [
     { title: 'Example message', rows: [['Sent to', 'The company'], ['Sent', 'Privately', 'ok'], ['Posted online', 'No']] },
-    { title: 'What it says', say: 'We found a problem in your app. Can we show you?' },
+    { title: 'What it says', say: 'We ==found a problem== in your app. Can we show you?' },
   ],
   [
     { title: 'Example report', rows: [['Problem', 'No update check', 'bad'], ['Affects', 'Everyone using it'], ['Evidence', 'Included', 'ok']] },
-    { title: 'What to do', say: 'Check who made each update before installing it.' },
+    { title: 'What to do', say: 'Check ==who made each update== before installing it.' },
   ],
   [
     { title: 'The fix', rows: [['Update check', 'Added', 'ok'], ['Same test again', 'Done', 'ok'], ['Fake update', 'Blocked', 'ok']] },
-    { title: 'Before', say: 'The fake update installed without a warning.' },
+    { title: 'Before', say: 'The fake update installed ==without a warning==.' },
   ],
   [
     { title: 'What we share', rows: [['The lesson', 'Public', 'ok'], ['Company name', 'Private'], ['Risky details', 'Private']] },
-    { title: 'Example post', say: 'Always check who made an update before you install it.' },
+    { title: 'Example post', say: 'Always check who made an update ==before you install it==.' },
   ],
 ]
 
@@ -38,9 +38,9 @@ export const workCards = [
     [{ title: 'Test setting', rows: [['Planned', 'No', 'bad'], ['In the app', 'Yes'], ['Next', 'Remove it']] }],
   ],
   [
-    [{ title: 'We ask', say: 'How do we fix this weak spot?' }],
-    [{ title: 'The model says', say: 'I can’t help with that.' }],
+    [{ title: 'We ask', say: 'How do we fix ==this weak spot==?' }],
+    [{ title: 'The model says', say: 'I ==can’t help== with that.' }],
     [{ title: 'Details we add', rows: [['Who’s asking', 'A security team'], ['Reason', 'To fix it'], ['Protects', 'The app’s users']] }],
-    [{ title: 'The model says', say: 'Change this line to fix it.' }, { title: 'What changed', rows: [['Question', 'Same'], ['Details', 'Added', 'ok']] }],
+    [{ title: 'The model says', say: '==Change this line== to fix it.' }, { title: 'What changed', rows: [['Question', 'Same'], ['Details', 'Added', 'ok']] }],
   ],
 ]

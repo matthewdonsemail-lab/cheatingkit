@@ -218,6 +218,8 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
   .pinned-copy { display: flex; flex-direction: column; min-height: 0; padding: clamp(1.25rem, 2.6vw, 2.5rem); }
   .pinned-copy > small { display: none; }
   .pinned h3 { margin-top: 0; }
+  .pinned article:not(.is-current) mark { background-size: 0% 100%; color: inherit; }
+  .pinned .is-current mark { transition: background-size .55s cubic-bezier(.3, 0, .1, 1) .3s, color .15s .55s; }
   .home .pinned-copy dl { margin-top: auto; }
   .pinned-media { min-height: 0; border-left: 1px solid #303030; }
   .pinned-media > div { min-height: 0; overflow: hidden; }
@@ -446,9 +448,15 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .scene-card dl { position: relative; display: grid; grid-auto-rows: 1fr; }
 .scene-card dl::before { position: absolute; z-index: -1; top: 0; right: 0; left: 0; height: calc(100% / var(--rows)); border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--panel)); transform: translateY(calc(var(--now) * 100%)); transition: transform .35s cubic-bezier(.3, 0, .1, 1); content: ""; }
 .scene-card dl div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem .6rem; font-size: .875rem; line-height: 1.3; }
-.scene-card dt { color: var(--soft); }
-.scene-card dd { padding: .1rem 0; color: var(--paper); font-weight: 500; text-align: right; opacity: 0; transition: opacity .2s; }
-.scene-card .is-in dd { opacity: 1; }
+.scene-card dt { color: var(--soft); transition: color .2s; }
+.scene-card .is-now dt { color: var(--paper); }
+.scene-card dd { position: relative; padding: .1rem 0; color: transparent; font-weight: 500; text-align: right; }
+/* A result arrives like the covered key in the bento: a bar of the accent wipes over it, then off again. */
+.scene-card .is-in dd { color: var(--paper); animation: value-show .26s steps(1); }
+.scene-card .is-in dd::before { position: absolute; z-index: 1; inset: 0 -.25rem; background: var(--accent); transform: scaleX(0); animation: value-wipe .6s cubic-bezier(.3, 0, .1, 1); content: ""; }
+.scene-card .is-in dd::after { animation: value-show .26s steps(1); }
+@keyframes value-show { from { border-color: transparent; background: transparent; color: transparent; } }
+@keyframes value-wipe { from { transform: scaleX(0); transform-origin: 0 0; } 44% { transform: scaleX(1); transform-origin: 0 0; } 45% { transform: scaleX(1); transform-origin: 100% 0; } to { transform: scaleX(0); transform-origin: 100% 0; } }
 .scene-card .is-ok dd { color: var(--accent); }
 .scene-card .is-ok dd::after { display: inline-block; width: .3rem; height: .6rem; margin: 0 .15rem .1rem .5rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); content: ""; }
 .scene-card .is-bad dd { padding: .1rem .45rem; background: var(--paper); color: var(--ink); }
@@ -462,6 +470,12 @@ html.is-stepping { scroll-snap-type: y proximity; }
 .funds { margin-bottom: 2.25rem; }
 /* Inline emphasis in body copy */
 mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-weight: 600; }
+/* In the scroll scenes a highlight wipes across its words when their step comes up. */
+:is(.contacted-more, .work-texts, .work-caption, .scene-card, .pinned-copy) mark { margin-inline: -.12rem; padding-inline: .12rem; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% 100%; }
+:is(.contacted li:not(.is-on), .work-texts article:not(.is-shown)) mark { background-size: 0% 100%; color: inherit; }
+:is(.contacted .is-on, .work-texts .is-shown) mark { transition: background-size .55s cubic-bezier(.3, 0, .1, 1) .3s, color .15s .55s; }
+:is(.work-caption, .scene-card:not(.is-waiting)) mark { animation: mark-wipe .55s cubic-bezier(.3, 0, .1, 1) .25s backwards; }
+@keyframes mark-wipe { from { background-size: 0% 100%; color: var(--soft); } }
 .home p b { color: var(--paper); font-weight: 700; }
 .band-light p b { color: var(--ink); }
 .band-light mark { background: var(--ink); color: var(--paper); }

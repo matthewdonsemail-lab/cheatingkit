@@ -58,7 +58,7 @@ export default function PinnedSteps({ id, title, body, steps }) {
                 <div className="pinned-copy">
                   <small>0{index + 1} {name}</small>
                   <h3>{heading}</h3>
-                  <p>{text}</p>
+                  <p>{rich(text)}</p>
                   <dl>{facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
                 </div>
                 <div className="pinned-media">
