@@ -471,7 +471,7 @@ html.is-stepping { scroll-snap-type: y proximity; }
 /* Inline emphasis in body copy */
 mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-weight: 600; }
 /* In the scroll scenes a highlight wipes across its words when their step comes up. */
-:is(.contacted-more, .work-texts, .work-caption, .scene-card, .pinned-copy) mark { margin-inline: -.12rem; padding-inline: .12rem; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% 100%; }
+:is(.contacted-more, .work-texts, .work-caption, .scene-card, .pinned-copy) mark { padding-inline: .14rem; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% 100%; }
 :is(.contacted li:not(.is-on), .work-texts article:not(.is-shown)) mark { background-size: 0% 100%; color: inherit; }
 :is(.contacted .is-on, .work-texts .is-shown) mark { transition: background-size .55s cubic-bezier(.3, 0, .1, 1) .3s, color .15s .55s; }
 :is(.work-caption, .scene-card:not(.is-waiting)) mark { animation: mark-wipe .55s cubic-bezier(.3, 0, .1, 1) .25s backwards; }
