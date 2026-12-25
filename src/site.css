@@ -432,22 +432,15 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .home .button-clear:hover { background: var(--ink); color: var(--accent); }
 .ending .button-row { justify-content: center; }
 
-/* Boxes inside the scroll scenes. They look like the boxes the CyberKit dive goes into, and open the same way. */
-.scene-card { position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); padding: .7rem .8rem .75rem; border: 3px solid var(--accent); background: #1f1f1f; transform-origin: 100% 100%; animation: card-open .45s cubic-bezier(.2, .8, .2, 1); transition: opacity .3s, transform .45s cubic-bezier(.2, .8, .2, 1); }
-.scene-card.is-second { right: auto; bottom: auto; top: 2%; left: -1%; width: min(15rem, 50%); transform-origin: 0 0; }
-.scene-card.is-waiting { opacity: 0; transform: scale(.35); }
+/* Cards inside the scroll scenes, in the bento's greys: one along the top and down the left, the words bottom right on another. */
+.scene-card { --side: 1.5rem; position: absolute; z-index: 1; right: -1%; bottom: 3%; width: min(17.5rem, 58%); padding-left: var(--side); border: 1px solid #484848; background: #303030; transition: opacity .2s; }
+.scene-card.is-second { right: auto; bottom: auto; top: 2%; left: -1%; width: min(15rem, 50%); }
+.scene-card.is-waiting { opacity: 0; }
 @keyframes card-in { from { opacity: 0; transform: translateY(.75rem); } }
-@keyframes card-open { from { opacity: 0; transform: scale(.35); } }
-.scene-card > b { display: block; font: 700 1.0625rem/1.2 var(--font-mono); letter-spacing: -.04em; }
-.scene-card svg { display: block; width: 100%; height: .8rem; margin-top: .6rem; fill: color-mix(in srgb, var(--accent) 45%, #0000); }
-.scene-card.is-solid { background: var(--accent); color: var(--ink); }
-.scene-card.is-solid svg { fill: #0c0c0c40; }
-.scene-card small { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid #303030; color: var(--muted); font: 400 .75rem/1.2 var(--font-mono); }
-.scene-card small::before { width: .45rem; height: .45rem; background: var(--accent); content: ""; }
-.home .scene-card p { margin-top: .4rem; color: var(--paper); font-size: .9375rem; font-weight: 500; line-height: 1.4; }
-.home .is-solid p { color: var(--ink); }
-.home .scene-card dl { margin: .35rem 0 0; }
-.home .scene-card dd { margin: 0; }
+.scene-card > b { display: block; margin-left: calc(var(--side) / -2); padding: .5rem .8rem .5rem 0; font: 700 1rem/1.2 var(--font-mono); letter-spacing: -.04em; }
+.scene-card-body { padding: .7rem .85rem .75rem; border: solid #484848; border-width: 1px 0 0 1px; background: #101010; color: var(--paper); }
+.home .scene-card p { color: var(--paper); font-size: .9375rem; font-weight: 500; line-height: 1.4; }
+.home .scene-card :is(dl, dd) { margin: 0; }
 .scene-card dl div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .3rem 0; font-size: .875rem; line-height: 1.3; }
 .scene-card dt { color: var(--soft); }
 .scene-card dd { padding: .1rem 0; color: var(--paper); font-weight: 500; text-align: right; opacity: 0; transition: opacity .2s; }
@@ -714,13 +707,12 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .contacted .work-stage > .wrap { padding-top: 7rem; }
   .scene-card { right: 50%; bottom: 0; width: 15rem; translate: 50% 0; }
   .scene-card.is-second { display: none; }
-  .scene-card { padding: .45rem .65rem .5rem; transform-origin: 50% 100%; }
-  .scene-card > b { font-size: .9375rem; }
-  .scene-card svg { height: .55rem; margin-top: .35rem; }
-  .home .scene-card dl { margin-top: .15rem; }
+  .scene-card { --side: 1.1rem; }
+  .scene-card > b { padding-block: .35rem; font-size: .9375rem; }
+  .scene-card-body { padding: .4rem .65rem .45rem; }
   .scene-card dl div:not(.is-now) { display: none; }
   .scene-card dl div { padding: .12rem 0; font-size: .8125rem; }
-  .home .scene-card p { margin-top: .2rem; font-size: .875rem; }
+  .home .scene-card p { font-size: .875rem; }
   .contacted .work-view { width: min(100%, 31svh); }
   .contacted-text { flex: none; width: 100%; max-width: none; }
   .funds { margin-bottom: 1.5rem; }
