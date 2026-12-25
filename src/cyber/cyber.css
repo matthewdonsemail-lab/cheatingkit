@@ -28,8 +28,6 @@
 }
 /* No room under it either, once the headline is there. */
 @container (max-width: 68rem) and ((min-aspect-ratio: 1/1) or (max-height: 48rem)) { .hero-scene .app-card.is-critical { display: none; } }
-/* The wizard's short strip on a phone has its own card. */
-@container (max-width: 44rem) and (min-aspect-ratio: 1/1) { .app-card.is-critical { display: none; } }
 
 /* The picture is the point here, so the hero's fade starts below it. */
 .cyber .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 64%, #0c0c0ce6 80%, var(--ink)); }
@@ -189,14 +187,10 @@
   .wizard-bar .header-bar { grid-template-columns: auto 1fr auto; gap: 1rem; padding-inline: 1rem .5rem; }
   .wizard-bar ol { justify-self: end; }
   .wizard-bar li:not([aria-current]) { display: none; }
-  .cyber .wizard-text { padding-top: 1.5rem; }
-  .cyber .is-stopped .wizard-text { padding-top: 5.75rem; }
-  /* The card needs its height, so it scrolls away with the form. */
-  .is-pay .wizard-body { display: block; overflow-y: auto; scrollbar-width: none; }
-  .is-pay .wizard-body::-webkit-scrollbar { display: none; }
-  .is-pay .wizard-text { overflow: visible; }
-  .cyber .tour { container-type: normal; padding: 5.25rem 1rem 1rem; }
-  .tour-card { height: 22rem; }
+  .cyber .wizard-bar { top: 0; width: 100%; }
+  /* No pictures beside the steps on a phone: the words and the form get the whole screen. */
+  .cyber .wizard-scene { display: none; }
+  .cyber .wizard-text { padding-top: 5.75rem; }
   .is-full .wizard-bar .wordmark { display: none; }
   .is-full .header-actions { justify-self: stretch; }
   .is-full .wizard-bar .header-bar { grid-template-columns: 1fr; padding-inline: .5rem; }
@@ -207,11 +201,7 @@
   .run-list i { grid-row: span 2; }
   .run-list b { grid-column: 2; }
   .run-list span { grid-column: 2; }
-  .wizard-body { grid-template-columns: 1fr; grid-template-rows: minmax(13rem, 34dvh) minmax(0, 1fr); }
-  .is-full .wizard-body, .is-stopped .wizard-body { grid-template-rows: minmax(0, 1fr); }
-  .is-stopped .wizard-scene { display: none; }
-  .cyber .wizard-scene { width: 100%; border-right: 0; border-bottom: 1px solid #303030; }
-  .cyber .wizard-scene .scene-card { right: .75rem; bottom: .75rem; width: 12.5rem; }
+  .wizard-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
   .cyber.home .wizard-text .button { flex: 1 1 100%; min-height: 2.75rem; }
   .wizard-facts div { grid-template-columns: 1fr; gap: .2rem; }
   }
