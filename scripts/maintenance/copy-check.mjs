@@ -12,7 +12,7 @@ if (!existsSync(linter)) {
 }
 const { describe, findSlop } = await import(pathToFileURL(linter).href)
 
-const places = ['src/cyber', 'src/breach', 'src/data', 'src/components']
+const places = ['src/cyber', 'src/breach', 'src/data', 'src/components', 'film']
 const files = places.flatMap((place) => readdirSync(resolve(root, place), { recursive: true }).map((name) => resolve(root, place, name))).filter((path) => /\.(js|jsx)$/.test(path))
 let found = 0
 for (const path of [...files, ...['index.html', 'cyber/index.html', 'breach/index.html'].map((name) => resolve(root, name))]) {

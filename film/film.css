@@ -1,0 +1,14 @@
+/* The bento from site.css, with a camera that moves over it. film.js sets the camera and everything that moves. */
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+#world { position: absolute; top: 0; left: 0; width: 1532px; transform-origin: 0 0; }
+#world header { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 1.5rem; }
+#world header, #world .bento article > p { opacity: var(--words, 0); }
+#world .wordmark { font-size: 2rem; }
+#world header p { font-size: 1.5rem; }
+
+/* The tiles' words are only shown at the end, so nothing hides behind them before that. */
+#world .bento-route::after { display: none; }
+#world .flap { transform: rotateX(var(--angle, -180deg)); }
+#world .flip > .is-bottom { visibility: var(--under, hidden); }
+#world .flap > .is-top { visibility: var(--front, hidden); }
+#world .flap .sheet::after { opacity: var(--shade, 0); }
