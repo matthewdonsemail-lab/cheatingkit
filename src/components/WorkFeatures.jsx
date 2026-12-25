@@ -55,7 +55,7 @@ export default function WorkFeatures({ id, items, label, cards = workCards, scen
           <div className="work-texts">
             {items.map(({ id, tag, title, body, cta, href }, index) => (
               <article key={id} className={index === shown ? 'is-shown' : index < shown ? 'is-past' : undefined} onFocus={() => goTo(index)}>
-                <span className="pill"><Steps />{tag}</span>
+                <span className="pill">{index === shown && <Steps />}{tag}</span>
                 <h2 className="display">{title}</h2>
                 <p>{rich(body)}</p>
                 <Button href={href}>{cta}</Button>
