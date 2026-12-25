@@ -36,7 +36,16 @@ export default function CyberPage() {
   const [open, setOpen] = useState(false)
   const [session, setSession] = useState({})
   useLayoutEffect(() => installReveal(), [])
-  useEffect(() => { getSession().then(setSession, () => {}) }, [])
+  const [came, setCame] = useState(null)
+  useEffect(() => {
+    // Stripe sends people back to /?paid=yes or no. It only says where they were: the server asks Stripe what was paid.
+    const said = new URLSearchParams(window.location.search).get('paid')
+    if (said) window.history.replaceState(null, '', window.location.pathname)
+    getSession().then((now) => {
+      setSession(now)
+      if (said && now.signedIn) { setCame(said); setOpen(true) }
+    }, () => {})
+  }, [])
   const label = session.signedIn ? page.resume : page.open
 
   return (
@@ -69,7 +78,7 @@ export default function CyberPage() {
           <Button href={contact} tone="clear" arrow>Talk to us</Button>
         </GreenEnding>
       </main>
-      <ReportWizard open={open} session={session} onSession={setSession} onClose={() => setOpen(false)} />
+      <ReportWizard open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null) }} />
     </div>
   )
 }

@@ -8,6 +8,24 @@ export const page = {
   check: 'Check your app',
 }
 
+// The prices are Stripe's. These words have to say the same.
+export const plans = [
+  { id: 'year', name: 'Yearly', price: '$1,500', per: 'a year', about: '$125 a month, paid once a year' },
+  { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like' },
+]
+
+// The cards beside the payment form. The pictures in the middle three are examples; the first card is the company's own report.
+export const tour = {
+  steps: [
+    { id: 'report', title: 'Your report.', text: 'The reading is done. This is what’s waiting for you.' },
+    { id: 'places', title: 'Every place.', text: 'The exact file each problem is in, so nobody has to go looking.' },
+    { id: 'fixes', title: 'Every fix.', text: 'The version to move to, or the key to replace.' },
+    { id: 'again', title: 'A new one every two weeks.', text: 'We look again and tell you what’s new, what’s fixed and what’s still open.' },
+    { id: 'team', title: 'Who does the work.', text: 'You talk to us, not to a sales team.' },
+  ],
+  funds: 'Backers of companies we’ve found issues in',
+}
+
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
 
 export const errors = {
@@ -21,6 +39,15 @@ export const errors = {
   dnsUnavailable: 'We couldn’t look up your DNS just now. Try again in a minute.',
   noReport: 'Your record is right, but we don’t have a report for this website.',
   signIn: 'You were signed out after 30 minutes. Reply to our message for a new code, or use a DNS record.',
+  emailNeeded: 'This code was used before. To get back in, add the email you gave us then.',
+  readerNeeded: 'Add your name and an email address that works.',
+  payFirst: 'This opens when the report is paid for.',
+  notPaidYet: 'Stripe hasn’t told us about your payment yet. If you paid, wait a minute and check again. You won’t be charged twice.',
+  alreadyPaid: 'This report is paid for already.',
+  pastDue: 'Your last payment didn’t go through, so the report is locked. Change your card on Stripe’s page and it opens again.',
+  refunded: 'Your payment was given back, so the report is locked. Reply to our message if you want it open again.',
+  noPayments: 'You can’t pay here yet. Reply to our message and we’ll sort it out.',
+  stripeUnavailable: 'We couldn’t reach Stripe just now. Nothing was charged. Try again in a minute.',
   busy: 'Other reports are being read right now. Try again in a moment.',
   offline: 'We couldn’t reach the server. Check your connection and try again.',
   failed: 'Something went wrong on our side. Try again.',

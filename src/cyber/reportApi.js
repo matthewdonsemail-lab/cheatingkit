@@ -14,10 +14,15 @@ const json = async (path, body) => (await ask(path, body)).json()
 
 export const getSession = () => json('session')
 export const getSummary = () => json('summary')
-export const enter = (website, code) => json('enter', { website, code })
+export const enter = (website, code, email) => json('enter', { website, code, ...(email && { email }) })
 export const startDns = (website) => json('dns/start', { website })
 export const checkDns = () => json('dns/check', {})
 export const leave = () => json('leave', {})
+// Paying. checkout and billing answer with an address at Stripe; checkPayment asks Stripe, not this browser.
+export const saveReader = (reader) => json('reader', reader)
+export const checkout = (plan) => json('checkout', { plan })
+export const checkPayment = () => json('checkout/check', {})
+export const billing = () => json('billing', {})
 export const getReport = async () => (await ask('report')).text()
 export const getFixes = async () => (await ask('fixes')).text()
 export const SAVE = '/api/report?save'

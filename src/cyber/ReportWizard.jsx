@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
 import EnterStep from './EnterStep.jsx'
-import { enter, getReport, getSummary, leave, run, SAVE } from './reportApi.js'
+import PayStep from './PayStep.jsx'
+import PayTour from './PayTour.jsx'
+import { billing, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE } from './reportApi.js'
 import { errors, steps } from './reportCopy.js'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
@@ -13,10 +15,12 @@ const BLANK = { website: '', code: '' }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 const beat = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650)
 
-// view: enter, checking, reading, stopped, summary or full.
-const STAGE = { enter: 0, checking: 0, reading: 1, stopped: 1, summary: 2, full: 3 }
+// view: enter, checking, reading, stopped, summary, pay, paying or full. Without a paywall the server says nothing about paying,
+// and pay and paying never come up.
+const STAGE = { enter: 0, checking: 0, reading: 1, stopped: 1, summary: 2, pay: 2, paying: 2, full: 3 }
 
-export default function ReportWizard({ open, session, onClose, onSession }) {
+// came: 'yes' or 'no' when the visitor just came back from Stripe's page.
+export default function ReportWizard({ open, session, came, onClose, onSession }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const [view, setView] = useState('enter')
@@ -26,18 +30,20 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
   const [progress, setProgress] = useState({ at: {}, percent: 0 })
   const [summary, setSummary] = useState(null)
   const [report, setReport] = useState('')
+  const pay = session.pay
+  const locked = Boolean(pay && !pay.paid)
 
   const back = (why) => { setProblem(why); setSummary(null); setReport(''); onSession({}); setView('enter') }
   const showSummary = async () => {
     setSummary(await getSummary())
-    onSession({ signedIn: true, ready: true })
+    onSession(await getSession())
     setView('summary')
   }
   const showReport = async () => {
     setProblem(null)
     try {
       // the report scrolls under the header, so the report's own header isn't needed
-      setReport((await getReport()).replace('</head>', '<style>.top{display:none}</style></head>'))
+      setReport((await getReport()).replace('</head>', '<style>.top{display:none}html{scrollbar-width:none}</style></head>'))
       setView('full')
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
@@ -52,12 +58,38 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
         setProgress((old) => ({ at: { ...old.at, [step]: { state, count } }, percent }))
         if (state === 'running') await pause(beat()) // the steps are quick; hold each one long enough to read
       })
-      onSession({ signedIn: true, ready: true })
+      onSession(await getSession())
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
       else { setProblem(error.message); setView('stopped') }
     }
   }
+  // Back from Stripe. Its message to our server can take a moment, so ask a few times.
+  const paid = async () => {
+    setProblem(null)
+    setView('paying')
+    try {
+      for (let tries = 0; tries < 4; tries += 1) {
+        if (tries) await pause(2000)
+        const { pay: now } = await checkPayment()
+        onSession({ ...session, pay: now })
+        if (now.paid) return session.ready ? await showSummary() : await read()
+      }
+      setProblem('notPaidYet')
+    } catch (error) {
+      if (error.message === 'signIn') back('signIn')
+      else setProblem(error.message)
+    }
+  }
+  const stale = async () => {
+    try {
+      const now = await getSession()
+      onSession(now)
+      if (!now.signedIn) back('signIn')
+      else if (now.pay?.paid) await showSummary()
+    } catch (error) { setProblem(error.message) }
+  }
+  const toBilling = () => billing().then(({ url }) => window.location.assign(url), (error) => setProblem(error.message))
   const opened = () => {
     setForm(BLANK)
     setProblem(null)
@@ -68,11 +100,12 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
     setProblem(null)
     setView('checking')
     try {
-      const [answer] = await Promise.allSettled([enter(form.website, form.code), pause(beat() * 2)])
+      const [answer] = await Promise.allSettled([enter(form.website, form.code, form.email), pause(beat() * 2)])
       if (answer.status === 'rejected') throw answer.reason
       await opened()
     } catch (error) {
       setProblem(error.message)
+      if (error.message === 'emailNeeded') setForm((old) => ({ ...old, email: old.email || '' }))
       setView('enter')
     }
   }
@@ -84,7 +117,8 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
     if (!open) { if (element.open) element.close(); return }
     if (!element.open) element.showModal()
     if (view !== 'enter') return
-    if (session.ready) showSummary().catch((error) => back(error.message))
+    if (came === 'yes' && session.signedIn) paid()
+    else if (session.ready) showSummary().catch((error) => back(error.message))
     else if (session.signedIn) read()
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -98,11 +132,12 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: { shape: ready ? 'report' : 'app' },
     stopped: { shape: 'app' },
+    paying: { shape: 'report', card: { title: 'Your payment', rows: [['Stripe', problem ? 'Not yet' : 'Checking']] } },
     summary: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Exact places', 'Next']] } },
   }[view]
   const title = {
     enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
-    summary: summary?.name, full: 'Your full report.',
+    summary: summary?.name, pay: 'Open the whole report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
   }[view]
 
   return (
@@ -111,12 +146,14 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
         {view === 'full' && (
           <>
             <button type="button" className="button button-outline" onClick={() => setView('summary')}>Back<span>to summary</span></button>
-            <a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a>
-            <SendToAgent />
+            {locked
+              ? <button type="button" className="button button-solid" onClick={() => { setProblem(null); setView('pay') }}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Open the whole report'}</button>
+              : <><a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a><SendToAgent /></>}
           </>
         )}
       </WizardBar>
       <div className="wizard-body">
+        {view === 'pay' && <PayTour summary={summary} />}
         {scene && <ShapeScene {...scene} />}
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
@@ -139,13 +176,22 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
           )}
           {view === 'summary' && (
             <>
-              <p>We {summary.looked}. This is the outline. The full report has the exact places and fixes.</p>
+              <p>We {summary.looked}. This is the outline. {locked ? 'Your most urgent problem is open to read. The other places and fixes open when you pay.' : 'The full report has the exact places and fixes.'}</p>
               <SummaryStep summary={summary} />
               {problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}
-              <div className="button-row"><button type="button" className="button button-solid" onClick={showReport}>See the full report<Arrow /></button><button type="button" className="button button-outline" onClick={finish}>Finish and sign out</button></div>
+              <div className="button-row"><button type="button" className="button button-solid" onClick={showReport}>{locked ? 'See the report' : 'See the full report'}<Arrow /></button>{pay?.paid && <button type="button" className="button button-outline" onClick={toBilling}>Billing</button>}<button type="button" className="button button-outline" onClick={finish}>Finish and sign out</button></div>
             </>
           )}
-          {view === 'full' && <iframe srcDoc={report} title={`Full security report for ${summary?.name}`} sandbox="allow-popups allow-popups-to-escape-sandbox" />}
+          {view === 'pay' && <PayStep pay={pay} note={problem} onProblem={setProblem} onStale={stale} onBack={showReport} />}
+          {view === 'paying' && (problem
+            ? (
+              <>
+                <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>
+                <div className="button-row"><button type="button" className="button button-solid" onClick={paid}>Check again<Arrow /></button><button type="button" className="button button-outline" onClick={() => (session.ready ? showSummary() : read())}>Back to the report</button></div>
+              </>
+            )
+            : <p role="status">One moment. We’re asking Stripe.</p>)}
+          {view === 'full' && <iframe srcDoc={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} sandbox="allow-popups allow-popups-to-escape-sandbox" />}
         </div>
       </div>
     </dialog>
