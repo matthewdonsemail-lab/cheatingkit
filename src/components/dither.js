@@ -28,7 +28,7 @@ export const hash = (x, y) => {
 
 // One picture's dots, kept between frames so each draw doesn't allocate them again.
 const buffers = new WeakMap()
-const bufferFor = (ctx, w, h) => {
+export const bufferFor = (ctx, w, h) => {
   let one = buffers.get(ctx)
   if (one?.image.width !== w || one.image.height !== h) {
     const image = ctx.createImageData(w, h)
@@ -38,6 +38,29 @@ const bufferFor = (ctx, w, h) => {
   return one
 }
 const pack = (tone) => ((255 << 24) | (tone[2] << 16) | (tone[1] << 8) | tone[0]) >>> 0
+
+// For pictures that mostly stand still. What make(...size) works out is kept for each canvas
+// until its size changes, and is freed with the canvas.
+export const oncePerSize = (make) => {
+  const kept = new WeakMap()
+  return (ctx, ...size) => {
+    const key = size.join()
+    if (kept.get(ctx)?.key !== key) kept.set(ctx, { key, made: make(...size) })
+    return kept.get(ctx).made
+  }
+}
+
+// A single dot as dither() below would draw it, from its light or from a shade.
+export const dotOf = (x, y, light, tone, background = null) => {
+  const seen = light > BAYER[(y & 7) * 8 + (x & 7)] ? tone : background
+  return seen ? pack(seen) : 0
+}
+const out = { tone: PAPER }
+export const dotAt = (x, y, shade, background = INK) => {
+  out.tone = PAPER
+  const light = shade(x, y, out)
+  return dotOf(x, y, light, out.tone, background)
+}
 
 // shade(x, y, out) returns 0..1 and may set out.tone. Pass background null for
 // transparent gaps. span(y, range) can narrow a row to range[0]..range[1], when the
@@ -54,6 +77,32 @@ export function dither(ctx, w, h, shade, background = INK, span = null) {
       out.tone = PAPER
       if (shade(x, y, out) > BAYER[row + (x & 7)] && out.tone) dots[y * w + x] = pack(out.tone)
     }
+  }
+  ctx.putImageData(image, 0, 0)
+}
+
+// Every shade a set of ramps can give, looked up by ramp, place in the 8 by 8 pattern and lightness (0 to 255).
+export function shadeTable(ramps) {
+  const table = new Uint32Array(ramps.length << 14)
+  ramps.forEach((shades, n) => {
+    const packed = shades.map(pack)
+    for (let place = 0; place < 64; place++) {
+      for (let light = 0; light < 256; light++) {
+        const v = (light / 255) * (shades.length - 1)
+        const low = Math.floor(v)
+        table[(n << 14) | (place << 8) | light] = packed[v - low > BAYER[place] ? low + 1 : low]
+      }
+    }
+  })
+  return table
+}
+// A picture whose dots each lie between two neighbouring shades of a ramp, so skies and water fade smoothly.
+// value: lightness of each dot, 0 to 255. ramp: which ramp it takes its shades from.
+export function ditherRamps(ctx, w, h, value, ramp, table) {
+  const { image, dots } = bufferFor(ctx, w, h)
+  for (let y = 0, at = 0; y < h; y++) {
+    const row = (y & 7) << 3
+    for (let x = 0; x < w; x++, at++) dots[at] = table[(ramp[at] << 14) | ((row | (x & 7)) << 8) | value[at]]
   }
   ctx.putImageData(image, 0, 0)
 }

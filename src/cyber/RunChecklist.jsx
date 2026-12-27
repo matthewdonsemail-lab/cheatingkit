@@ -1,4 +1,4 @@
-import Pixels from './Pixels.jsx'
+import PixelMark from '../components/PixelMark.jsx'
 import { steps } from './reportCopy.js'
 
 const marks = { running: 'spin', done: 'tick', skipped: 'dash' }
@@ -16,7 +16,7 @@ export default function RunChecklist({ at }) {
           const says = typeof step[state] === 'function' ? step[state](more) : step[state]
           return (
             <li key={step.id} className={`is-${state}`} aria-current={state === 'running' ? 'step' : undefined}>
-              <i>{marks[state] && <Pixels shape={marks[state]} />}</i>
+              <i>{marks[state] && <PixelMark shape={marks[state]} />}</i>
               <b>{step.name}</b>
               {says && <span key={says}>{says}</span>}
             </li>

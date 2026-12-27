@@ -8,7 +8,7 @@ const ROLL = 3 // sheets that go past before the version
 const QUICK = 190 // ms for each of those
 const LAND = 620 // and for the version itself
 const passing = (seed, side) => (Math.floor(hash(seed, side) * 90 + 10) / 10).toFixed(1)
-const frames = packages.flatMap(([name, have, latest], n) => [
+export const frames = packages.flatMap(([name, have, latest], n) => [
   ...Array.from({ length: ROLL }, (_, i) => ({ name, values: [passing(n * 5 + i, 1), passing(n * 5 + i, 2)], turn: QUICK, hold: QUICK })),
   { name, values: [have, latest], behind: have !== latest, turn: LAND, hold: have === latest ? 850 : 3600 },
 ])
@@ -26,6 +26,23 @@ function Flip({ at, value, hot, was, wasHot, turn }) {
         <Half part="top" value={was} hot={wasHot} />
         <Half part="bottom" value={value} hot={hot} />
       </div>
+    </div>
+  )
+}
+
+// The boards on one pair of versions, folding down from the pair before it.
+export function Board({ at, ref }) {
+  const { name, values, behind, turn } = frames[at]
+  const before = frames[(at + LAST) % frames.length]
+  return (
+    <div className="board" ref={ref} aria-hidden="true">
+      <p><small>package</small><b>{name}</b></p>
+      {['you ship', 'latest'].map((label, side) => (
+        <div key={label}>
+          <small>{label}</small>
+          <Flip at={at} value={values[side]} hot={!side && behind} was={before.values[side]} wasHot={!side && before.behind} turn={turn} />
+        </div>
+      ))}
     </div>
   )
 }
@@ -49,17 +66,5 @@ export default function VersionBoard() {
     const timer = setTimeout(() => setAt((n) => (n + 1) % frames.length), frames[at].hold)
     return () => clearTimeout(timer)
   }, [seen, at])
-  const { name, values, behind, turn } = frames[at]
-  const before = frames[(at + LAST) % frames.length]
-  return (
-    <div className="board" ref={ref} aria-hidden="true">
-      <p><small>package</small><b>{name}</b></p>
-      {['you ship', 'latest'].map((label, side) => (
-        <div key={label}>
-          <small>{label}</small>
-          <Flip at={at} value={values[side]} hot={!side && behind} was={before.values[side]} wasHot={!side && before.behind} turn={turn} />
-        </div>
-      ))}
-    </div>
-  )
+  return <Board at={at} ref={ref} />
 }

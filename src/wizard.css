@@ -1,0 +1,189 @@
+/* The steps in a window: opening a report on CyberKit and BreachKit, and booking a call on all three. Colours, type, scenes and cards come from site.css. */
+.home .wizard { flex-direction: column; width: min(70rem, calc(100% - 2rem)); max-width: none; height: min(50rem, calc(100dvh - 2rem)); max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid #383838; background: var(--ink); color: var(--paper); }
+.home .wizard[open] { display: flex; }
+.home .wizard.is-full { width: min(86rem, calc(100% - 2rem)); height: calc(100dvh - 2rem); }
+.wizard::backdrop { background: #0c0c0cd9; }
+
+/* The site's header, held to the modal instead of the window. */
+.home .wizard-bar { position: absolute; z-index: 2; top: .75rem; width: calc(100% - 1.5rem); }
+.wizard-bar .header-bar { height: 3.5rem; padding-inline: 1.25rem .6rem; }
+.wizard-bar ol { display: flex; gap: 1.75rem; color: var(--grey); font-size: .875rem; }
+.wizard-bar .is-done { color: var(--soft); }
+.wizard-bar .pixels { display: inline-block; width: .7rem; margin-right: .45rem; color: var(--accent); }
+.wizard-bar [aria-current] { color: var(--paper); font-weight: 500; }
+.wizard-through { position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: var(--accent); transform-origin: left; transition: transform .4s; }
+.pixel-icon, .pixel-icon svg { display: block; width: 1.5rem; height: 1.5rem; }
+.home .wizard-close { display: grid; flex: none; place-items: center; width: 2.75rem; padding: 0; }
+.wizard-bar .header-actions { grid-column: -2 / -1; }
+.wizard-bar .header-actions .button { gap: .3em; }
+
+/* Send to Agent: a card of agents under the button, like the report's other cards. */
+.send { position: relative; }
+.send-menu { position: absolute; top: 100%; right: 0; width: 19rem; padding-top: .75rem; visibility: hidden; opacity: 0; }
+.send.is-open .send-menu { visibility: visible; opacity: 1; }
+.send-card { border: 1px solid #484848; background: var(--panel); }
+.send-card p { margin: 0; padding: .85rem 1.25rem; color: var(--soft); font-size: .8125rem; line-height: 1.45; }
+.send-card p:last-child { border-top: 1px solid #303030; background: var(--ink); }
+.send-card a { display: flex; align-items: center; gap: 1rem; padding: .8rem 1.25rem; border-top: 1px solid #303030; color: var(--paper); font-size: .9375rem; font-weight: 500; text-decoration: none; }
+.send-card a .pixel-icon, .send-card a .pixel-icon svg { width: 48px; height: 48px; }
+.send .button .pixel-icon { margin-right: -.4rem; }
+.send.is-open .button .pixel-icon { rotate: 180deg; }
+.send-card a .pixel-icon { color: var(--accent); }
+.send-card a:is(:hover, :focus-visible) { background: var(--paper); color: var(--ink); }
+.send-card a:is(:hover, :focus-visible) .pixel-icon { color: var(--ink); }
+.send-card a[aria-disabled=true] { opacity: .5; }
+@media (prefers-reduced-motion: no-preference) { .send-menu { transition: opacity .15s, visibility .15s; } .send .button .pixel-icon { transition: rotate .2s; } }
+
+.run-list { display: grid; gap: 1rem; }
+.run-list li { display: grid; grid-template-columns: 1.6rem 9rem 1fr; align-items: center; gap: .9rem; line-height: 1.45; }
+/* The corner brackets from the landing's vault. */
+.run-list i { --c: #6b6b6b; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; background: linear-gradient(var(--c), var(--c)) 0 0 / 6px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 6px, linear-gradient(var(--c), var(--c)) 100% 0 / 6px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 6px, linear-gradient(var(--c), var(--c)) 0 100% / 6px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 6px, linear-gradient(var(--c), var(--c)) 100% 100% / 6px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 6px; background-repeat: no-repeat; }
+.run-list .is-running i, .run-list .is-done i { --c: var(--paper); }
+.run-list .pixels { width: .875rem; color: var(--accent); }
+.run-list .is-dash { width: .5rem; color: var(--muted); }
+.run-list b { font-weight: 500; transition: color .25s; }
+.run-list span { color: var(--soft); }
+.run-list .is-next b, .run-list .is-skipped b, .run-list .is-skipped span { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .run-list span { animation: run-line .3s ease-out; }
+  .is-spin rect { animation: run-turn .96s steps(6) infinite; }
+}
+@keyframes run-line { from { opacity: 0; } }
+@keyframes run-turn { to { opacity: .1; } }
+
+.wizard-body { position: relative; display: grid; flex: 1; grid-template-columns: 1fr 1.1fr; min-height: 0; }
+/* The hero's picture, across the whole window: the words stand over the dark end of its sky. */
+.home .wizard-scene { align-self: stretch; aspect-ratio: auto; min-width: 0; overflow: hidden; background: var(--ink); }
+.home .wizard-scene:not(.tour) { position: absolute; inset: 0; }
+.home .wizard-scene:not(.tour)::after { position: absolute; inset: 0; background: linear-gradient(90deg, #0c0c0c00 42%, #0c0c0cb3 52%, #0c0c0ccc); content: ""; }
+.wizard-scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.home .wizard-scene .scene-card { z-index: 1; right: calc(52.4% + 1.25rem); bottom: 1.25rem; width: 17.5rem; translate: none; }
+.home .wizard .button { font-size: .875rem; font-weight: 500; line-height: 1.2; }
+.home .wizard button.button { border: 1px solid transparent; }
+.home .wizard button.button-outline { border-color: #6b6b6b; }
+.wizard-text { position: relative; grid-column: 2; display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; padding: 6.75rem clamp(1.25rem, 3.4vw, 2.75rem) clamp(1.25rem, 3.4vw, 2.75rem); overflow-y: auto; scrollbar-width: none; }
+/* No scrollbar shows anywhere in the wizard. */
+.wizard-text::-webkit-scrollbar { display: none; }
+.wizard-text h2 { font: 700 clamp(1.75rem, 3vw, 2.5rem)/1.05 var(--font-mono); letter-spacing: -.07em; outline: none; overflow-wrap: anywhere; }
+.home .wizard-text p:not(.figure) { max-width: 34rem; color: var(--soft); line-height: 1.55; text-wrap: pretty; }
+.wizard-text form { display: grid; gap: 1.25rem; }
+.home .wizard .button:disabled { background: #6b6b6b; cursor: default; }
+
+.wizard-field { display: grid; gap: .5rem; }
+.wizard-field > span, .wizard-copy > span { font-size: .875rem; font-weight: 500; }
+.wizard-field input { width: 100%; min-height: 3.25rem; padding: .5rem .9rem; border: 1px solid var(--grey); border-radius: 0; background: var(--ink); color: var(--paper); font: 400 1rem/1.4 var(--font-mono); }
+.wizard-field input::placeholder { color: var(--muted); }
+.wizard-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.wizard-field small { color: var(--muted); font-size: .8125rem; }
+/* Where to type next has the corner brackets, and what's filled in gets a tick. */
+.wizard-field { --c: #0000; position: relative; }
+.wizard-field::before { position: absolute; inset: 1.35rem -.4rem auto; height: 4.05rem; background: linear-gradient(var(--c) 0 0) 0 0 / 12px 2px, linear-gradient(var(--c) 0 0) 0 0 / 2px 12px, linear-gradient(var(--c) 0 0) 100% 0 / 12px 2px, linear-gradient(var(--c) 0 0) 100% 0 / 2px 12px, linear-gradient(var(--c) 0 0) 0 100% / 12px 2px, linear-gradient(var(--c) 0 0) 0 100% / 2px 12px, linear-gradient(var(--c) 0 0) 100% 100% / 12px 2px, linear-gradient(var(--c) 0 0) 100% 100% / 2px 12px; background-repeat: no-repeat; content: ""; pointer-events: none; }
+.wizard-field:has(input:required:invalid) { --c: var(--accent); }
+.wizard-field:has(input:required:invalid) ~ .wizard-field { --c: #0000; }
+.wizard-field:has(input:valid:not(:placeholder-shown)) > span::after { display: inline-block; width: .3em; height: .6em; margin-left: .6em; border: solid var(--accent); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -.1em; content: ""; }
+/* The hero's boxes and backers, and the steps as a path from one box to the next. */
+.home .wizard-text .hero-proof { margin: .5rem 0 0; }
+.wizard-text .hero-proof ul { gap: .4rem; margin-top: .7rem; }
+.wizard-text .hero-proof .slab { gap: .45rem; min-height: 2.25rem; padding: 0 .5rem; font-size: .875rem; }
+.wizard-text .check-steps { border: 0; }
+.wizard-text .check-steps li { --c: #6b6b6b; position: relative; grid-template-columns: 1.75rem 1fr; gap: .1rem .9rem; align-items: center; padding: 0 0 .6rem; border: 0; }
+.wizard-text .check-steps li:not(:last-child)::after { position: absolute; top: 1.9rem; bottom: .15rem; left: .8rem; width: 2px; background: repeating-linear-gradient(#6b6b6b 0 3px, #0000 3px 6px); content: ""; }
+.wizard-text .check-steps li::before { display: grid; place-items: center; align-self: start; height: 1.75rem; background: linear-gradient(var(--c) 0 0) 0 0 / 6px 2px, linear-gradient(var(--c) 0 0) 0 0 / 2px 6px, linear-gradient(var(--c) 0 0) 100% 0 / 6px 2px, linear-gradient(var(--c) 0 0) 100% 0 / 2px 6px, linear-gradient(var(--c) 0 0) 0 100% / 6px 2px, linear-gradient(var(--c) 0 0) 0 100% / 2px 6px, linear-gradient(var(--c) 0 0) 100% 100% / 6px 2px, linear-gradient(var(--c) 0 0) 100% 100% / 2px 6px, #161616; background-repeat: no-repeat; color: var(--paper); line-height: 1; }
+.wizard-text .check-steps [aria-current]::before { --c: var(--accent); background-color: var(--accent); color: var(--ink); }
+.home .wizard-text :is(p, .check-steps, .wizard-facts) :is(mark, .slab) { min-height: 1.5rem; margin: 0; padding: 0 .4rem; font-size: .9em; white-space: normal; }
+.wizard-copy { display: grid; gap: .5rem; min-width: 0; }
+.home .wizard-copy .install-command { min-width: 0; margin: 0; border: 1px solid #383838; background: var(--panel); }
+.home .wizard-text p.wizard-problem { padding: .85rem 1rem; border: 1px solid var(--paper); color: var(--paper); }
+
+/* Only on your own computer: what stands in for something real. */
+.home .wizard-text p.wizard-here { padding: .85rem 1rem; border: 1px dashed var(--accent); color: var(--paper); }
+
+.home .wizard .days { flex: none; }
+.home .wizard .days-bars { height: 8.5rem; }
+.day-hits { position: absolute; inset: 0; display: grid; gap: clamp(.25rem, .9vw, .8rem); padding-inline: 1rem; }
+.day-hits button { padding: 0; border: 0; background: none; cursor: default; }
+.day-hits button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.home .wizard .days .is-shown :is(.day-cap, .day-hot) { background: var(--paper); }
+.home .wizard .days .is-shown .day-base { background: #383838; }
+.home .wizard .days.is-found .is-hot.is-shown .day-hot { background: var(--accent); }
+.home .wizard-text .is-open .days-bars p { visibility: hidden; }
+.home .wizard-text .days-bars p { color: var(--ink); }
+.home .wizard-text .slab { color: var(--paper); }
+.wizard-text .wizard-keep { margin-top: 0; }
+
+.home .wizard-facts { margin: 0; }
+.wizard-facts div { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; padding: .6rem 0; border-top: 1px solid #303030; }
+.wizard-facts dt { color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.home .wizard-facts dd { margin: 0; line-height: 1.4; }
+.wizard-facts .is-open { color: var(--accent); }
+
+.is-full .wizard-bar .header-bar { grid-template-columns: auto 1fr; }
+.is-full .header-actions { justify-self: end; }
+.is-full .wizard-body { grid-template-columns: 1fr; }
+.is-full .wizard-text { grid-column: 1; }
+.home .is-full .wizard-text { padding: 0; overflow: hidden; }
+.is-full iframe { flex: 1; min-height: 0; border: 0; }
+
+/* Booking a call: who is on it, then Calendly's own window. */
+.wizard-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
+.wizard-bar .wizard-count { display: none; margin: 0; color: var(--soft); font: 400 .8125rem/1 var(--font-mono); white-space: nowrap; }
+.meet-host { display: flex; align-items: center; gap: 1rem; }
+/* Two squares, the second over a corner of the first. */
+.meet-photos { display: flex; flex: none; }
+.meet-photos img { width: 4rem; height: 4rem; border: 1px solid var(--paper); object-fit: cover; }
+.meet-photos img + img { margin: .9rem 0 0 -1.25rem; box-shadow: 0 0 0 3px var(--ink); }
+@media (min-width: 60.01rem) { .home .meet-facts { display: none; } } /* the card on the picture says it */
+.meet-kept { color: var(--soft); font-size: .8125rem; line-height: 1.5; }
+/* Calendly's window is white and takes no colours from us, so it is turned over to sit in the dark. */
+.home .is-picking .wizard-text { position: relative; padding: 0; padding-top: 4.75rem; overflow: hidden; }
+.is-picking iframe { flex: 1; width: 100%; min-height: 0; border: 0; opacity: 0; filter: invert(.93) hue-rotate(180deg); }
+.is-picking iframe.is-open { opacity: 1; }
+.meet-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.25rem; }
+
+@media (max-width: 60rem) {
+  .home .wizard, .home .wizard.is-full { width: 100%; height: 100dvh; border: 0; }
+  .wizard-bar .header-bar { grid-template-columns: auto 1fr auto auto; gap: .75rem; padding-inline: 1rem .5rem; }
+  .wizard-bar ol { justify-self: end; }
+  .wizard-bar li:not([aria-current]) { display: none; }
+  .home .wizard-bar { top: 0; width: 100%; }
+  /* On a phone the picture stands above the words and takes the room they leave, so a step fits the screen. */
+  .wizard-body { display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+  .wizard-body::-webkit-scrollbar { display: none; }
+  .home .wizard-scene:not(.tour) { position: relative; inset: auto; flex: 1 1 0; width: 100%; min-height: 0; margin-top: 3.5rem; }
+  .home .wizard-scene:not(.tour)::after { background: linear-gradient(#0c0c0c00 76%, var(--ink)); }
+  .home .wizard-scene .scene-card, .home .tour { display: none; }
+  .home .wizard-text { flex: none; gap: 1rem; padding-block: .75rem 1.25rem; overflow: visible; }
+  .wizard-text form { gap: 1rem; }
+  .home .is-pay .wizard-text { margin-top: 3.5rem; }
+  .home .is-full .wizard-text { flex: 1; min-height: 0; padding: 0; }
+  .home .wizard-text .button-row .button { flex: 1 1 auto; min-height: 2.75rem; }
+  .home .wizard-text .button-row .button-solid { flex-basis: 100%; min-height: 3.5rem; font-size: 1.0625rem; }
+  .wizard-bar .wizard-count { display: block; }
+  .home .is-picking .wizard-scene { display: none; }
+  .home .is-picking .wizard-text { flex: 1; min-height: 0; padding: 3.5rem 0 0; }
+  .wizard-facts div { grid-template-columns: 8.5rem 1fr; }
+  .is-full .wizard-bar .wordmark { display: none; }
+  .is-full .header-actions { justify-self: stretch; }
+  .is-full .wizard-bar .header-bar { grid-template-columns: 1fr; padding-inline: .5rem; }
+  .home .is-full .header-actions :is(.button:not(.wizard-close), .send) { flex: 1 1 auto; }
+  .home .is-full .header-actions .button:not(.wizard-close) { padding-inline: .6rem; }
+  .send .button { width: 100%; }
+  .run-list li { grid-template-columns: 1.25rem 1fr; gap: .15rem .9rem; }
+  .run-list i { grid-row: span 2; }
+  .run-list :is(b, span) { grid-column: 2; }
+}
+@media (max-width: 30rem) {
+  .wizard-pair { grid-template-columns: 1fr; }
+  .wizard-bar .header-actions .button > span:not(.pixel-icon) { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
+  .send-menu { right: -3.25rem; width: min(19rem, calc(100vw - 2.5rem)); }
+}
+/* Low windows and small phones: closer together, and one row of backers, so nothing scrolls. */
+@media (max-height: 48rem) and (min-width: 60.01rem) { .home .wizard-text { gap: .9rem; padding-block: 5.5rem 1.25rem; } .wizard-text form { gap: .9rem; } .home .wizard-text:has(.wizard-keep) .days { display: none; } }
+@media (max-height: 44rem) and (max-width: 60rem) {
+  .home .wizard-text, .wizard-text form { gap: .75rem; }
+  .wizard-text .hero-proof .slab { padding: 0 .3rem; font-size: .8125rem; }
+  .wizard-text .hero-proof ul { gap: .3rem; }
+  .wizard-text .hero-proof li:nth-child(n + 5), .is-plan .hero-proof, .wizard-text:has(.wizard-keep) > p, .is-reading .wizard-text > p:not(.sr-only) { display: none; }
+  .home .wizard-text .button-row .button-solid { flex-basis: auto; min-height: 3rem; font-size: .9375rem; }
+}

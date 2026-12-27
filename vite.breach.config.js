@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { prerender } from './scripts/maintenance/prerender-product.mjs'
+import { reportProxy } from './scripts/maintenance/report-proxy.mjs'
 
 // The report page for breach.cheatingkit.com. Its own small build, mirroring vite.cyber.config.js:
 // it uses the landing's components, fonts and styles. `npx vite build -c vite.breach.config.js`
@@ -14,16 +15,18 @@ const fonts = 'opencode/fonts'
 // with its own title and address for link previews.
 const pages = {
   product: ['How it works', 'How BreachKit finds your team, checks it against known data breaches, ranks what it finds and helps you shut it off.'],
-  'our-data': ['Our data', 'What a BreachKit report tells you: who on your team is exposed, where it leaked and how to fix it. Only your team can open it.'],
-  check: ['Open your report', 'Open your BreachKit report with your website and the one-time code we sent you.'],
+  'our-data': ['Our data', 'Search the data breaches BreachKit knows, by name or website: when each one happened and what leaked.'],
+  check: ['Open your report', 'Open your BreachKit report with your website and the code we sent you.'],
 }
 
 export default defineConfig(({ command }) => ({
   root: resolve(here, 'breach'),
+  // The dev server cuts the '..' off index.html's '/../src', so it is told where src is.
+  resolve: command === 'serve' ? { alias: [{ find: /^\/src\//, replacement: `${resolve(here, 'src').replaceAll('\\', '/')}/` }] } : undefined,
   // Only the fonts are needed from public/, not the landing's installers and robots.txt.
   publicDir: command === 'serve' ? resolve(here, 'public') : false,
   build: { outDir: resolve(here, 'dist-breach'), emptyOutDir: true },
-  server: { host: '127.0.0.1', fs: { allow: [here] }, proxy: { '/api': 'http://127.0.0.1:8791' } },
+  server: { host: '127.0.0.1', fs: { allow: [here] }, proxy: reportProxy('http://127.0.0.1:8791') },
   plugins: [
     react(),
     tailwindcss(),

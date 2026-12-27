@@ -1,62 +1,87 @@
-import { ASH, accent, hash } from '../../components/dither.js'
-import { A, cut, fill, G, line, stencil, W } from '../../components/stencil.js'
-import { ease } from '../../components/stories.js'
+import { hash } from '../../components/dither.js'
+import { box, corners, ease, FOUND, inside, letter, mix, names, onePerStep, picture, tick, windowFrame, words } from '../../components/blockArt.js'
 
-// "Did we contact you?" as a sliced picture. It's cut into strips, like a file read line by line. The
-// strips of one picture slide apart, left and right in turn, and the next picture slides in.
-const N = 132
-const STRIPS = 33
-const { floor, max, sin } = Math
-const pictures = [
-  (c) => { // an app with a warning in it
-    line(c, W, 'M8 16h84v68H8z', 4); fill(c, W, 'M8 16h84v12H8z'); cut(c, 'M13 20h4v4h-4zM20 20h4v4h-4zM27 20h4v4h-4z'); fill(c, A, 'M50 35L74 77H26z'); cut(c, 'M47 48h6v15h-6zM47 67h6v5h-6z')
-  },
-  (c) => { fill(c, W, 'M10 24h80v54H10z'); cut(c, 'M10 27l40 30 40-30v5L50 62 10 32z'); fill(c, A, 'M66 62h30v26H66z'); cut(c, 'M74 74l5 5 10-10 2 2-12 12-7-7z') },
-  (c) => { // the code, and a magnifying glass on the bad line
-    fill(c, G, 'M12 14h46v5H12zM12 26h62v5H12zM12 50h30v5H12zM12 62h22v5H12zM12 74h34v5H12z'); fill(c, W, 'M12 38h34v5H12z')
-    line(c, A, 'M62 30a19 19 0 1 0 .1 0zM76 64l16 20', 8); fill(c, A, 'M53 45h18v7H53z')
-  },
-  (c) => { // the bad piece swapped for a good one
-    fill(c, G, 'M10 12h24v24H10zM38 12h24v24H38zM66 12h24v24H66zM10 40h24v24H10zM66 40h24v24H66zM10 68h24v24H10zM38 68h24v24H38zM66 68h24v24H66z'); fill(c, A, 'M34 36h32v32H34z'); cut(c, 'M40 52l4-4 5 5 11-11 4 4-15 15z')
-  },
-  (c) => { // a book
-    fill(c, W, 'M8 22c16-6 30-4 40 4v58c-10-8-24-10-40-4z'); fill(c, A, 'M92 22c-16-6-30-4-40 4v58c10-8 24-10 40-4z'); cut(c, 'M16 34c10-3 18-2 24 1v4c-6-3-14-4-24-1zM16 48c10-3 18-2 24 1v4c-6-3-14-4-24-1zM84 34c-10-3-18-2-24 1v4c6-3 14-4 24-1zM84 48c-10-3-18-2-24 1v4c6-3 14-4 24-1z')
-  },
-].map((draw) => stencil(N, draw))
-
-export function drawSlices(ctx, w, h, step, k, now) {
-  const colours = [null, accent(), '#fafafa', `rgb(${ASH})`]
-  const tall = h / STRIPS
-  const unit = w / N
-  ctx.clearRect(0, 0, w, h)
-  for (let row = 0; row < STRIPS; row++) {
-    const wait = hash(row, 3) * 0.16
-    const go = ease((k - wait) / 0.26)
-    const side = row % 2 ? 1 : -1
-    // First the old strip leaves, then the new one arrives from the other side.
-    const old = step && go < 0.5
-    const shift = step ? (old ? go * 2 : (go - 1) * 2) * side * N : (go - 1) * side * N * 1.1
-    const picture = pictures[old ? step - 1 : step]
-    const wobble = hash(row, floor(now * 3)) > 0.985 ? 3 * side : 0
-    const y = floor(row * tall)
-    const thick = max(1, floor(tall) - 1)
-    ctx.fillStyle = '#1c1c1c'
-    ctx.fillRect(0, y + floor(thick / 2), w, 1)
-    const source = floor((row + 0.5) * (N / STRIPS))
-    for (let x = 0; x < N;) {
-      const tone = picture(x, source)
-      let end = x + 1
-      while (end < N && picture(end, source) === tone) end++
-      if (tone) {
-        ctx.fillStyle = colours[tone]
-        ctx.globalAlpha = tone === 1 ? 0.88 + 0.12 * sin(now * 3 - row * 0.3) : 1
-        ctx.fillRect(floor((x + shift + wobble) * unit), y, Math.ceil((end - x) * unit), thick)
-      }
-      x = end
-    }
-    ctx.globalAlpha = 1
+// "Did we contact you?" in blocks, standing in still water. Each picture sinks and the next one comes up.
+const { floor, min, sin } = Math
+const row = (p, at, l, t, wide, seed, tone = 0.35) => {
+  let x = l
+  for (let n = 0; n < 5 && x < l + wide - 4; n++) {
+    const long = min(5 + floor(hash(seed, n) * 13), l + wide - x)
+    box(p, at, x, t, long, 2.2, n % 3 === 1 ? tone * 1.6 : tone)
+    x += long + 2.5
   }
 }
-// Half the strips have changed sides at 0.21, and the last is in at 0.42.
-export const times = { first: [0.1, 0.22, 0.32, 0.42], next: [0.21, 0.28, 0.35, 0.42] }
-export const weak = { text: 'Problem found', at: [50, 30] }
+
+const BAD = 4
+const tile = (n) => [33 + (n % 3) * 17.5, 32 + floor(n / 3) * 22]
+export const scenes = [
+  // The app, with one bad part in it.
+  (p, at, k, now) => {
+    windowFrame(p, at, 10, 16, 80, 64.5, 'yourapp')
+    const line = mix(27, 78, ease((k - 0.08) / 0.24))
+    box(p, at, 11.2, 25, 17, 54, 0.17)
+    for (let n = 0; n < 6; n++) box(p, at, 14, 30 + n * 7, 7 + hash(n, 2) * 5, 2.2, n === 1 ? 0.9 : 0.4)
+    for (let n = 0; n < 6; n++) {
+      const [x, y] = tile(n)
+      const bad = n === BAD && k > 0.27
+      box(p, at, x, y, 15, 18, bad ? 0.9 : 0.24, bad ? FOUND : 0)
+      picture(p, at, names[(n + 6) % 8], x + 3.5, y + 3, 1, bad ? 0 : line > y + 9 ? 0.95 : 0.5, bad ? FOUND : 0)
+      box(p, at, x + 3.5, y + 13.4, 8, 1.8, bad ? 0 : 0.5, bad ? FOUND : 0)
+    }
+    if (line < 77) box(p, at, 30, line, 58, 1.2, 1)
+    const close = ease((k - 0.28) / 0.12)
+    const [x, y] = tile(BAD)
+    if (close) corners(p, at, mix(30, x - 2.5, close), mix(27, y - 2.5, close), mix(58, 20, close), mix(50, 23, close) + 0.6 * sin(now * 4))
+  },
+  (p, at, k) => letter(p, at, k, ['we found', 'a problem']),
+  // The report, and the line in it that says where.
+  (p, at, k, now) => {
+    box(p, at, 11, 12, 78, 69, 1)
+    words(p, at, 17, 18, 1, 'report', 0)
+    box(p, at, 17, 28.5, 66, 0.9, 0.2)
+    for (let n = 0; n < 6; n++) if (n !== 2 && n !== 3) { box(p, at, 17, 33 + n * 7.4, 3, 3, 0.55); box(p, at, 23, 33.4 + n * 7.4, 30 + hash(n, 4) * 24, 2.2, 0.62) }
+    const lit = ease((k - 0.3) / 0.14)
+    words(p, at, 21, 48.6, 1, 'lib/images', 0.1)
+    inside(p, at, 15, 45, 70 * lit, 14, () => { box(p, at, 15, 45, 70, 14, 0.9, FOUND); words(p, at, 21, 48.6, 1, 'lib/images', 0, FOUND) })
+    const close = ease((k - 0.4) / 0.1)
+    if (close) corners(p, at, mix(8, 12.5, close), mix(9, 42.5, close), mix(84, 75, close), mix(75, 19, close) + 0.5 * sin(now * 4), 0)
+  },
+  // The old version goes out on one side and the new one comes in on the other.
+  (p, at, k, now) => {
+    windowFrame(p, at, 10, 16, 80, 64.5, 'packages')
+    const out = ease((k - 0.42) / 0.14)
+    const into = ease((k - 0.56) / 0.16)
+    inside(p, at, 11.2, 25, 77.6, 54.3, () => {
+      for (let n = 0; n < 7; n++) if (n < 2 || n > 3) row(p, at, 17, 30 + n * 7.2, 64, n + 3)
+      box(p, at, 15, 43, 70, 13.6, 0.2)
+      if (out < 1) { const x = out * 84; box(p, at, 15 + x, 43, 70, 13.6, 0.9, FOUND); words(p, at, 21 + x, 46.4, 1, 'images 4.2', 0, FOUND) }
+      if (into) { const x = (into - 1) * 84; box(p, at, 15 + x, 43, 70, 13.6, 1); words(p, at, 21 + x, 46.4, 1, 'images 4.3', 0) }
+    })
+    const done = ease((k - 0.76) / 0.1)
+    if (done) { box(p, at, 74 - 9 * done, 33 - 9 * done, 18 * done, 18 * done, 0); box(p, at, 74 - 7.6 * done, 33 - 7.6 * done, 15.2 * done, 15.2 * done, 0.9, FOUND); tick(p, at, 68.8, 30.6, 1.5, 0, FOUND, done) }
+    else if (into < 1) corners(p, at, 12, 40.5, 76, 18.6 + 0.5 * sin(now * 4))
+  },
+  // The lesson is there for everybody. The name isn't.
+  (p, at, k, now) => {
+    for (const [x, y, wide] of [[2, 40, 30], [68, 34, 30]]) { box(p, at, x, y, wide, 81 - y, 0.5); box(p, at, x + 1, y + 1, wide - 2, 79 - y, 0.12); for (let n = 0; n < 6; n++) box(p, at, x + 3, y + 5 + n * 5, wide - 6 - hash(n, x) * 9, 1.6, 0.35) }
+    box(p, at, 14, 14, 72, 67, 0)
+    box(p, at, 15.4, 15.4, 69.2, 66, 1)
+    words(p, at, 50, 20, 1, at.zoom < 1 ? 'lesson' : 'the lesson', 0, 0, true)
+    box(p, at, 21, 31, 58, 0.9, 0.2)
+    box(p, at, 21, 36, 25, 20, 0.24)
+    picture(p, at, 'lock', 28.5, 41, 1.25, 0.95)
+    for (let n = 0; n < 5; n++) box(p, at, 50, 36.5 + n * 4.3, 28 - hash(n, 6) * 8, 2, 0.6)
+    words(p, at, 21, 61.5, 0.5, 'found in', 0.1)
+    box(p, at, 49, 61.6, 26, 3, 0.62)
+    const cover = ease((k - 0.44) / 0.16)
+    inside(p, at, 47, 59, 31 * cover, 8, () => box(p, at, 47, 59, 31, 8, 0.9, FOUND))
+    if (cover > 0 && cover < 1) box(p, at, 47 + 31 * cover, 57.5, 1.2, 11, 0)
+    box(p, at, 21, 70.5, 50, 2, 0.6)
+    if (cover === 1 && sin(now * 5) > 0) box(p, at, 73, 69.6, 1.6, 3.8, 0)
+  },
+]
+
+export const drawContact = onePerStep(scenes)
+// When a picture turns into the next, and when each card row fills.
+export const times = { first: [0.1, 0.18, 0.24, 0.34], next: [0.21, 0.32, 0.42, 0.52] }
+export const weak = { text: 'Problem found', at: [58, 51] }

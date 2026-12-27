@@ -3,6 +3,7 @@ import DocsPage from './components/docs/DocsPage.jsx'
 import { installReveal, restOffScreen, startLenis } from './components/enhance.js'
 import Footer from './components/Footer.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
+import MeetWizard from './components/MeetWizard.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ProductPage from './pages/ProductPage.jsx'
 
@@ -21,6 +22,7 @@ export default function App() {
       <SiteHeader home={!product} />
       <main id="content" tabIndex={-1}>{product ? <ProductPage /> : <HomePage />}</main>
       <Footer />
+      <MeetWizard brand="cheatingkit" />
     </div>
   )
 }
