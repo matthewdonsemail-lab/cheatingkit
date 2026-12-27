@@ -16,6 +16,7 @@
     "naming:check": "node scripts/maintenance/naming-check.mjs",
     "contrast:check": "node scripts/maintenance/contrast-check.mjs",
     "copy:check": "node scripts/maintenance/copy-check.mjs",
+    "film": "node film/build.mjs",
     "previews": "node scripts/maintenance/link-previews.mjs",
     "docs:sync": "node scripts/maintenance/docs-sync.mjs --write",
     "docs:check": "node scripts/maintenance/docs-sync.mjs",
