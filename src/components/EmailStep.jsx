@@ -6,11 +6,12 @@ import { rich } from './rich.jsx'
 
 // Somebody who came by themselves confirms their work email: they give it, and type the code we send there.
 // onGo: set when their check can start. start(site, email) and check(code) ask the server. A failed one throws an Error whose message is the name of the text to show.
-export default function EmailStep({ asked, confirmed, words, errors, start, check, onConfirmed, onGo, contact }) {
+// first: why they are asked again, by the name of the text. here: what a server on your own computer adds (CyberKit's scripts/localReport.py).
+export default function EmailStep({ asked, confirmed, first, words, errors, start, check, onConfirmed, onGo, contact }) {
   const [email, setEmail] = useState(asked.email || '')
   const [sent, setSent] = useState(null) // the server's answer: { email, minutes }
   const [code, setCode] = useState('')
-  const [problem, setProblem] = useState(null)
+  const [problem, setProblem] = useState(errors[first] ?? null)
   const [busy, setBusy] = useState(false)
   const submit = async (event) => {
     event.preventDefault()
@@ -38,6 +39,7 @@ export default function EmailStep({ asked, confirmed, words, errors, start, chec
   return (
     <form onSubmit={submit}>
       <p>{sent ? words.sent(sent) : rich(words.why)}</p>
+      {sent?.here && <p className="wizard-here">{sent.here}</p>}
       {sent ? (
         <label key="code" className="wizard-field">
           <span>{words.code}</span>

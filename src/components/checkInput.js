@@ -31,3 +31,6 @@ export function readFile(file) {
 }
 
 export const sizeOf = (bytes) => (bytes < 1e6 ? 'under 1 MB' : bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`)
+
+// Is a confirmed domain the one of this website? app.example.com belongs to example.com. A file has no website, so any domain will do.
+export const covers = (domain, site) => Boolean(domain) && (!site || site === domain || site.endsWith(`.${domain}`))

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { readFile, readText, sizeOf } from './checkInput.js'
+import { covers, readFile, readText, sizeOf } from './checkInput.js'
 
 test('a website is read from an address, a bare name or a work email', () => {
   for (const text of ['example.com', ' https://www.Example.com/pricing?a=1 ', 'example.com.']) expect(readText(text)).toEqual({ site: 'example.com' })
@@ -17,4 +17,10 @@ test('only an app file with something in it is taken', () => {
   expect(readFile({ name: 'Setup.EXE', size: 125e6 })).toEqual({ file: { name: 'Setup.EXE', size: 125e6 } })
   for (const file of [undefined, { name: 'notes.pdf', size: 9 }, { name: 'app.dmg', size: 0 }]) expect(readFile(file)).toEqual({ problem: 'notAnApp' })
   expect(sizeOf(125e6)).toBe('125 MB')
+})
+
+test('a confirmed domain is for its own website only', () => {
+  for (const site of ['example.com', 'app.example.com', undefined]) expect(covers('example.com', site)).toBe(true)
+  for (const site of ['example.org', 'notexample.com', 'com']) expect(covers('example.com', site)).toBe(false)
+  expect(covers('', 'example.com')).toBe(false)
 })

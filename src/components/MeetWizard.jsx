@@ -3,9 +3,11 @@ import { both, calendar, siteFrom, words } from '../data/meeting.js'
 import Backers from './Backers.jsx'
 import { Arrow } from './Button.jsx'
 import { book, openTimes } from './calendarApi.js'
+import { meetFlow } from './flows.js'
 import { proof } from './funds/logos.js'
 import { rich } from './rich.jsx'
 import { faces } from './team/photos.js'
+import { useFlow } from './useFlow.js'
 import WizardBar from './WizardBar.jsx'
 import WizardScene from './WizardScene.jsx'
 import { calendar as month, talk } from './wizardScenes.js'
@@ -23,7 +25,7 @@ export default function MeetWizard({ brand, site }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const [open, setOpen] = useState(false)
-  const [view, setView] = useState('about')
+  const [{ view }, go] = useFlow(meetFlow)
   const [form, setForm] = useState(BLANK)
   const [days, setDays] = useState(null) // the open times, by day
   const [on, setOn] = useState(null)
@@ -61,7 +63,7 @@ export default function MeetWizard({ brand, site }) {
   const close = () => {
     if (window.location.hash === HASH) window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setOpen(false)
-    if (view === 'booked') { setView('about'); setForm(BLANK); setStart(null) }
+    if (view === 'booked') { go('DONE'); setForm(BLANK); setStart(null) }
   }
   const change = (name) => (event) => setForm({ ...form, [name]: event.target.value })
   const send = async () => {
@@ -70,10 +72,10 @@ export default function MeetWizard({ brand, site }) {
     setProblem(null)
     try {
       await book(calendar, { ...form, site: form.site || siteFrom(form.email), start, zone, from: brand })
-      setView('booked')
+      go('BOOKED')
     } catch (error) {
       if (error.message === 'taken') await load()
-      if (error.message === 'email') setView('about')
+      if (error.message === 'email') go('EMAIL_WRONG')
       setProblem(error.message)
     }
     setBusy(false)
@@ -99,7 +101,7 @@ export default function MeetWizard({ brand, site }) {
             <div className="wizard-text is-offer">
               <h2 id="meet-title" ref={heading} tabIndex={-1}>{{ about: words.about, pick: words.pick, booked: words.booked }[view]}</h2>
               {view === 'about' && (
-                <form onSubmit={(event) => { event.preventDefault(); if (problem === 'email') setProblem(null); setView('pick') }}>
+                <form onSubmit={(event) => { event.preventDefault(); if (problem === 'email') setProblem(null); go('NEXT') }}>
                   <div className="meet-host"><div className="meet-photos">{calendar.hosts.map((name) => <img key={name} src={faces[name]} alt="" />)}</div><p>{rich(words.why)}</p></div>
                   <label className="wizard-field"><span>{words.name}</span><input name="name" value={form.name} onChange={change('name')} autoComplete="name" maxLength={100} required /></label>
                   <label className="wizard-field"><span>{words.email}</span><input name="email" type="email" value={form.email} onChange={change('email')} placeholder="you@example.com" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required /><small>{words.kept}</small></label>
@@ -129,7 +131,7 @@ export default function MeetWizard({ brand, site }) {
                       ? <button type="button" className="button button-solid" onClick={() => { setProblem(null); load() }}>Try again<Arrow /></button>
                       : <button type="button" className="button button-solid" disabled={!start || busy} onClick={send}>{busy ? words.busy : words.book}<Arrow /></button>}
                     {outside}
-                    <button type="button" className="button button-outline" disabled={busy} onClick={() => { setProblem(null); setView('about') }}>{words.back}</button>
+                    <button type="button" className="button button-outline" disabled={busy} onClick={() => { setProblem(null); go('BACK') }}>{words.back}</button>
                   </div>
                 </>
               )}
