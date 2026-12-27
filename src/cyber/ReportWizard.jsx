@@ -179,7 +179,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
       <div className="wizard-body">
         {view === 'pay' && <PayTour summary={summary} />}
         {scene && <WizardScene {...scene} />}
-        <div className="wizard-text">
+        <div className="wizard-text is-offer">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
           {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} onEmail={session.inbound ? () => setView('email') : undefined} canStart={canStart} />}
           {view === 'email' && asked && <EmailStep asked={asked} confirmed={session.confirmed} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(confirmed) => onSession({ ...session, confirmed })} onGo={canStart ? () => { setIsRead(false); setView('check') } : undefined} contact={contact} />}
@@ -206,7 +206,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           )}
           {view === 'summary' && (
             <>
-              <p>We {summary.looked}. This is the outline. {locked ? 'If we found problems, the most urgent one is open to read. The rest of the report opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
+              <p>{locked ? 'The most urgent problem is open to read. The rest opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
               <SummaryStep summary={summary} />
               {keep?.code && <KeepCode keep={keep} words={comeBack} />}
               {problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}

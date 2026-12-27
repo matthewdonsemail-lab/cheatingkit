@@ -8,7 +8,7 @@ const LATER = { pastDue: 'Open my billing page', refunded: null }
 // Who is reading, and which plan. Stripe's own page takes the card. pay: what the server says about this company's subscription.
 // onStale: the server says it is not as we thought, for example paid in another tab.
 export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
-  const [reader, setReader] = useState({ name: '', email: '', note: '' })
+  const [reader, setReader] = useState({ name: '', email: '' })
   const [plan, setPlan] = useState('year')
   const [busy, setBusy] = useState(false)
   // Coming back with the browser's own button can show this page as it was left.
@@ -55,7 +55,7 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
   if (!pay.open) return <><p>{errors.noPayments}</p><div className="button-row">{back}</div></>
   return (
     <form onSubmit={submit}>
-      <p>Paying opens every place and every fix. Every two weeks we look again and tell you what’s new, what’s fixed and what’s still open.</p>
+      <p>You get <span className="slab">every place</span> and <mark>every fix</mark>, and a new report every two weeks.</p>
       <fieldset className="wizard-plans">
         <legend className="sr-only">Plan</legend>
         {plans.map(({ first, ...plan }) => ({ ...plan, ...(pay.first && first) })).map(({ id, name, tag, was, price, per, about }) => (
@@ -68,8 +68,7 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
       {!pay.reader && (
         <div className="wizard-reader">
           <label className="wizard-field"><span>Your name</span>{field('name', { autoComplete: 'name', maxLength: 120, required: true })}</label>
-          <label className="wizard-field"><span>Your email</span>{field('email', { type: 'email', autoComplete: 'email', maxLength: 250, required: true })}<small>The receipt goes here. With your code, it also lets you back in.</small></label>
-          <label className="wizard-field"><span>What worries you most? (optional)</span>{field('note', { maxLength: 500 })}</label>
+          <label className="wizard-field"><span>Your email</span>{field('email', { type: 'email', autoComplete: 'email', maxLength: 250, required: true })}<small>For the receipt, and to get back in.</small></label>
         </div>
       )}
       {problem}

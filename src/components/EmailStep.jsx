@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import Backers from './Backers.jsx'
 import Button, { Arrow } from './Button.jsx'
+import { proof } from './funds/logos.js'
+import { rich } from './rich.jsx'
 
 // Somebody who came by themselves confirms their work email: they give it, and type the code we send there.
 // onGo: set when their check can start. start(site, email) and check(code) ask the server. A failed one throws an Error whose message is the name of the text to show.
@@ -26,7 +29,7 @@ export default function EmailStep({ asked, confirmed, words, errors, start, chec
   if (confirmed) {
     return (
       <>
-        <dl className="wizard-facts"><div><dt>{words.confirmed}</dt><dd className="is-open">{confirmed}</dd></div></dl>
+        <dl className="wizard-facts"><div><dt>{words.confirmed}</dt><dd><mark>{confirmed}</mark></dd></div></dl>
         <p className={onGo ? undefined : 'wizard-problem'} role="status">{onGo ? words.goOn : words.notYet}</p>
         <div className="button-row">{onGo ? <button type="button" className="button button-solid" onClick={onGo} autoFocus>{words.go}<Arrow /></button> : <Button href={contact}>Talk to us</Button>}</div>
       </>
@@ -34,7 +37,7 @@ export default function EmailStep({ asked, confirmed, words, errors, start, chec
   }
   return (
     <form onSubmit={submit}>
-      <p>{sent ? words.sent(sent) : words.why}</p>
+      <p>{sent ? words.sent(sent) : rich(words.why)}</p>
       {sent ? (
         <label key="code" className="wizard-field">
           <span>{words.code}</span>
@@ -51,6 +54,7 @@ export default function EmailStep({ asked, confirmed, words, errors, start, chec
         <button type="submit" className="button button-solid" disabled={busy}>{busy ? words.busy : sent ? words.check : words.send}<Arrow /></button>
         {sent && <button type="button" className="button button-outline" onClick={() => { setSent(null); setCode(''); setProblem(null) }}>{words.again}</button>}
       </div>
+      <Backers proof={proof} />
     </form>
   )
 }

@@ -27,18 +27,20 @@ export const locked = (name) => (p, at, k, now) => {
 
 // Somebody asks, and gets an answer. Each is [long, short]: the short one is for a small picture.
 export const talk = (ask, answer) => (p, at, k, now) => {
-  const say = ([long, short]) => (at.zoom < 1.1 ? short : long)
+  const small = at.zoom < 1.1
+  const say = ([long, short]) => (small ? short : long)
+  const size = small ? 1.4 : 0.9
   const bubble = (x, y, w, h, tail, tone, ramp) => {
     box(p, at, x - 1.4, y - 1.4, w + 2.8, h + 2.8, 0); box(p, at, x + 2, y, w - 4, h, tone, ramp); box(p, at, x, y + 2, w, h - 4, tone, ramp)
     for (let n = 0; n < 4; n++) box(p, at, tail + (tail > 50 ? n * 2 : 0), y + h + n * 2, 8 - n * 2, 2.1, tone, ramp)
   }
   bubble(8, 16, 62, 22, 16, 1, GREYS)
-  words(p, at, 39.5, 24, 0.9, say(ask), 0, GREYS, true)
+  words(p, at, 39.5, small ? 21.5 : 24, size, say(ask), 0, GREYS, true)
   const says = ease((k - 0.4) / 0.12)
   if (!says) { for (let n = 0; n < 3; n++) box(p, at, 62 + n * 7, 58 + (sin(now * 5 - n) > 0 ? -1.6 : 0), 4, 4, 0.8); return }
   const y = mix(84, 49, says)
   bubble(28, y, 64, 22, 76, 0.92, FOUND)
-  words(p, at, 60.5, y + 8, 0.9, say(answer), 0, FOUND, true)
+  words(p, at, 60.5, y + (small ? 5.5 : 8), size, say(answer), 0, FOUND, true)
 }
 
 const DAY = 16 // the one that gets picked

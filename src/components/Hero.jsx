@@ -1,3 +1,4 @@
+import Backers from './Backers.jsx'
 import { Arrow } from './Button.jsx'
 import GlitchWord from './GlitchWord.jsx'
 import { rich } from './rich.jsx'
@@ -18,7 +19,7 @@ export default function Hero({ title, body, scene, form, offer, proof, words, ch
         <div className="wrap">
           <div className="hero-offer">
             {offer && <a className="slab hero-also" href={offer.href}><span>{offer.text}</span><b>{offer.more}<Arrow /></b></a>}
-            {proof && <div className="hero-proof"><small>{proof.label}</small><ul>{proof.funds.map(([name, beside]) => <li key={name} className="slab"><img src={proof.logos[name]} alt={beside ? '' : name} />{beside}</li>)}</ul></div>}
+            {proof && <Backers proof={proof} />}
             <h1>{title[0]}<br />{withWords(title[1], words)}</h1>
             <p>{rich(body)}</p>
             {form}

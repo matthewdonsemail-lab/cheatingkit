@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { calendar, siteFrom, words } from '../data/meeting.js'
+import Backers from './Backers.jsx'
 import { Arrow } from './Button.jsx'
 import { book, openTimes } from './calendarApi.js'
+import { proof } from './funds/logos.js'
+import { rich } from './rich.jsx'
+import { faces } from './team/photos.js'
 import WizardBar from './WizardBar.jsx'
 import WizardScene from './WizardScene.jsx'
 import { calendar as month, talk } from './wizardScenes.js'
@@ -65,7 +69,7 @@ export default function MeetWizard({ brand, site }) {
     setBusy(true)
     setProblem(null)
     try {
-      await book(calendar, { ...form, start, zone, from: brand })
+      await book(calendar, { ...form, site: form.site || siteFrom(form.email), start, zone, from: brand })
       setView('booked')
     } catch (error) {
       if (error.message === 'taken') await load()
@@ -92,19 +96,16 @@ export default function MeetWizard({ brand, site }) {
           <WizardBar brand={brand} names={words.stages} stage={stage} through={stage + 1} onClose={() => dialog.current.close()} />
           <div className="wizard-body">
             <WizardScene key={view} scene={scenes[view]} again={view === 'booked' ? undefined : 7} card={card} />
-            <div className="wizard-text">
+            <div className="wizard-text is-offer">
               <h2 id="meet-title" ref={heading} tabIndex={-1}>{{ about: words.about, pick: words.pick, booked: words.booked }[view]}</h2>
               {view === 'about' && (
                 <form onSubmit={(event) => { event.preventDefault(); if (problem === 'email') setProblem(null); setView('pick') }}>
-                  <p>{words.why}</p>
-                  <ol className="check-steps">{words.points.map(([name, text]) => <li key={name}><b>{name}</b><span>{text}</span></li>)}</ol>
-                  <div className="wizard-pair">
-                    <label className="wizard-field"><span>{words.name}</span><input name="name" value={form.name} onChange={change('name')} autoComplete="name" maxLength={100} required /></label>
-                    <label className="wizard-field"><span>{words.email}</span><input name="email" type="email" value={form.email} onChange={change('email')} onBlur={() => setForm((old) => ({ ...old, site: old.site || siteFrom(old.email) }))} placeholder="you@example.com" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required /></label>
-                  </div>
-                  <label className="wizard-field"><span>{words.site}</span><input name="website" value={form.site} onChange={change('site')} placeholder="example.com" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={300} /><small>{words.kept}</small></label>
+                  <div className="meet-host">{faces[calendar.host] && <span className="meet-photo"><img src={faces[calendar.host]} alt="" /></span>}<p>{rich(words.why)}</p></div>
+                  <label className="wizard-field"><span>{words.name}</span><input name="name" value={form.name} onChange={change('name')} autoComplete="name" maxLength={100} required /></label>
+                  <label className="wizard-field"><span>{words.email}</span><input name="email" type="email" value={form.email} onChange={change('email')} placeholder="you@example.com" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required /><small>{words.kept}</small></label>
                   {problem === 'email' && trouble}
                   <div className="button-row"><button type="submit" className="button button-solid">{words.next}<Arrow /></button></div>
+                  <Backers proof={proof} />
                 </form>
               )}
               {view === 'pick' && (
@@ -136,7 +137,7 @@ export default function MeetWizard({ brand, site }) {
                 <>
                   <p role="status">{words.invite(form.email)}</p>
                   <dl className="wizard-facts">
-                    <div><dt>When</dt><dd className="is-open">{at(start, { weekday: 'long', day: 'numeric', month: 'long' })}, {time(start)}</dd></div>
+                    <div><dt>When</dt><dd><mark>{at(start, { weekday: 'long', day: 'numeric', month: 'long' })}, {time(start)}</mark></dd></div>
                     <div><dt>How long</dt><dd>{calendar.minutes} minutes</dd></div>
                     <div><dt>Where</dt><dd>{calendar.place}</dd></div>
                     <div><dt>With</dt><dd>{calendar.host}</dd></div>

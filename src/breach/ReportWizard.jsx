@@ -79,7 +79,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
       </WizardBar>
       <div className="wizard-body">
         {view !== 'full' && <WizardScene scene={closed} again={7} card={{ title: 'Your report', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] }} />}
-        <div className="wizard-text">
+        <div className="wizard-text is-offer">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
           {(view === 'enter' || busy) && (
             <EnterStep form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} />

@@ -13,6 +13,7 @@ export default function WizardBar({ brand, names, stage, through, onClose, child
         {stage < names.length - 1 && <ol aria-label="Steps">
           {names.map((name, index) => <li key={name} className={index < stage ? 'is-done' : undefined} aria-current={index === stage ? 'step' : undefined}>{index < stage && <PixelMark shape="tick" />}{name}</li>)}
         </ol>}
+        {stage < names.length - 1 && <small className="wizard-count" aria-hidden="true">{stage + 1} of {names.length}</small>}
         <div className="header-actions">{children}<button type="button" className="button button-outline wizard-close" aria-label="Close" title="Close" onClick={onClose}><Icon name="close" /></button></div>
       </div>
       <i className="wizard-through" style={{ transform: `scaleX(${through / names.length})` }} />

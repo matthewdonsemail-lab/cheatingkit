@@ -123,13 +123,15 @@ export const standing = (scenes, each = 7) => ({
 export function playing(scene, again) {
   let began = null
   return {
+    aside: true,
     width: 100,
     height: 84,
     paint(p, { ground, middle, scale }, now) {
       began ??= window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : now
       const t = now - began
       p.clip = [0, 0, Infinity, ground]
-      scene(p, { x: middle - 50 * scale, y: ground - GROUND * scale, zoom: scale }, min(1, (again ? t % again : t) / 3.6), now)
+      const top = max(ground - GROUND * scale, 2 - 10 * scale) // never past the top
+      scene(p, { x: middle - 50 * scale, y: top, zoom: scale }, min(1, (again ? t % again : t) / 3.6), now)
       p.clip = null
     },
   }
