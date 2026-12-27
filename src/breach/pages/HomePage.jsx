@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Compare from '../../components/Compare.jsx'
 import Contacted from '../../components/Contacted.jsx'
 import Faq from '../../components/Faq.jsx'
@@ -16,6 +16,7 @@ import Ending from '../Ending.jsx'
 import PeopleScene from '../PeopleScene.jsx'
 import Ranking from '../Ranking.jsx'
 import { ask } from '../reportCopy.js'
+import { getSession } from '../reportApi.js'
 import ReportWizard from '../ReportWizard.jsx'
 import Unlock from '../Unlock.jsx'
 import { drawHalftone, times as contactTimes, weak } from '../scenes/contact.js'
@@ -30,6 +31,7 @@ const check = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, ti
 export default function HomePage() {
   const [asked, setAsked] = useState(null) // from the input, until the wizard closes
   const [session, setSession] = useState({})
+  useEffect(() => { getSession().then(setSession, () => {}) }, [])
   return (
     <>
       <Hero {...hero} scene={<PeopleScene mid={0.46} tall={0.5} />} form={<CheckForm words={ask} onSend={setAsked}><a href="#contacted">Did we contact you?</a></CheckForm>} />

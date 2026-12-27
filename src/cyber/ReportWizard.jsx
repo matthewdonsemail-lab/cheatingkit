@@ -3,8 +3,9 @@ import { Arrow } from '../components/Button.jsx'
 import CheckOutline from '../components/CheckOutline.jsx'
 import CheckStep from '../components/CheckStep.jsx'
 import EmailStep from '../components/EmailStep.jsx'
+import KeepCode from '../components/KeepCode.jsx'
 import { contact } from '../data/links.js'
-import EnterStep, { CopyLine } from './EnterStep.jsx'
+import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
 import { billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
@@ -198,7 +199,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
             <>
               <p>We {summary.looked}. This is the outline. {locked ? 'If we found problems, the most urgent one is open to read. The rest of the report opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
               <SummaryStep summary={summary} />
-              {keep?.code && <div className="wizard-keep"><CopyLine label={comeBack.label} value={keep.code} /><p>{comeBack.text(keep)}</p></div>}
+              {keep?.code && <KeepCode keep={keep} words={comeBack} />}
               {problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}
               <div className="button-row"><button type="button" className="button button-solid" onClick={showReport}>{locked ? 'See the report' : 'See the full report'}<Arrow /></button>{pay?.paid && <button type="button" className="button button-outline" onClick={toBilling}>Billing</button>}<button type="button" className="button button-outline" onClick={finish}>Finish and sign out</button></div>
             </>

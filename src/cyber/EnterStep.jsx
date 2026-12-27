@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
+import CopyLine from '../components/CopyLine.jsx'
 import { checkDns, startDns } from './reportApi.js'
 import { errors } from './reportCopy.js'
 
@@ -7,17 +8,6 @@ const say = (error) => errors[error.message] || errors.failed
 
 function Problem({ children }) {
   return <p className="wizard-problem" role="alert">{children}</p>
-}
-
-export function CopyLine({ label, value }) {
-  const [status, setStatus] = useState('Copy')
-  const copy = () => navigator.clipboard.writeText(value).then(() => setStatus('Copied'), () => setStatus('Select it'))
-  return (
-    <div className="wizard-copy">
-      <span>{label}</span>
-      <div className="install-command"><code tabIndex={0}>{value}</code><button type="button" onClick={copy} aria-label={`Copy the ${label.toLowerCase()}`}>{status}</button></div>
-    </div>
-  )
 }
 
 function Website({ value, onChange }) {

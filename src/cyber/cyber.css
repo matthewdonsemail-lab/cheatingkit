@@ -131,8 +131,6 @@
 .wizard-plans s { margin-right: .6rem; color: var(--soft); font-size: 1rem; font-weight: 400; }
 .wizard-plans mark { margin-left: .6rem; padding: .15rem .4rem; background: var(--accent); color: var(--ink); font: 500 .75rem/1.2 var(--font-mono); white-space: nowrap; }
 @media (max-width: 480px) { .wizard-plans mark { display: table; margin: .3rem 0 0; } .wizard-plans b { text-align: right; } .wizard-plans b small { display: block; margin: .35rem 0 0; } }
-.wizard-keep { display: grid; gap: .5rem; min-width: 0; margin-top: 1.5rem; }
-.wizard-keep p { margin: 0; color: var(--soft); font-size: .875rem; }
 .wizard-reader { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
 .wizard-reader label { align-content: start; }
 .wizard-reader label:last-child { grid-column: 1 / -1; }
