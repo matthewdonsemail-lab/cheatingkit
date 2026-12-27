@@ -39,7 +39,7 @@ export const ask = {
   },
 }
 
-// What happens after it (CyberKit issue 108). Until the server can do this, the wizard only shows the steps.
+// What happens after it (CyberKit issue 108). Where the server can't do this, the wizard only shows the steps.
 export const outline = {
   title: 'How your check works.',
   steps: [
@@ -69,6 +69,25 @@ export const emailStep = {
   busy: 'One moment',
   confirmed: 'Confirmed',
   notYet: 'Your email is confirmed. The check itself can’t start here yet. Talk to us to go on.',
+  goOn: 'Your email is confirmed. Now we can check your website.',
+  go: 'Start my check',
+}
+
+// Its third step. The parts are the server's (vector/ownCheck.py), in order.
+export const checkStep = {
+  title: 'We’re reading it.',
+  titleReady: 'Your results are ready.',
+  going: 'Most checks take less than five minutes. You can close this page. To come back, enter your website and confirm your email again.',
+  ready: 'You see how much we found first. The exact places and fixes open when you pay.',
+  late: 'This is taking longer than it should. Your website may not let us read it.',
+  parts: [
+    { name: 'Your app', text: 'We look for one your customers can install.' },
+    { name: 'Your website', text: 'We read the code it serves.' },
+    { name: 'Every problem', text: 'We work out how urgent each one is, and its fix.' },
+  ],
+  over: 'Done',
+  open: 'See what we found',
+  again: 'Try again',
 }
 
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
@@ -90,6 +109,10 @@ export const errors = {
   dnsStartAgain: 'That record has run out. Start again to get a new one.',
   dnsUnavailable: 'We couldn’t look up your DNS just now. Try again in a minute.',
   noReport: 'Your record is right, but we don’t have a report for this website.',
+  confirmFirst: 'Your confirmation ran out after 30 minutes. Enter your website and confirm your email again.',
+  notReady: 'Your results aren’t ready yet. Wait a moment, then try again.',
+  askUs: 'We can’t check this website from here. Talk to us and we’ll look at it together.',
+  signInAgain: 'You were signed out after 30 minutes. Enter your website on the front page and confirm your email again.',
   signIn: 'You were signed out after 30 minutes. Reply to our message for a new code, or use a DNS record.',
   emailNeeded: 'This code was used before. To get back in, add the email you gave us then.',
   readerNeeded: 'Add your name and an email address that works.',
@@ -98,7 +121,7 @@ export const errors = {
   alreadyPaid: 'This report is paid for already.',
   pastDue: 'Your last payment didn’t go through, so the report is locked. Change your card on Stripe’s page and it opens again.',
   refunded: 'Your payment was given back, so the report is locked. Reply to our message if you want it open again.',
-  noPayments: 'You can’t pay here yet. Reply to our message and we’ll sort it out.',
+  noPayments: 'You can’t pay here yet. Talk to us and we’ll sort it out.',
   stripeUnavailable: 'We couldn’t reach Stripe just now. Nothing was charged. Try again in a minute.',
   busy: 'Other reports are being read right now. Try again in a moment.',
   offline: 'We couldn’t reach the server. Check your connection and try again.',
