@@ -7,6 +7,7 @@ import { installReveal } from '../components/enhance.js'
 import Faq from '../components/Faq.jsx'
 import { fromBreachKit } from '../components/handOver.js'
 import Hero from '../components/Hero.jsx'
+import MeetWizard from '../components/MeetWizard.jsx'
 import NightEnding from '../components/NightEnding.jsx'
 import PinnedSteps from '../components/PinnedSteps.jsx'
 import StackCards from '../components/StackCards.jsx'
@@ -88,6 +89,7 @@ export default function CyberPage() {
         </NightEnding>
       </main>
       <ReportWizard asked={asked} open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null); setAsked(null) }} />
+      <MeetWizard brand="cyberkit" site={asked?.site} />
     </div>
   )
 }

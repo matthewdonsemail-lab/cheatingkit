@@ -7,7 +7,7 @@ const shapes = {
 // The spinner's blocks light up in turn, clockwise from the top left.
 const TURN = ['0,0', '1,0', '3,0', '4,0', '4,1', '4,3', '4,4', '3,4', '1,4', '0,4', '0,3', '0,1']
 
-export default function Pixels({ shape }) {
+export default function PixelMark({ shape }) {
   const rows = shapes[shape]
   return (
     <svg className={`pixels is-${shape}`} viewBox={`0 0 ${rows[0].length} ${rows.length}`} shapeRendering="crispEdges" fill="currentColor" aria-hidden="true">

@@ -4,19 +4,28 @@ import CheckOutline from '../components/CheckOutline.jsx'
 import CheckStep from '../components/CheckStep.jsx'
 import EmailStep from '../components/EmailStep.jsx'
 import KeepCode from '../components/KeepCode.jsx'
+import { letter } from '../components/blockArt.js'
+import WizardBar from '../components/WizardBar.jsx'
+import WizardScene from '../components/WizardScene.jsx'
+import { locked } from '../components/wizardScenes.js'
 import { contact } from '../data/links.js'
 import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
 import { billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
-import { checkStep, comeBack, emailStep, errors, outline, steps } from './reportCopy.js'
+import { checkStep, comeBack, emailStep, errors, outline, stages, steps } from './reportCopy.js'
 import issueCards from './issueCards.js'
 import ReportFrame, { framed } from './ReportFrame.jsx'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
-import ShapeScene from './ShapeScene.jsx'
+import { scenes } from './scenes/contact.js'
 import SummaryStep from './SummaryStep.jsx'
-import WizardBar from './WizardBar.jsx'
+
+// The pictures beside the steps. again: seconds until one plays once more.
+const app = { scene: scenes[0], again: 6 }
+const mail = { scene: (p, at, k) => letter(p, at, k, ['your code', 'for cyberkit']), again: 7 }
+const written = { scene: scenes[2] }
+const closed = { scene: locked('your report'), again: 7 }
 
 const BLANK = { website: '', code: '' }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
@@ -140,15 +149,15 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const now = steps.find(({ id }) => progress.at[id]?.state === 'running')
   const ready = [progress.at.all, progress.at.report].some((step) => step?.state === 'done')
   const scene = {
-    plan: { shape: 'app', card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
-    email: { shape: 'message', card: { title: 'Your work email', rows: [['Your domain', session.confirmed ? 'Confirmed' : 'Next', session.confirmed && 'ok'], ['Results', 'Last']] } },
-    check: { shape: isRead ? 'report' : 'app', card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : 'Next', isRead && 'ok']] } },
-    enter: { shape: 'open', card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
-    checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
-    reading: { shape: ready ? 'report' : 'app' },
-    stopped: { shape: 'app' },
-    paying: { shape: 'report', card: { title: 'Your payment', rows: [['Stripe', problem ? 'Not yet' : 'Checking']] } },
-    summary: { shape: 'report', cards: view === 'summary' ? issueCards(summary) : undefined },
+    plan: { ...app, card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
+    email: { ...mail, card: { title: 'Your work email', rows: [['Your domain', session.confirmed ? 'Confirmed' : 'Next', session.confirmed && 'ok'], ['Results', 'Last']] } },
+    check: { ...(isRead ? written : app), card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : 'Next', isRead && 'ok']] } },
+    enter: { ...closed, card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
+    checking: { ...closed, card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
+    reading: ready ? written : app,
+    stopped: app,
+    paying: { ...written, card: { title: 'Your payment', rows: [['Stripe', problem ? 'Not yet' : 'Checking']] } },
+    summary: { ...written, cards: view === 'summary' ? issueCards(summary) : undefined },
   }[view]
   const title = {
     plan: outline.title, email: emailStep.title, check: isRead ? checkStep.titleReady : checkStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
@@ -157,7 +166,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
 
   return (
     <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={onClose}>
-      <WizardBar names={AHEAD.includes(view) ? outline.steps.map(({ short }) => short) : undefined} stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
+      <WizardBar brand="cyberkit" names={AHEAD.includes(view) ? outline.steps.map(({ short }) => short) : stages} stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
         {view === 'full' && (
           <>
             <button type="button" className="button button-outline" onClick={() => setView('summary')}>Back<span>to summary</span></button>
@@ -169,7 +178,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
       </WizardBar>
       <div className="wizard-body">
         {view === 'pay' && <PayTour summary={summary} />}
-        {scene && <ShapeScene {...scene} />}
+        {scene && <WizardScene {...scene} />}
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
           {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} onEmail={session.inbound ? () => setView('email') : undefined} canStart={canStart} />}

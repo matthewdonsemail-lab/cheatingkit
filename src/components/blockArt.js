@@ -119,6 +119,21 @@ export const standing = (scenes, each = 7) => ({
     p.clip = null
   },
 })
+// One picture that starts when it is first drawn, and with `again` plays once more after that many seconds.
+export function playing(scene, again) {
+  let began = null
+  return {
+    width: 100,
+    height: 84,
+    paint(p, { ground, middle, scale }, now) {
+      began ??= window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : now
+      const t = now - began
+      p.clip = [0, 0, Infinity, ground]
+      scene(p, { x: middle - 50 * scale, y: ground - GROUND * scale, zoom: scale }, min(1, (again ? t % again : t) / 3.6), now)
+      p.clip = null
+    },
+  }
+}
 // Stories of four steps each: story(p, at, step, k, now). m: how far one is under and the next is up.
 export const inTurn = (stories) => (ctx, w, h, story, step, k, m, now) => onStage(ctx, w, h, now, (p, at) => {
   if (m < 0.75) stories[story](p, at(84 * ease(m / 0.75)), step, k, now)

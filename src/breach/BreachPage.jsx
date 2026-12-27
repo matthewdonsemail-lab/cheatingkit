@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Button, { Arrow } from '../components/Button.jsx'
 import Hero from '../components/Hero.jsx'
+import MeetWizard from '../components/MeetWizard.jsx'
 import { contact } from '../data/links.js'
 import { getSession } from './reportApi.js'
 import { page } from './reportCopy.js'
@@ -25,6 +26,7 @@ export default function BreachPage() {
         </div>} />
       </main>
       <ReportWizard open={open} session={session} onSession={setSession} onClose={() => setOpen(false)} />
+      <MeetWizard brand="breachkit" />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Icon from './Icon.jsx'
+import Icon from '../components/Icon.jsx'
 import { getFixes } from './reportApi.js'
 
 // Windows browsers drop app links longer than about 2,000 characters.

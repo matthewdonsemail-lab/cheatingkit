@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { enter, getReport, leave, SAVE } from './reportApi.js'
-import { errors } from './reportCopy.js'
+import { errors, stages } from './reportCopy.js'
 import EnterStep from './EnterStep.jsx'
-import Scene from './Scene.jsx'
-import WizardBar from './WizardBar.jsx'
+import WizardBar from '../components/WizardBar.jsx'
+import WizardScene from '../components/WizardScene.jsx'
+import { locked } from '../components/wizardScenes.js'
 
+const closed = locked('your team')
 const BLANK = { website: '', code: '' }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 const beat = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650)
@@ -67,7 +69,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
 
   return (
     <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={onClose}>
-      <WizardBar stage={STAGE[view]} through={STAGE[view] + 1} onClose={onClose}>
+      <WizardBar brand="breachkit" names={stages} stage={STAGE[view]} through={STAGE[view] + 1} onClose={onClose}>
         {view === 'full' && (
           <>
             <a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a>
@@ -76,7 +78,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
         )}
       </WizardBar>
       <div className="wizard-body">
-        {view !== 'full' && <Scene />}
+        {view !== 'full' && <WizardScene scene={closed} again={7} card={{ title: 'Your report', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] }} />}
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
           {(view === 'enter' || busy) && (
