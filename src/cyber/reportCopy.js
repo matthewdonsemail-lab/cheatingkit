@@ -21,6 +21,25 @@ export const plans = [
   { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like', first: { tag: 'Limited time only', was: '$150', price: '$24.97', per: 'first month', about: 'Then $150 a month. Stop whenever you like' } },
 ]
 
+// Over the locked report, as they scroll. It says no more than the counts do: it is urgent when something is critical or high, or a key is out.
+export const gate = ({ cves, severity, keys }) => {
+  const urgent = severity.critical + severity.high + keys
+  if (!cves && !keys) return null
+  const all = cves + keys
+  return {
+    title: 'Get the full report.',
+    text: urgent
+      ? `We found ==${all.toLocaleString('en')} ${all === 1 ? 'problem' : 'problems'}==, and ==${urgent.toLocaleString('en')} ${urgent === 1 ? 'is' : 'are'} urgent==. Your customers could be at risk until ${urgent === 1 ? 'it is' : 'they are'} fixed.`
+      : `We found ==${all.toLocaleString('en')} ${all === 1 ? 'problem' : 'problems'}==. The report has the exact place and the fix for ${all === 1 ? 'it' : 'each one'}.`,
+  }
+}
+
+// The cheapest way in, under its button. first: they never paid, and the offer is on.
+export const cheapest = (first) => {
+  const { price, per, first: offer } = plans.find(({ id }) => id === 'month')
+  return first ? `${offer.price} for the first month, then ${price} ${per}` : `From ${price} ${per}`
+}
+
 // What paying gets them. later: not there yet, so it says so.
 export const gets = [
   { text: 'Every place and every fix, and a new report every two weeks' },
@@ -90,6 +109,8 @@ export const emailStep = {
   go: 'Start my check',
 }
 
+const many = (n, one, more = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
+
 // Its third step. The parts are the server's (vector/ownCheck.py), in order.
 export const checkStep = {
   title: 'We’re reading it.',
@@ -105,6 +126,35 @@ export const checkStep = {
     { name: 'Every problem', text: 'We work out how urgent each one is, and its fix.' },
   ],
   over: 'Done',
+  // What it does at this moment (components/LiveSteps.jsx). An older server doesn't say it, and then the parts above stand there.
+  turn: { name: 'Your turn', going: 'Waiting for a free place. It starts by itself.', done: 'Started' },
+  live: [
+    { id: 'app', name: 'Your app', going: 'Looking for one your customers can install', done: 'Opened and read', none: 'There is none to install', failed: 'We couldn’t open it' },
+    {
+      id: 'website', name: 'Your website',
+      going: ({ now }) => ({
+        open: () => `Opening ${many(now.n, 'page')}`,
+        found: () => `${many(now.n, 'link')} found so far`,
+        read: () => `Reading ${many(now.n, 'file')} of code`,
+        compare: () => `Comparing ${many(now.n, 'file')} with known holes`,
+      }[now?.what]?.() || 'Finding your pages'),
+      done: ({ counts: { pages, addresses } = {} }) => [pages > 0 && many(pages, 'page'), addresses > 0 && many(addresses, 'endpoint')].filter(Boolean).join(', ') || 'Read',
+      failed: 'It didn’t answer. We try again.',
+    },
+    { id: 'team', name: 'Your team', going: 'Looking for who is named on it', done: ({ counts: { people } = {} }) => (people > 0 ? many(people, 'person', 'people') : 'Nobody is named'), none: 'Not part of this check', failed: 'We couldn’t read it' },
+    { id: 'keys', name: 'Keys in the code', going: 'Checking what each one opens', done: 'Checked' },
+    { id: 'issues', name: 'Every problem', going: 'Working out how urgent each one is', done: 'Sorted', failed: 'We couldn’t sort them' },
+  ],
+  // The card beside it.
+  beside: ({ parts }) => {
+    const counts = Object.assign({}, ...parts.map((part) => part.counts))
+    const now = parts.find(({ state }) => state === 'going')
+    return [
+      ['Now', now ? checkStep.live.find(({ id }) => id === now.part)?.name : 'Your turn'],
+      ['Pages', counts.pages ? counts.pages.toLocaleString('en') : 'Counting', counts.pages && 'ok'],
+      ['Endpoints', counts.addresses ? counts.addresses.toLocaleString('en') : 'Next', counts.addresses && 'ok'],
+    ]
+  },
   open: 'See what we found',
   again: 'Try again',
 }

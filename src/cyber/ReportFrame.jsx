@@ -8,9 +8,10 @@ const POLICY = "default-src 'none'; style-src 'unsafe-inline'; font-src data:; i
 
 // The report as srcdoc. It scrolls under our header (cyber.css, .wizard-bar), so its own isn't needed, and --over says how much of it
 // ours covers. In a srcdoc a bare #part would open this page instead of scrolling.
-export const framed = (report) => report
+// Room at the end lets the last part of a locked one come up above what covers it (PayGate.jsx).
+export const framed = (report, locked) => report
   .replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="${POLICY}">`)
-  .replace('</head>', '<style>.top{display:none}:root{--over:4.3rem}@media(max-width:58rem){:root{--over:3.5rem}}</style></head>')
+  .replace('</head>', `<style>.top{display:none}:root{--over:4.3rem}@media(max-width:58rem){:root{--over:3.5rem}}${locked ? 'body{padding-bottom:22rem}' : ''}</style></head>`)
   .replaceAll('href="#', 'href="about:srcdoc#')
 
 // Whether something under the mouse scrolls by itself, and still can in this direction.
@@ -20,6 +21,25 @@ const scrollsInside = (from, down) => {
     if (room > 1 && at.scrollHeight > at.clientHeight && /auto|scroll/.test(getComputedStyle(at).overflowY)) return true
   }
   return false
+}
+
+// How far down they are, as --down on what is around the frame: 0 for the first part of a screen, 1 after most of one. It is looked at
+// and not listened for, because Safari hears nothing in a document without scripts.
+function follow(frame, left) {
+  const around = frame.parentElement
+  let was = -1
+  left.addEventListener('abort', () => around.removeAttribute('data-down'))
+  const look = () => {
+    if (left.aborted) return
+    const root = frame.contentDocument?.documentElement
+    const down = root ? Math.round(Math.min(1, Math.max(0, root.scrollTop / frame.clientHeight - 0.15) / 0.5) * 50) / 50 : 0
+    if (down !== was) {
+      around.style.setProperty('--down', was = down)
+      around.toggleAttribute('data-down', down > 0)
+    }
+    requestAnimationFrame(look)
+  }
+  look()
 }
 
 // Smooth scrolling and the place of the cards. Without this the report's own CSS does both, only plainer.
@@ -94,6 +114,7 @@ export default function ReportFrame({ report, title }) {
   const load = (event) => {
     leaving.current?.abort()
     leaving.current = new AbortController()
+    follow(event.currentTarget, leaving.current.signal)
     enhance(event.currentTarget, leaving.current.signal).catch(() => {}) // the report works without it
   }
   return <iframe srcDoc={report} title={title} sandbox={SANDBOX} onLoad={load} />

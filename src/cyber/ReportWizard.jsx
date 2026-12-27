@@ -16,8 +16,9 @@ import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
 import { billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
-import { checkStep, comeBack, emailStep, errors, outline, stages, steps } from './reportCopy.js'
+import { cheapest, checkStep, comeBack, emailStep, errors, outline, stages, steps } from './reportCopy.js'
 import issueCards from './issueCards.js'
+import PayGate from './PayGate.jsx'
 import ReportFrame, { framed } from './ReportFrame.jsx'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
@@ -54,6 +55,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const [report, setReport] = useState('')
   const [own, setOwn] = useState(false) // they came by themselves, so there is no message of ours to answer
   const [keep, setKeep] = useState(null) // the code they come back with, and its last day
+  const [live, setLive] = useState(null) // what our server does for their check at this moment
   const isRead = checkAt === 'ready'
   const pay = session.pay
   const locked = Boolean(pay && !pay.paid)
@@ -67,10 +69,11 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   // The server forgets that a report was put together when it starts again, so then it is put together again.
   const wrong = ({ message }) => { if (message === 'signIn') back('signIn'); else if (message === 'runFirst') read(); else setProblem(message) }
   const toSummary = () => { setProblem(null); return showSummary().catch(wrong) }
+  const toPay = () => { setProblem(null); go('PAY') }
   const showReport = async () => {
     setProblem(null)
     try {
-      setReport(framed(await getReport()))
+      setReport(framed(await getReport(), locked))
       go('REPORT')
     } catch (error) { wrong(error) }
   }
@@ -175,7 +178,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const scene = {
     plan: { ...app, card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
     email: { ...mail, card: { title: 'Your work email', rows: [['Your domain', confirmed ? 'Confirmed' : 'Next', confirmed && 'ok'], ['Results', 'Last']] } },
-    check: { ...(isRead ? written : app), card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : checkAt === 'notRead' ? 'Not read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : checkAt === 'notRead' ? 'None' : 'Next', isRead && 'ok']] } },
+    check: { ...(isRead ? written : app), card: live ? { title: 'Right now', rows: checkStep.beside(live) } : { title: 'Your check', rows: [['Your website', isRead ? 'Read' : checkAt === 'notRead' ? 'Not read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : checkAt === 'notRead' ? 'None' : 'Next', isRead && 'ok']] } },
     enter: { ...closed, card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { ...closed, card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: ready ? written : app,
@@ -185,7 +188,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   }[view]
   const title = {
     plan: outline.title, email: emailStep.title, check: isRead ? checkStep.titleReady : checkAt === 'notRead' ? checkStep.titleNotRead : checkStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
-    summary: summary?.name, pay: 'Open the whole report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
+    summary: summary?.name, pay: 'Get the full report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
   }[view]
 
   return (
@@ -195,7 +198,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           <>
             <button type="button" className="button button-outline" onClick={() => go('SUMMARY')}>Back<span>to summary</span></button>
             {locked
-              ? <button type="button" className="button button-solid" onClick={() => { setProblem(null); go('PAY') }}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Open the whole report'}</button>
+              ? <button type="button" className="button button-solid" onClick={toPay}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Get the full report'}</button>
               : <><a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a><SendToAgent /></>}
           </>
         )}
@@ -209,7 +212,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           {view === 'email' && asked && <EmailStep asked={asked} confirmed={confirmed} first={problem} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(domain) => { setProblem(null); onSession({ ...session, confirmed: domain }) }} onGo={canStart ? () => go('START') : undefined} contact={contact} />}
           {view === 'check' && asked && (
             <CheckStep site={asked.site} words={checkStep} errors={errors} start={sure(startCheck)} contact={contact}
-              look={sure(lookAtCheck)} onLook={(state) => go({ type: 'LOOKED', state })} onOpen={async () => { setKeep(await sure(openCheck)()); setOwn(true); await opened() }} />
+              look={sure(lookAtCheck)} onLook={(state, steps) => { setLive(state === 'going' || state === 'late' ? steps : null); go({ type: 'LOOKED', state }) }} onOpen={async () => { setKeep(await sure(openCheck)()); setOwn(true); await opened() }} />
           )}
           {(view === 'enter' || busy) && (
             <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} />
@@ -248,6 +251,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
             )
             : <p role="status">One moment. We’re asking Stripe.</p>)}
           {view === 'full' && <ReportFrame report={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} />}
+          {view === 'full' && locked && summary && <PayGate summary={summary} price={pay.state !== 'pastDue' && cheapest(pay.first)} action={pay.state === 'pastDue' ? 'Pay to open it' : 'Get the full report'} onPay={toPay} />}
         </div>
       </div>
     </dialog>
