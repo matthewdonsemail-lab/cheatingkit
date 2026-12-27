@@ -197,7 +197,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           )}
           {view === 'summary' && (
             <>
-              <p>We {summary.looked}. This is the outline. {locked ? 'Your most urgent problem is open to read. The other places and fixes open when you pay.' : 'The full report has the exact places and fixes.'}</p>
+              <p>We {summary.looked}. This is the outline. {locked ? 'If we found problems, the most urgent one is open to read. The rest of the report opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
               <SummaryStep summary={summary} />
               {problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}
               <div className="button-row"><button type="button" className="button button-solid" onClick={showReport}>{locked ? 'See the report' : 'See the full report'}<Arrow /></button>{pay?.paid && <button type="button" className="button button-outline" onClick={toBilling}>Billing</button>}<button type="button" className="button button-outline" onClick={finish}>Finish and sign out</button></div>
