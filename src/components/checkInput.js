@@ -16,11 +16,11 @@ export function siteOf(text) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(?!\d+$)[a-z0-9-]{2,}$/.test(host) ? host : null
 }
 
-// { site } or { problem }, by the name of the message.
+// { site }, with the email when one was typed, or { problem } by the name of the message.
 export function readText(text) {
   const site = siteOf(text)
   if (!site) return { problem: 'notASite' }
-  return PERSONAL.has(site) ? { problem: 'personal' } : { site }
+  return PERSONAL.has(site) ? { problem: 'personal' } : { site, ...(/^[^@\s/:]+@[^@\s/:]+$/.test(text.trim()) && { email: text.trim() }) }
 }
 
 export function readFile(file) {

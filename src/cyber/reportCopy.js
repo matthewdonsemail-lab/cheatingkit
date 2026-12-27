@@ -51,6 +51,24 @@ export const outline = {
   ],
   notYet: 'You can’t start a check here yet. Nothing was sent or kept.',
   code: 'We wrote to you?',
+  // when the server can email a code
+  emailOnly: 'You can confirm your email now. The check itself can’t start here yet.',
+  next: 'Confirm my email',
+}
+
+// Its second step.
+export const emailStep = {
+  title: 'Confirm your work email.',
+  email: 'Your work email',
+  why: 'Only somebody at the company gets to see its report. We send a code to an address on your website’s domain.',
+  send: 'Send me a code',
+  sent: ({ email, minutes }) => `We sent a code to ${email}. It works once, for ${minutes} minutes.`,
+  code: 'Code from the email',
+  check: 'Confirm',
+  again: 'Use another address',
+  busy: 'One moment',
+  confirmed: 'Confirmed',
+  notYet: 'Your email is confirmed. The check itself can’t start here yet. Talk to us to go on.',
 }
 
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
@@ -59,8 +77,15 @@ export const errors = {
   noMatch: 'That website and code don’t match. Check both against our message and try again.',
   used: 'This code has already been used. Reply to our message for a new one, or use a DNS record instead.',
   expired: 'This code is more than 30 days old. Reply to our message for a new one, or use a DNS record instead.',
-  tooMany: 'That’s too many tries. Wait 15 minutes, then try again.',
+  tooMany: 'That’s too many tries. Wait a while, then try again.',
   notASite: 'Enter your website’s address, like example.com.',
+  emailWrong: 'That doesn’t look like an email address. Check it and try again.',
+  emailPersonal: 'Anybody can get an address there. Use your work email.',
+  emailElsewhere: 'That address isn’t on your website’s domain. Use one that is, or talk to us.',
+  emailNoMail: 'That domain doesn’t take email. Check the address and try again.',
+  mailUnavailable: 'We couldn’t send the email just now. Try again in a minute.',
+  codeWrong: 'That’s not the code. Check the newest email from us.',
+  codeOver: 'That code is over. Ask for a new one.',
   dnsNotFound: 'We can’t see the record yet. DNS changes can take a while to show, so try again in a few minutes.',
   dnsStartAgain: 'That record has run out. Start again to get a new one.',
   dnsUnavailable: 'We couldn’t look up your DNS just now. Try again in a minute.',

@@ -17,6 +17,9 @@ export const getSummary = () => json('summary')
 export const enter = (website, code, email) => json('enter', { website, code, ...(email && { email }) })
 export const startDns = (website) => json('dns/start', { website })
 export const checkDns = () => json('dns/check', {})
+// Somebody who comes by themselves: a code to their work email, and back.
+export const startEmail = (website, email) => json('email/start', { website, email })
+export const checkEmail = (code) => json('email/check', { code })
 export const leave = () => json('leave', {})
 // Paying. checkout and billing answer with an address at Stripe; checkPayment asks Stripe, not this browser.
 export const saveReader = (reader) => json('reader', reader)
