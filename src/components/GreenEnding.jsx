@@ -56,9 +56,11 @@ export default function GreenEnding({ id, title, body, ticker, children, below =
         <p>{body}</p>
         <div className="button-row">{children}</div>
       </div>
-      <div className="ticker">
-        {[0, 1].map((copy) => <ul key={copy} aria-hidden={copy === 1 || undefined}>{[...ticker, ...ticker].map((line, index) => <li key={index} aria-hidden={index >= ticker.length || undefined}>{line}</li>)}</ul>)}
-      </div>
+      {ticker && (
+        <div className="ticker">
+          {[0, 1].map((copy) => <ul key={copy} aria-hidden={copy === 1 || undefined}>{[...ticker, ...ticker].map((line, index) => <li key={index} aria-hidden={index >= ticker.length || undefined}>{line}</li>)}</ul>)}
+        </div>
+      )}
     </section>
   )
 }

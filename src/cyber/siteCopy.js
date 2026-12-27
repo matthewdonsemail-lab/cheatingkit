@@ -42,5 +42,4 @@ export const faq = [
 export const ending = {
   title: ['Open your', 'report.'],
   body: 'Use your website and the code from our message. If you have questions, talk to us.',
-  ticker: ['We tell you first', 'The exact file', 'The version that fixes it', 'Keys are masked', 'Most serious first', 'Private details stay private'],
 }
