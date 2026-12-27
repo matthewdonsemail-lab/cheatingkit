@@ -13,7 +13,7 @@ const [FROM, TO] = ['<!-- flow:start -->', '<!-- flow:end -->']
 export const views = {
   check: { plan: 'Your check: every step', email: 'Confirm your work email', going: 'We’re reading it', late: 'Takes longer than it should', notRead: 'We couldn’t read it', ready: 'Your results are ready', enter: 'Open your report: website and code', checking: 'Checking the code', reading: 'Putting the report together', stopped: 'We had to stop', summary: 'How much we found', full: 'The report, locked or whole', pay: 'Pick a plan', paying: 'Asking Stripe' },
   breach: { enter: 'Open your report: website and code', checking: 'Checking the code', full: 'The breach report' },
-  meet: { about: 'About you', pick: 'Pick a time', booked: 'Booked' },
+  meet: { about: 'Your call', pick: 'Pick a time', booked: 'Booked' },
 }
 export const moves = {
   ASKED: 'website typed on the front page', EMAIL: 'confirm my email', HAVE_CODE: 'we wrote to you', START: 'email confirmed', CONFIRM_AGAIN: 'the confirmation ran out', READ: 'open it', SEND: 'send', REFUSED: 'no match', PAID: 'back from Stripe',

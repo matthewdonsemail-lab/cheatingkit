@@ -6,7 +6,7 @@ export const meetFlow = createMachine({
   initial: 'about',
   states: {
     about: { on: { NEXT: 'pick' } },
-    pick: { on: { BACK: 'about', EMAIL_WRONG: 'about', BOOKED: 'booked' } },
+    pick: { on: { BOOKED: 'booked', DONE: 'about' } },
     booked: { on: { DONE: 'about' } },
   },
 })

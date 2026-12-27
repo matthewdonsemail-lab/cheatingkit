@@ -93,13 +93,12 @@ Signed out, or “Finish and sign out”: goes to “Open your report: website a
 
 ```mermaid
 flowchart TD
-  about["About you"]
+  about["Your call"]
   pick["Pick a time"]
   booked["Booked"]
   about -->|next| pick
-  pick -->|back| about
-  pick -->|the address is wrong| about
   pick -->|book| booked
+  pick -->|done| about
   booked -->|done| about
 ```
 <!-- flow:end -->

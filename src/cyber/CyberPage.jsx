@@ -89,7 +89,7 @@ export default function CyberPage() {
         </NightEnding>
       </main>
       <ReportWizard asked={asked} open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null); setAsked(null) }} />
-      <MeetWizard brand="cyberkit" site={asked?.site} />
+      <MeetWizard brand="cyberkit" />
     </div>
   )
 }
