@@ -74,3 +74,11 @@
   .unlock dl div { grid-template-columns: 6.5rem 1fr; min-height: 5rem; }
 }
 @media (max-width: 22rem) { .breach > .site-header .header-actions .button { padding-inline: .7rem; font-size: .8125rem; } }
+
+/* Beside the offer (site.css): the crowd is wider than CyberKit's window, so more of it fades out behind the words. */
+.is-offer .people-marks .is-edge { display: none; }
+@media (min-width: 60.01rem) {
+  .breach .is-offer .hero-scene { width: 138%; }
+  .home.breach .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 80%, var(--ink)), linear-gradient(90deg, var(--ink) 28%, #0c0c0cd9 34%, #0c0c0c00 43%); }
+}
+@media (min-width: 60.01rem) and (max-width: 80rem) { .breach .is-offer .hero-scene { width: 142%; } .is-offer .people-marks span { gap: .4rem; padding: .3rem .4rem; font-size: .6875rem; } }

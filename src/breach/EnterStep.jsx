@@ -19,12 +19,12 @@ function Website({ value, onChange }) {
 export default function EnterStep({ form, setForm, problem, busy, onSubmit }) {
   return (
     <form onSubmit={(event) => { event.preventDefault(); onSubmit() }}>
-      <p>Use your website and the code from our message. Nothing opens without both.</p>
+      <p>Use your website and your code. Nothing opens without both.</p>
       <Website value={form.website} onChange={(website) => setForm({ ...form, website })} />
       <label className="wizard-field">
         <span>Access code</span>
         <input name="access-code" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} placeholder="32 letters and numbers" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required />
-        <small>It’s in the message we sent you. It works once.</small>
+        <small>We gave it to you with your results, or in our message. It works for 30 days at most.</small>
       </label>
       {problem && <Problem>{errors[problem] || errors.failed}</Problem>}
       <div className="button-row">
