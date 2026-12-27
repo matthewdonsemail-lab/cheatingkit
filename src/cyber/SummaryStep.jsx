@@ -8,7 +8,7 @@ const TALLEST = 80 // pixels
 
 // The landing's day by day chart, with a bar for each level. It ends on the worst one.
 function Levels({ severity, levels: inside }) {
-  const levels = ['low', 'medium', 'high', 'critical'].filter((level) => severity[level])
+  const levels = ['unknown', 'low', 'medium', 'high', 'critical'].filter((level) => severity[level])
   const most = Math.max(...levels.map((level) => severity[level]))
   const names = levels.map((level) => `${severity[level].toLocaleString('en')} ${level}`)
   const bars = levels.map((level, index) => {

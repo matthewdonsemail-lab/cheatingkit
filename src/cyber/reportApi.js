@@ -13,7 +13,18 @@ async function ask(path, body) {
 const json = async (path, body) => (await ask(path, body)).json()
 
 export const getSession = () => json('session')
-export const getSummary = () => json('summary')
+// The ones without a level are counted in low, which reads as harmless. When the answer names them, they get their own.
+export const unknownApart = (summary) => {
+  const { severity, levels, unknown } = summary
+  if (!unknown?.count) return summary
+  const { count, fixable, components, lowComponents } = unknown
+  return {
+    ...summary,
+    severity: { ...severity, low: severity.low - count, unknown: count },
+    levels: { ...levels, low: { fixable: levels.low.fixable - fixable, components: lowComponents }, unknown: { fixable, components } },
+  }
+}
+export const getSummary = async () => unknownApart(await json('summary'))
 export const enter = (website, code, email) => json('enter', { website, code, ...(email && { email }) })
 export const startDns = (website) => json('dns/start', { website })
 export const checkDns = () => json('dns/check', {})
