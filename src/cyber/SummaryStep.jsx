@@ -32,7 +32,7 @@ function Levels({ severity, levels: inside }) {
 export default function SummaryStep({ summary }) {
   const { cves, severity, levels, affected, fixable, keys, keysUnchecked, hasApp, hasSite, components, endpoints, thirdParty } = summary
   const rows = [
-    hasApp && ['Known problems', cves ? `${count(cves, 'known vulnerability', 'known vulnerabilities')} in ${count(affected, 'component')}` : 'None found', cves > 0],
+    (hasApp || cves > 0) && ['Known problems', cves ? `${count(cves, 'known vulnerability', 'known vulnerabilities')} in ${count(affected, 'component')}` : 'None found', cves > 0],
     cves > 0 && ['Ready to fix', `${fixable.toLocaleString('en')} have a fixed version to upgrade to`],
     ['Keys to rotate', keys ? count(keys, 'key') : 'None found', keys > 0],
     hasApp && ['In your app', count(components, 'component')],

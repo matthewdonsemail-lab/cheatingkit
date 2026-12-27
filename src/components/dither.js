@@ -57,3 +57,29 @@ export function dither(ctx, w, h, shade, background = INK, span = null) {
   }
   ctx.putImageData(image, 0, 0)
 }
+
+// Every shade a set of ramps can give, looked up by ramp, place in the 8 by 8 pattern and lightness (0 to 255).
+export function shadeTable(ramps) {
+  const table = new Uint32Array(ramps.length << 14)
+  ramps.forEach((shades, n) => {
+    const packed = shades.map(pack)
+    for (let place = 0; place < 64; place++) {
+      for (let light = 0; light < 256; light++) {
+        const v = (light / 255) * (shades.length - 1)
+        const low = Math.floor(v)
+        table[(n << 14) | (place << 8) | light] = packed[v - low > BAYER[place] ? low + 1 : low]
+      }
+    }
+  })
+  return table
+}
+// A picture whose dots each lie between two neighbouring shades of a ramp, so skies and water fade smoothly.
+// value: lightness of each dot, 0 to 255. ramp: which ramp it takes its shades from.
+export function ditherRamps(ctx, w, h, value, ramp, table) {
+  const { image, dots } = bufferFor(ctx, w, h)
+  for (let y = 0, at = 0; y < h; y++) {
+    const row = (y & 7) << 3
+    for (let x = 0; x < w; x++, at++) dots[at] = table[(ramp[at] << 14) | ((row | (x & 7)) << 8) | value[at]]
+  }
+  ctx.putImageData(image, 0, 0)
+}
