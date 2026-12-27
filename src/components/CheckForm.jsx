@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { Arrow } from './Button.jsx'
+import { rich } from './rich.jsx'
 import { APP_FILES, readFile, readText } from './checkInput.js'
 
 // The input on the front page: a line of text with a send button and, where words.upload is set, a file instead.
@@ -34,7 +35,7 @@ export default function CheckForm({ words, onSend, children }) {
         )}
         {children}
       </div>
-      {words.note && <p className="check-note">{words.note}</p>}
+      {words.note && <p className="check-note">{rich(words.note)}</p>}
     </form>
   )
 }

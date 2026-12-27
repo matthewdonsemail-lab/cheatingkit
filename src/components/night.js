@@ -64,7 +64,7 @@ function skyRows(one, { wide, ground, middle, scale, beside }, art, now, lampX) 
       const [near, side] = columns[i >> 1]
       const cloud = noise(i * 0.015 + now * 0.06, j * 0.05) * 0.65 + noise(i * 0.04 - now * 0.08, j * 0.12 + 9) * 0.35
       let v = (low + max(0, cloud - 0.4) * (0.8 + near) * (0.45 + 0.55 * rise)) * side
-      if (v < 0.3 && hash(i, j) > 0.996) v = 0.45 + 0.4 * sin(now * (0.6 + hash(j, i) * 2) + i)
+      if (v < 0.3 && side > 0.5 && hash(i, j) > 0.996) v = 0.45 + 0.4 * sin(now * (0.6 + hash(j, i) * 2) + i)
       const at = j * wide + i
       sky[at] = v * 255
       if (i + 1 < wide) sky[at + 1] = sky[at]

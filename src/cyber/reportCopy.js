@@ -1,10 +1,13 @@
 // Every word on the report page.
 export const page = {
-  title: ['See the security holes', 'in your app and website.'],
-  body: 'We read the same code and app you give to everyone. You get a report with every problem, the exact place and the fix.',
+  title: ['Find your security holes', 'before hackers do.'],
+  body: 'You get [[each problem]] and ==the fix==.',
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Did we contact you?',
+  // From the database on 27 December 2026: 817 companies with a problem. By fund: Menlo Ventures 94, Accel 79, IVP 71,
+  // USV 66, Greylock 58, Y Combinator 16. It says who backs the companies, not that a fund works with us.
+  proof: { label: 'We found problems in companies backed by', funds: [['Accel'], ['Greylock', 'Greylock'], ['IVP'], ['USV'], ['Y Combinator', 'Y Combinator'], ['Menlo Ventures', 'Menlo Ventures']] },
 }
 
 // The prices are Stripe's. These words have to say the same.
@@ -31,7 +34,7 @@ export const ask = {
   placeholder: 'example.com',
   send: 'Check my website',
   upload: 'Or upload your app',
-  note: 'You see how much we found before you pay. From $150 a month.',
+  note: '==Free to check==. Full report from [[$150 a month]].',
   problems: {
     notASite: 'Enter your website’s address, like example.com.',
     personal: 'Enter your company’s website, or use your work email.',

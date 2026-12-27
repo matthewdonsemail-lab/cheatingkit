@@ -4,7 +4,6 @@ import Compare from '../components/Compare.jsx'
 import Contacted from '../components/Contacted.jsx'
 import { installReveal } from '../components/enhance.js'
 import Faq from '../components/Faq.jsx'
-import FundLogos from '../components/FundLogos.jsx'
 import GreenEnding from '../components/GreenEnding.jsx'
 import Hero from '../components/Hero.jsx'
 import PinnedSteps from '../components/PinnedSteps.jsx'
@@ -17,6 +16,12 @@ import Picture from '../components/visuals/Picture.jsx'
 import WorkFeatures from '../components/WorkFeatures.jsx'
 import { contact } from '../data/links.js'
 import SiteTour from './SiteTour.jsx'
+import accel from './funds/accel.svg'
+import greylock from './funds/greylock.svg'
+import ivp from './funds/ivp.svg'
+import menlo from './funds/menloVentures.svg'
+import usv from './funds/usv.svg'
+import yc from './funds/yCombinator.svg'
 import { bento, contactCards, contacted, engagement, features, workCards } from './artCopy.js'
 import Dive from './Dive.jsx'
 import Radar from './Radar.jsx'
@@ -33,6 +38,9 @@ import { compare, ending, faq, outcomes, partners } from './siteCopy.js'
 const pictures = { tree: drawTree, route: drawCables, keys: drawKeys, change: drawChange }
 const review = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: id === 'board' ? <VersionBoard /> : <Picture draw={pictures[id]} /> })) }
 const steps = engagement.steps.map(({ card, ...step }, n) => ({ ...step, visual: <StoryLoop draw={drawStory} times={times[2][n]} at={[2, n]} card={card} /> }))
+
+// Each redrawn in dots from the logo on the fund's own website. Drawn at two pixels a dot, so keep them at their own size.
+const logos = { Accel: accel, Greylock: greylock, 'Menlo Ventures': menlo, IVP: ivp, USV: usv, 'Y Combinator': yc }
 
 export default function CyberPage() {
   const [open, setOpen] = useState(false)
@@ -61,8 +69,7 @@ export default function CyberPage() {
         </div>
       </header>
       <main id="content">
-        <Hero title={page.title} body={page.body} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
-        <FundLogos label="Backers of companies we’ve found issues in" />
+        <Hero title={page.title} body={page.body} proof={{ ...page.proof, logos }} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
         <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawSlices} times={contactTimes} weak={weak} />
         <TeamGlobe id="why" content={partners} />
         <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} times={times} at={points} />
