@@ -1,3 +1,5 @@
+import { proof } from '../components/funds/logos.js'
+
 // Every word on the report page.
 export const page = {
   title: ['Find your security holes', 'before hackers do.'],
@@ -9,7 +11,7 @@ export const page = {
   also: { text: 'Free breach report on your team via BreachKit', more: 'Click to find out more', href: 'https://breach.cheatingkit.com/' },
   // From the database on 27 December 2026: 817 companies with a problem. By fund: Menlo Ventures 94, Accel 79, IVP 71,
   // USV 66, Greylock 58, Y Combinator 16. It says who backs the companies, not that a fund works with us.
-  proof: { label: 'We found problems in companies backed by', funds: [['Accel'], ['Greylock', 'Greylock'], ['IVP'], ['USV'], ['Y Combinator', 'Y Combinator'], ['Menlo Ventures', 'Menlo Ventures']] },
+  proof,
 }
 
 // The prices are Stripe's. These words have to say the same.
@@ -17,6 +19,12 @@ export const plans = [
   { id: 'year', name: 'Yearly', was: '$1,800', price: '$299', per: 'a year', about: 'Twelve months at $150 would be $1,800' },
   // first: what a company that never paid sees, as long as the server says the offer is on
   { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like', first: { tag: 'Limited time only', was: '$150', price: '$24.97', per: 'first month', about: 'Then $150 a month. Stop whenever you like' } },
+]
+
+// What paying gets them. later: not there yet, so it says so.
+export const gets = [
+  { text: 'Every place and every fix, and a new report every two weeks' },
+  { text: 'Access to our CyberCI environment, and other tools to protect your customers', later: 'TBA' },
 ]
 
 // The cards beside the payment form. The pictures in the middle three are examples; the first card is the company's own report.
@@ -48,12 +56,13 @@ export const ask = {
 // What happens after it (CyberKit issue 108). Where the server can't do this, the wizard only shows the steps.
 export const outline = {
   title: 'How your check works.',
+  team: ['Your team’s breach report', 'Included free'], // for somebody who comes from BreachKit
   steps: [
-    { short: 'Your check', name: 'Tell us what to check', text: 'A website, or the app your customers install.' },
-    { short: 'Your email', name: 'Confirm your work email', text: 'We send a code to an address on your website’s domain.' },
-    { short: 'Reading', name: 'We read it', text: 'You see each step. You can close the page and come back.' },
-    { short: 'Payment', name: 'Pay', text: 'You see how much we found first. Stripe takes the payment.' },
-    { short: 'Results', name: 'Read your report', text: 'Each problem, the exact place and the fix.' },
+    { short: 'Your check', name: 'Tell us what to check' },
+    { short: 'Your email', name: 'Confirm your work email' },
+    { short: 'Reading', name: 'We read it' },
+    { short: 'Payment', name: 'See how much we found, then pay' },
+    { short: 'Results', name: 'Read your report' },
   ],
   notYet: 'You can’t start a check here yet. Nothing was sent or kept.',
   code: 'We wrote to you?',
@@ -66,7 +75,7 @@ export const outline = {
 export const emailStep = {
   title: 'Confirm your work email.',
   email: 'Your work email',
-  why: 'Only somebody at the company gets to see its report. We send a code to an address on your website’s domain.',
+  why: 'We send ==a code== to an address on your website’s domain, so only your company sees its report.',
   send: 'Send me a code',
   sent: ({ email, minutes }) => `We sent a code to ${email}. It works once, for ${minutes} minutes.`,
   code: 'Code from the email',
@@ -99,7 +108,7 @@ export const checkStep = {
 // The code somebody who came by themselves gets with their results, to come back with.
 export const comeBack = {
   label: 'Your code to come back',
-  text: ({ until }) => `Next time, use “Open your report” with your website and this code${until ? `. It works until ${until}` : ''}. We won’t need to read anything again.`,
+  text: ({ until }) => `Use it with your website to open your report again${until ? `, until ${until}` : ''}.`,
 }
 
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']

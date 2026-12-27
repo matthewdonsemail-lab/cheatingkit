@@ -18,11 +18,21 @@ function noise(x, y) {
 }
 
 // Where everything goes, in blocks. Beside the words when there's room, under them when there isn't.
+// art.aside: the picture of a wizard. The words stand to its right, or under it on a phone, and its card
+// covers part of it. With little room on a phone it stays big enough to see, and its foot is under water.
 export function placeAt(wide, high, art) {
+  if (art.aside) {
+    const beside = wide > high
+    const strip = wide < 200
+    const room = strip ? wide : wide * 0.476
+    const ground = round(strip ? high * 0.8 : min(high * 0.7, high - CARD))
+    const scale = min(3.6, (room * 0.92) / art.width, (ground - (strip ? 2 : 27)) / art.height)
+    return { wide, high, ground, scale: strip ? max(0.62, scale) : scale, middle: round(room / 2), beside: beside && !strip, side: -1 }
+  }
   const beside = wide > 320
   const ground = round(min(high * 0.7, high - CARD))
   const scale = min(3.6, (beside ? wide * 0.62 - 76 : wide * 0.92) / art.width, (ground - (beside ? 27 : 4)) / art.height)
-  return { wide, high, ground, scale, middle: round(wide * (beside ? 0.735 : 0.5)), beside }
+  return { wide, high, ground, scale, middle: round(wide * (beside ? 0.735 : 0.5)), beside, side: 1 }
 }
 
 const buffers = new WeakMap()
@@ -68,11 +78,11 @@ export function drawOnWater(ctx, wide, high, now, ground, paint) {
 }
 
 // The sky, in blocks twice the size: light on the horizon, clouds that drift, and more of both near the light.
-function skyRows(one, { wide, ground, middle, scale, beside }, art, now, lampX) {
+function skyRows(one, { wide, ground, middle, scale, beside, side: way }, art, now, lampX) {
   const { sky } = one
   const columns = Array.from({ length: Math.ceil(wide / 2) }, (_, n) => {
     const x = (n * 2 - middle) / scale
-    return [exp(-(((x - lampX) / 46) ** 2)), beside ? min(1, max(0.25, (x + art.width * 1.1) / (art.width * 0.7))) : 1]
+    return [exp(-(((x - lampX) / 46) ** 2)), beside ? min(1, max(0.25, (x * way + art.width * 1.1) / (art.width * 0.7))) : 1]
   })
   const all = one.turn < 0
   one.turn = (one.turn + 1) % PARTS
@@ -124,7 +134,7 @@ function painter(value, ramp, wide) {
     clip: null,
     rect(left, top, right, bottom, tone, from = GREYS) {
       const [l, t, r, b] = p.clip ?? [0, 0, wide, high]
-      const [x0, y0, x1, y1] = [max(l, round(left)), max(t, round(top)), min(r, round(right)), min(b, round(bottom))]
+      const [x0, y0, x1, y1] = [max(0, l, round(left)), max(0, t, round(top)), min(wide, r, round(right)), min(high, b, round(bottom))]
       for (let y = y0; y < y1; y++) for (let at = y * wide + x0, end = y * wide + x1; at < end; at++) { value[at] = tone * 255; ramp[at] = from }
     },
     disc(x, y, r, tone, from) {

@@ -15,8 +15,8 @@ const fonts = 'opencode/fonts'
 // with its own title and address for link previews.
 const pages = {
   product: ['How it works', 'How BreachKit finds your team, checks it against known data breaches, ranks what it finds and helps you shut it off.'],
-  'our-data': ['Our data', 'What a BreachKit report tells you: who on your team is exposed, where it leaked and how to fix it. Only your team can open it.'],
-  check: ['Open your report', 'Open your BreachKit report with your website and the one-time code we sent you.'],
+  'our-data': ['Our data', 'Search the data breaches BreachKit knows, by name or website: when each one happened and what leaked.'],
+  check: ['Open your report', 'Open your BreachKit report with your website and the code we sent you.'],
 }
 
 export default defineConfig(({ command }) => ({

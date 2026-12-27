@@ -1,11 +1,10 @@
 import { hash } from '../../components/dither.js'
 import { drawOnWater } from '../../components/night.js'
-import { between, box, corners, ease, FOUND, inside, look, mix, names, picture, stageAt, tick, windowFrame, words } from './draw.js'
+import { between, box, corners, ease, FOUND, GROUND, inTurn, inside, look, mix, names, picture, stageAt, tick, windowFrame, words } from '../../components/blockArt.js'
 
 // CyberKit's scroll stories in blocks, standing in still water: the packages on a shelf, an app that opens into its parts,
 // and one fix from start to finish. Orange is always the problem. Each story has four steps, and k goes from 0 to 1 in each.
 const { floor, max, min, round, sin } = Math
-const GROUND = 80
 
 // 1. The packages in your app, on a shelf. One is out of date, so it goes out and the new one comes in.
 const OLD = 5
@@ -174,22 +173,14 @@ function fix(p, stage, step, k, now) {
   })
 }
 
-const stories = [shelf, app]
+const tell = inTurn([shelf, app])
 export function drawStory(ctx, w, h, story, step, k, m, now) {
   if (story === 2) {
     const at = stageAt(w, h, ACROSS, DOWN)
     const ground = round(at.y + FLOOR * at.zoom)
     return drawOnWater(ctx, w, h, now, ground, (p) => { p.clip = [0, 0, w, ground]; fix(p, at, step, k, now) })
   }
-  const at = stageAt(w, h, 100, 100)
-  const ground = round(at.y + GROUND * at.zoom)
-  // Between two stories one goes under and the next comes up.
-  const under = (n) => ({ ...at, y: at.y + n * 84 * at.zoom })
-  return drawOnWater(ctx, w, h, now, ground, (p) => {
-    p.clip = [0, 0, w, ground]
-    if (m < 0.75) stories[story](p, under(ease(m / 0.75)), step, k, now)
-    if (m > 0.1) stories[story + 1](p, under(1 - ease((m - 0.1) / 0.75)), 0, 0, now)
-  })
+  return tell(ctx, w, h, story, step, k, m, now)
 }
 // When each card row fills, by story and step. [card appears, row 1, row 2, ...]
 export const times = [

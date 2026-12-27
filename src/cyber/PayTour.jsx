@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react'
 import { DitherField } from '../components/Dither.jsx'
+import { photos } from '../components/team/photos.js'
 import { FundList } from '../components/FundLogos.jsx'
 import Picture from '../components/visuals/Picture.jsx'
 import { founders } from '../data/team.js'
-import mandeep from './team/mandeep.jpg'
-import matthew from './team/matthew.jpg'
 import { tour } from './reportCopy.js'
 import { drawChange, drawTree } from './scenes/tiles.js'
 import VersionBoard from './VersionBoard.jsx'
 
 const HOLD = 6000 // how long each card stays
-const photos = { 'Matthew Don': matthew, 'Mandeep Singh': mandeep }
 const pictures = { places: drawTree, fixes: drawChange }
 
 function Locked({ summary }) {

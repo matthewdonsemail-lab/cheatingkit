@@ -42,11 +42,11 @@ function drawTunnel(ctx, w, h, t) {
   ctx.globalAlpha = 1
 }
 
-export default function GreenEnding({ id, title, body, ticker, children, below = drawRise, screen = drawTunnel }) {
+export default function GreenEnding({ id, title, body, ticker, children }) {
   const rise = useRef(null)
   const tunnel = useRef(null)
-  useCanvasLoop(rise, below)
-  useCanvasLoop(tunnel, screen)
+  useCanvasLoop(rise, drawRise)
+  useCanvasLoop(tunnel, drawTunnel)
   return (
     <section className="ending" id={id}>
       <canvas ref={rise} className="ending-rise" aria-hidden="true" />

@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
+import { standing } from '../components/blockArt.js'
 import Button, { Arrow } from '../components/Button.jsx'
 import Compare from '../components/Compare.jsx'
 import Contacted from '../components/Contacted.jsx'
 import { installReveal } from '../components/enhance.js'
 import Faq from '../components/Faq.jsx'
-import GreenEnding from '../components/GreenEnding.jsx'
+import { fromBreachKit } from '../components/handOver.js'
 import Hero from '../components/Hero.jsx'
+import MeetWizard from '../components/MeetWizard.jsx'
+import NightEnding from '../components/NightEnding.jsx'
 import PinnedSteps from '../components/PinnedSteps.jsx'
 import StackCards from '../components/StackCards.jsx'
 import StoryLoop from '../components/StoryLoop.jsx'
@@ -16,20 +19,15 @@ import Picture from '../components/visuals/Picture.jsx'
 import WorkFeatures from '../components/WorkFeatures.jsx'
 import { contact } from '../data/links.js'
 import SiteTour from './SiteTour.jsx'
-import accel from './funds/accel.svg'
-import greylock from './funds/greylock.svg'
-import ivp from './funds/ivp.svg'
-import menlo from './funds/menloVentures.svg'
-import usv from './funds/usv.svg'
-import yc from './funds/yCombinator.svg'
+import { logos } from '../components/funds/logos.js'
 import { bento, contactCards, contacted, engagement, features, workCards } from './artCopy.js'
 import Dive from './Dive.jsx'
 import Radar from './Radar.jsx'
 import { getSession } from './reportApi.js'
 import { ask, page } from './reportCopy.js'
 import ReportWizard from './ReportWizard.jsx'
-import { drawContact, times as contactTimes, weak } from './scenes/contact.js'
-import { drawPrintout, drawTicks, drawTiles, drawWall, stairs } from './scenes/fields.js'
+import { drawContact, scenes, times as contactTimes, weak } from './scenes/contact.js'
+import { drawPrintout, drawTicks, stairs } from './scenes/fields.js'
 import { drawStory, points, times } from './scenes/stories.js'
 import { drawCables, drawChange, drawKeys, drawTree } from './scenes/tiles.js'
 import VersionBoard from './VersionBoard.jsx'
@@ -38,9 +36,7 @@ import { compare, ending, faq, outcomes, partners } from './siteCopy.js'
 const pictures = { tree: drawTree, route: drawCables, keys: drawKeys, change: drawChange }
 const review = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: id === 'board' ? <VersionBoard /> : <Picture draw={pictures[id]} /> })) }
 const steps = engagement.steps.map(({ card, ...step }, n) => ({ ...step, visual: <StoryLoop draw={drawStory} times={times[2][n]} at={[2, n]} card={card} /> }))
-
-// Each redrawn in dots from the logo on the fund's own website. Drawn at two pixels a dot, so keep them at their own size.
-const logos = { Accel: accel, Greylock: greylock, 'Menlo Ventures': menlo, IVP: ivp, USV: usv, 'Y Combinator': yc }
+const reportArt = standing([scenes[0], scenes[2]]) // the app with its bad part, and the report that says where
 
 export default function CyberPage() {
   const [open, setOpen] = useState(false)
@@ -56,6 +52,13 @@ export default function CyberPage() {
       setSession(now)
       if (said && now.signedIn) { setCame(said); setOpen(true) }
     }, () => {})
+  }, [])
+  // From BreachKit: the website typed there opens the steps here. Without one, the input is ready to type in.
+  useEffect(() => {
+    const team = fromBreachKit(window.location.hash)
+    if (!team) return
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    if (team.site) { setAsked({ site: team.site, team: true }); setOpen(true) } else document.getElementById('check').focus()
   }, [])
   const label = session.signedIn ? page.resume : page.open
 
@@ -80,12 +83,13 @@ export default function CyberPage() {
         <Compare id="compare" content={compare} messyScene={drawPrintout} clearScene={drawTicks} />
         <StackCards id="outcomes" {...outcomes} pattern={stairs} />
         <Faq items={faq} />
-        <GreenEnding id="contact" {...ending} below={drawWall} screen={drawTiles}>
-          <button type="button" className="button button-dark" onClick={() => setOpen(true)}>{label}<Arrow /></button>
-          <Button href={contact} tone="clear" arrow>Talk to us</Button>
-        </GreenEnding>
+        <NightEnding id="contact" {...ending} art={reportArt}>
+          <button type="button" className="button button-solid" onClick={() => setOpen(true)}>{label}<Arrow /></button>
+          <Button href={contact} tone="outline" arrow>Talk to us</Button>
+        </NightEnding>
       </main>
       <ReportWizard asked={asked} open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null); setAsked(null) }} />
+      <MeetWizard brand="cyberkit" />
     </div>
   )
 }

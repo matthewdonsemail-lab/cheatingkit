@@ -1,6 +1,6 @@
 // Navigation shared by every page.
 export const repo = 'https://github.com/matthewdonsemail-lab/cheatingkit'
-export const contact = 'https://matthew.listeningkit.com'
+export const contact = '#meet' // the steps to book a call (components/MeetWizard.jsx)
 export const log = 'https://log.listeningkit.com'
 
 export const menus = [
