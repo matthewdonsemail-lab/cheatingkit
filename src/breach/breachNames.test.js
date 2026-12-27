@@ -12,6 +12,7 @@ test('it finds a breach by its name, its website, an address there and part of a
 })
 
 test('every breach has a name, a kind of detail and a date that can be read', () => {
+  expect(monthOf('2017')).toBe('2017')
   for (const { name, kinds, when } of all) {
     expect(name && kinds).toBeTruthy()
     expect(monthOf(when)).not.toContain('undefined')

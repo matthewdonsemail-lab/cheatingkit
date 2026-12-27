@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import GlitchWord from '../components/GlitchWord.jsx'
 import { rich } from '../components/rich.jsx'
 import { monthOf, readNames, search } from './breachNames.js'
 import file from './data/breaches.json?url'
@@ -18,7 +19,7 @@ export default function BreachSearch({ words }) {
   const rows = found.slice(0, shown)
   return (
     <section className="breaches wrap" id="breaches">
-      <h1>{words.title}</h1>
+      <h1 className="is-offer">{words.title[0]}<GlitchWord words={words.who} />{words.title[1]}</h1>
       <p>{rich(words.body)}</p>
       <form role="search" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor="breach-name">{words.label}</label>
@@ -30,11 +31,11 @@ export default function BreachSearch({ words }) {
       {all && !found.length && <p className="breaches-none"><b>{words.none}</b> {words.noneMore}</p>}
       <ol aria-busy={!all && !failed}>
         {!all && !failed && Array.from({ length: PAGE }, (_, n) => <li key={n} className="is-waiting" aria-hidden="true"><b>&nbsp;</b></li>)}
-        {rows.map(({ name, when, kinds, part }) => {
+        {rows.map(({ name, when, kinds, part, claim }) => {
           const list = kinds.split(', ')
           return (
             <li key={`${name} ${when} ${kinds}`}>
-              <b>{name}</b>
+              <b>{name}{claim && <small>{words.claim}</small>}</b>
               <span>{monthOf(when)}{part && <small>{words.part(part)}</small>}</span>
               <ul>{list.slice(0, KINDS).map((kind) => <li key={kind} className={kind === 'passwords' ? 'is-worst' : undefined}>{kind}</li>)}{list.length > KINDS && <li>{words.more}</li>}</ul>
             </li>

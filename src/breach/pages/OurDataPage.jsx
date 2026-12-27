@@ -2,6 +2,7 @@ import OpenSource from '../../components/OpenSource.jsx'
 import Picture from '../../components/visuals/Picture.jsx'
 import BreachSearch from '../BreachSearch.jsx'
 import { data } from '../data/site.js'
+import HowWeGetIt from '../HowWeGetIt.jsx'
 import Ending from '../Ending.jsx'
 import { drawContact } from '../scenes/contact.js'
 import { drawTeam } from '../scenes/stories.js'
@@ -24,6 +25,7 @@ export default function OurDataPage() {
   return (
     <>
       <BreachSearch words={data.search} />
+      <HowWeGetIt id="how" {...data.how} />
       <OpenSource id="tells" content={tells} />
       <Ending />
     </>

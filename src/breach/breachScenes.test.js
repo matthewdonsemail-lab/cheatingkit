@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { drawNight } from '../components/night.js'
 import { contactCards, features, steps, workCards } from './data/art.js'
 import { comes, countAt, LOOP, oldAccount } from './oldAccount.js'
+import { drawIntake } from './scenes/intake.js'
 import { drawContact, times as contactTimes } from './scenes/contact.js'
 import { drawLeaks } from './scenes/leaks.js'
 import { drawTeam, points, times } from './scenes/stories.js'
@@ -44,7 +45,7 @@ test('every card row has its time, and every note its place', () => {
 })
 
 test('the small pictures draw at every second', () => {
-  for (const [draw, w, h] of [[drawMails, 125, 72], [drawDoors, 115, 220], [drawCrowd, 125, 72], [drawYears, 125, 72], [drawMask, 125, 72], [drawLeaks, 180, 180], [drawLeaks, 110, 130]]) {
+  for (const [draw, w, h] of [[drawMails, 125, 72], [drawDoors, 115, 220], [drawCrowd, 125, 72], [drawYears, 125, 72], [drawMask, 125, 72], [drawIntake, 400, 120], [drawIntake, 105, 80], [drawLeaks, 180, 180], [drawLeaks, 110, 130]]) {
     const ctx = canvas()
     for (let now = 1.5; now < 6; now += 0.3) { draw(ctx, w, h, now); expect(ctx.lit).toBeGreaterThan(w * h * 0.02) }
   }
