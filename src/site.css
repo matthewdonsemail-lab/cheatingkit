@@ -121,6 +121,12 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 86%, var(--ink)), linear-gradient(90deg, #0c0c0c99, #0c0c0c73 36%, #0c0c0c00 47%); }
 .hero-offer { position: relative; max-width: 44rem; padding-block: 7rem 4rem; }
 .hero-offer h1 { font-size: clamp(1.75rem, 3.4vw, 3.25rem); line-height: 1.08; }
+/* The way to another product, above everything else: the same box in orange, all of it a link. */
+.is-offer .hero-also { --tone: var(--accent); --corner: var(--accent); flex-wrap: wrap; gap: .2rem 1rem; margin: 0 0 1.75rem; padding: .6rem .8rem; white-space: normal; }
+.is-offer .hero-also::before { opacity: .3; mask: url('./components/slab/ditherEven.svg') 0 0; }
+.hero-also b { display: inline-flex; align-items: center; gap: .5rem; font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
+.is-offer .hero-also:hover { --corner: var(--paper); }
+.is-offer .hero-also:hover::before { opacity: .5; }
 .hero-proof { margin-bottom: 2.25rem; font-family: var(--font-mono); }
 .hero-proof small { color: var(--grey); font-size: .875rem; line-height: 1.4; }
 .hero-proof ul { display: flex; flex-wrap: wrap; gap: .6rem; max-width: 34rem; margin-top: .9rem; }
@@ -765,6 +771,7 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .home .is-offer .hero-scene::after { background: linear-gradient(var(--ink), #0c0c0c00 16%, #0c0c0c00 88%, var(--ink)); }
   .hero-offer { max-width: 44rem; padding-block: 6.5rem 0; }
   .hero-offer h1 { font-size: clamp(1.25rem, 6.9vw, 3.25rem); }
+  .is-offer .hero-also { margin-bottom: 1.25rem; padding: .5rem .6rem; font-size: .8125rem; }
   .hero-proof { margin-bottom: 1.5rem; }
   .hero-proof small { font-size: .8125rem; }
   .hero-proof ul { gap: .4rem; margin-top: .7rem; }

@@ -69,7 +69,7 @@ export default function CyberPage() {
         </div>
       </header>
       <main id="content">
-        <Hero title={page.title} body={page.body} proof={{ ...page.proof, logos }} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
+        <Hero title={page.title} body={page.body} offer={page.also} proof={{ ...page.proof, logos }} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
         <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawContact} times={contactTimes} weak={weak} />
         <TeamGlobe id="why" content={partners} />
         <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} times={times} at={points} />
