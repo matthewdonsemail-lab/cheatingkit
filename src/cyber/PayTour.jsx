@@ -16,10 +16,10 @@ const pictures = { places: drawTree, fixes: drawChange }
 function Locked({ summary }) {
   const { severity, keys, fixable } = summary
   const count = (n, one, more) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
-  const worst = ['critical', 'high', 'medium', 'low'].find((level) => severity[level])
+  const worst = ['critical', 'high', 'medium', 'low', 'unknown'].find((level) => severity[level])
   const rows = [
     ['Summary', 'Open', 'is-open'],
-    worst && [count(severity[worst], `${worst} problem`, `${worst} problems`), 'Locked'],
+    worst && [count(severity[worst], ...(worst === 'unknown' ? ['problem without a level', 'problems without a level'] : [`${worst} problem`, `${worst} problems`])), 'Locked'],
     keys > 0 && [count(keys, 'key anyone can read', 'keys anyone can read'), 'Locked'],
     fixable > 0 && [count(fixable, 'fix ready', 'fixes ready'), 'Locked'],
   ].filter(Boolean)

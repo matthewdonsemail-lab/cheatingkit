@@ -53,14 +53,14 @@ export const errors = {
   failed: 'Something went wrong on our side. Try again.',
 }
 
-// The server's steps, in order: what each one found.
 const count = (n, one, more = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
+const read = (when) => (when ? `, read ${new Date(`${when}T00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}` : '')
+// The server's steps, in the order they are shown. The earlier ones are results we already had, and never show as work.
 export const steps = [
-  { id: 'company', name: 'Your company', done: () => 'Results found' },
-  { id: 'app', name: 'Your app', done: (n) => `${count(n, 'component')} inside`, skipped: 'We haven’t looked at an app' },
-  { id: 'vulnerabilities', name: 'Known problems', done: (n) => (n ? count(n, 'known vulnerability', 'known vulnerabilities') : 'None found'), skipped: 'Only checked for apps' },
-  { id: 'site', name: 'Your website', done: (n) => `${count(n, 'endpoint')} in its code`, skipped: 'We haven’t looked at your website' },
-  { id: 'keys', name: 'Keys', done: (n) => (n ? `${count(n, 'key')} to rotate` : 'None to rotate') },
-  { id: 'picture', name: 'Your front page', done: () => 'Picture taken', skipped: 'We couldn’t open it' },
-  { id: 'report', name: 'Your report', done: () => 'Ready to read' },
+  { id: 'app', earlier: true, name: 'Your app', done: ({ count: n, when }) => `${count(n, 'component')} inside${read(when)}`, skipped: 'We haven’t looked at an app' },
+  { id: 'site', earlier: true, name: 'Your website', done: ({ count: n, when }) => `${count(n, 'endpoint')} in its code${read(when)}`, skipped: 'We haven’t looked at your website' },
+  { id: 'vulnerabilities', earlier: true, name: 'Known problems', done: ({ count: n, fixable }) => (n ? `${n.toLocaleString('en')} found${fixable === undefined ? '' : fixable === n ? ', all with a fix' : `, ${fixable.toLocaleString('en')} with a fix`}` : 'None found'), skipped: 'None found so far' },
+  { id: 'keys', earlier: true, name: 'Keys', done: ({ count: n, unchecked }) => `${n ? `${count(n, 'key')} to rotate` : 'None to rotate'}${unchecked ? ', some not checked yet' : ''}` },
+  { id: 'report', name: 'Your report', running: () => 'Putting it together', done: () => 'Ready to read' },
+  { id: 'picture', name: 'Your front page', running: ({ part }) => (part === 'drawing' ? 'Drawing it in dots' : 'Opening it for a picture'), done: () => 'On the cover of your report', skipped: 'No picture this time, so the cover is ours' },
 ]

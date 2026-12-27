@@ -10,11 +10,11 @@ export const beatAt = (k, times) => times.filter((at) => k >= at).length
 // whichever row the picture is on.
 export default function SceneCards({ cards, beat }) {
   if (!beat) return null
-  return cards.map(({ title, rows, say }, index) => {
+  return cards.map(({ title, logo, rows, say }, index) => {
     const now = rows && Math.min(rows.length - 1, Math.max(0, beat - 2))
     return (
       <div key={title} className={`scene-card is-${index ? 'second' : 'first'}${index && beat < 3 ? ' is-waiting' : ''}`}>
-        <b>{title}</b>
+        <b>{logo && <img src={logo} alt="" />}{title}</b>
         <div className="scene-card-body">
           <Steps />
           {say && <p>{rich(say)}</p>}

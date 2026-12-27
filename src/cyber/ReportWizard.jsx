@@ -5,6 +5,8 @@ import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
 import { billing, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE } from './reportApi.js'
 import { errors, steps } from './reportCopy.js'
+import issueCards from './issueCards.js'
+import ReportFrame, { framed } from './ReportFrame.jsx'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
 import ShapeScene from './ShapeScene.jsx'
@@ -42,8 +44,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
   const showReport = async () => {
     setProblem(null)
     try {
-      // the report scrolls under the header, so the report's own header isn't needed
-      setReport((await getReport()).replace('</head>', '<style>.top{display:none}html{scrollbar-width:none}</style></head>'))
+      setReport(framed(await getReport()))
       setView('full')
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
@@ -54,14 +55,11 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
     setProgress({ at: {}, percent: 0 })
     setView('reading')
     try {
-      await run(async ({ step, state, percent, count }) => {
-        setProgress((old) => ({ at: { ...old.at, [step]: { state, count } }, percent }))
-        if (state === 'running') await pause(beat()) // the steps are quick; hold each one long enough to read
-      })
+      await run(({ step, percent, ...more }) => setProgress((old) => ({ at: { ...old.at, [step]: more }, percent })))
       onSession(await getSession())
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
-      else { setProblem(error.message); setView('stopped') }
+      else setView((old) => { if (old === 'reading') { setProblem(error.message); return 'stopped' } return old }) // the picture can still be on its way when they read on
     }
   }
   // Back from Stripe. Its message to our server can take a moment, so ask a few times.
@@ -126,14 +124,14 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
   useEffect(() => { if (open && !busy) heading.current?.focus() }, [open, view, busy])
 
   const now = steps.find(({ id }) => progress.at[id]?.state === 'running')
-  const ready = progress.at.all?.state === 'done'
+  const ready = [progress.at.all, progress.at.report].some((step) => step?.state === 'done')
   const scene = {
     enter: { shape: 'open', card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: { shape: ready ? 'report' : 'app' },
     stopped: { shape: 'app' },
     paying: { shape: 'report', card: { title: 'Your payment', rows: [['Stripe', problem ? 'Not yet' : 'Checking']] } },
-    summary: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Exact places', 'Next']] } },
+    summary: { shape: 'report', cards: view === 'summary' ? issueCards(summary) : undefined },
   }[view]
   const title = {
     enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
@@ -162,7 +160,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
           )}
           {view === 'reading' && (
             <>
-              <p>These are the results we already have. The only thing we open now is your front page, for a picture.</p>
+              <p>We already had these results. The only thing we open now is your front page, for the cover.</p>
               <RunChecklist at={progress.at} />
               <p className="sr-only" role="status">{now ? `Reading: ${now.name}` : ready ? 'Your report is ready.' : ''}</p>
               {ready && <div className="button-row"><button type="button" className="button button-solid" onClick={() => showSummary().catch((error) => back(error.message))} autoFocus>See the summary<Arrow /></button></div>}
@@ -191,7 +189,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
               </>
             )
             : <p role="status">One moment. We’re asking Stripe.</p>)}
-          {view === 'full' && <iframe srcDoc={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} sandbox="allow-popups allow-popups-to-escape-sandbox" />}
+          {view === 'full' && <ReportFrame report={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} />}
         </div>
       </div>
     </dialog>

@@ -1,14 +1,11 @@
 import DayBars from '../components/visuals/DayBars.jsx'
-import bug from './pixelarticons/bug.svg?raw'
 
 const count = (n, one, more = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
-// Pixelarticons (MIT). An image can't take the page's colour, so the green goes in here.
-const BUG = `data:image/svg+xml,${encodeURIComponent(bug.replace('currentColor', '#54d483'))}`
 const TALLEST = 80 // pixels
 
 // The landing's day by day chart, with a bar for each level. It ends on the worst one.
 function Levels({ severity, levels: inside }) {
-  const levels = ['low', 'medium', 'high', 'critical'].filter((level) => severity[level])
+  const levels = ['unknown', 'low', 'medium', 'high', 'critical'].filter((level) => severity[level])
   const most = Math.max(...levels.map((level) => severity[level]))
   const names = levels.map((level) => `${severity[level].toLocaleString('en')} ${level}`)
   const bars = levels.map((level, index) => {
@@ -19,7 +16,6 @@ function Levels({ severity, levels: inside }) {
   const details = levels.map((level) => {
     const share = (severity[level] / total) * 100
     return {
-      icon: BUG,
       figure: severity[level].toLocaleString('en'),
       caption: `${level} severity`,
       rows: [

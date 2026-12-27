@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import SceneCards from '../SceneCards.jsx'
 import { ramp, useTimeline } from './useTimeline.js'
 
 const PARTS = ['top', 'mid', 'cap', 'hot', 'base']
 
 // Bars that rise, get looked at one by one, then the hot one lights up with its label.
 // A bar is built from parts: base, mid, cap, top and hot, each in units of `unit` pixels.
-// details: what to show for each bar when it is pointed at, tabbed to or tapped: { icon, figure, caption, rows: [[name, value]] }.
+// details: what to show for each bar when it is pointed at, tabbed to or tapped: { figure, caption, rows: [[name, value]] }.
 // once: play it through and hold the end, for a page someone is reading.
 export default function DayBars({ bars, axis, label, unit = 2.4, once = false, details, ...rest }) {
   const { ref, t, seek } = useTimeline(10)
@@ -43,10 +44,9 @@ function BarDetails({ details, columns, open, setOpen }) {
         ))}
       </span>
       {shown && (
-        <span className="day-tip" aria-hidden="true" style={{ '--at': (open + 0.5) / details.length }}>
-          <span className="day-tip-head"><img src={shown.icon} alt="" /><b>{shown.figure}</b>{shown.caption}</span>
-          {shown.rows.map(([name, value]) => <span className="day-tip-row" key={name}>{name}<b>{value}</b></span>)}
-        </span>
+        <div className="day-tip" aria-hidden="true" style={{ '--at': (open + 0.5) / details.length }}>
+          <SceneCards key={open} cards={[{ title: `${shown.figure} ${shown.caption}`, rows: shown.rows }]} beat={shown.rows.length + 1} />
+        </div>
       )}
     </>
   )

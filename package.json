@@ -12,7 +12,7 @@
     "build": "vite build && node scripts/maintenance/prerender-site.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "cli": "bun src/cli/index.ts",
-    "test:cli": "bun test src/cli",
+    "test:cli": "bun test src/cli src/components",
     "naming:check": "node scripts/maintenance/naming-check.mjs",
     "contrast:check": "node scripts/maintenance/contrast-check.mjs",
     "copy:check": "node scripts/maintenance/copy-check.mjs",
@@ -35,6 +35,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@floating-ui/dom": "^1.8.1",
     "@mdx-js/rollup": "^3.1.1",
     "@tailwindcss/vite": "^4.1.0",
     "@vitejs/plugin-react": "^4.3.4",
