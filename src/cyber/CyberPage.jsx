@@ -28,6 +28,7 @@ import { ask, page } from './reportCopy.js'
 import ReportWizard from './ReportWizard.jsx'
 import { drawContact, scenes, times as contactTimes, weak } from './scenes/contact.js'
 import { drawPrintout, drawTicks, stairs } from './scenes/fields.js'
+import { drawShipped } from './scenes/shipped.js'
 import { drawStory, points, times } from './scenes/stories.js'
 import { drawCables, drawChange, drawKeys, drawTree } from './scenes/tiles.js'
 import VersionBoard from './VersionBoard.jsx'
@@ -74,7 +75,7 @@ export default function CyberPage() {
       <main id="content">
         <Hero title={page.title} words={page.words} body={page.body} offer={page.also} proof={{ ...page.proof, logos }} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
         <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawContact} times={contactTimes} weak={weak} />
-        <TeamGlobe id="why" content={partners} />
+        <TeamGlobe id="why" content={partners} scene={drawShipped} />
         <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} times={times} at={points} />
         <Dive />
         <Bento content={review} />

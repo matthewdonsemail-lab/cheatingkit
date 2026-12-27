@@ -4,7 +4,7 @@ import { contact } from '../data/links.js'
 export const partners = {
   title: 'You ship more than your own code.',
   body: 'Your app and your website also carry other people’s packages, the addresses they call and sometimes a key nobody meant to include. ==We look at what’s really in them.==',
-  notes: [['Your app', 'runs on your customers’ devices'], ['Each line', 'leads to a server it calls']],
+  notes: [['Other people’s parts', 'go into your app'], ['Your customers', 'get all of them']],
   points: [
     ['Old packages', 'Parts written by others, with known problems. Most already have a fix.'],
     ['Keys left inside', 'Passwords for your services, readable by anyone who opens your app or your site.'],
