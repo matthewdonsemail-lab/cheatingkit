@@ -7,6 +7,10 @@
 .app-cards { --u: min(1cqh, 1.12cqw); --at: var(--mid); --middle: max(var(--at) * 100cqh, 25 * var(--u) + 84px); position: absolute; inset: 0; overflow: hidden; }
 .home .app-name { position: absolute; top: calc(var(--middle) - 22 * var(--u)); left: 50%; padding: .2em .6em; background: var(--ink); color: var(--paper); font: 400 clamp(.625rem, calc(1.6 * var(--u)), .875rem)/1 var(--font-mono); translate: -50% -50%; }
 .app-card { --gap: calc(50cqw - 42 * var(--u)); position: absolute; top: calc(var(--middle) + var(--line) * var(--u)); width: min(15rem, var(--gap) - 4rem); border: 1px solid #484848; background: #0c0c0cf2; translate: 0 -50%; animation: mark .35s steps(4) both; }
+/* beside the offer there's room for one card, under the window */
+.is-offer .app-card:not(.is-critical) { display: none; }
+.is-offer .app-card.is-critical { top: calc(var(--middle) + 27 * var(--u)); left: 50%; width: 17rem; translate: -50% 0; }
+.is-offer .app-card.is-critical::before { top: auto; right: 24%; bottom: 100%; width: 2px; height: calc(12 * var(--u)); }
 .app-card::before { position: absolute; top: 50%; right: 100%; width: 2.25rem; height: 2px; background: var(--paper); content: ""; }
 .app-card.is-critical { left: calc(100cqw - var(--gap) + 2rem); border-color: var(--accent); }
 .app-card.is-critical::before { background: var(--accent); }
