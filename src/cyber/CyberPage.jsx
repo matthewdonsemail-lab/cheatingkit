@@ -16,7 +16,7 @@ import Bento from '../components/visuals/Bento.jsx'
 import Picture from '../components/visuals/Picture.jsx'
 import WorkFeatures from '../components/WorkFeatures.jsx'
 import { contact } from '../data/links.js'
-import AppScene from './AppScene.jsx'
+import SiteTour from './SiteTour.jsx'
 import { bento, contactCards, contacted, engagement, features, workCards } from './artCopy.js'
 import Dive from './Dive.jsx'
 import Radar from './Radar.jsx'
@@ -61,7 +61,7 @@ export default function CyberPage() {
         </div>
       </header>
       <main id="content">
-        <Hero title={page.title} body={page.body} scene={<AppScene mid={0.5} />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
+        <Hero title={page.title} body={page.body} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
         <FundLogos label="Backers of companies we’ve found issues in" />
         <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawSlices} times={contactTimes} weak={weak} />
         <TeamGlobe id="why" content={partners} />

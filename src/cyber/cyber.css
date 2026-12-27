@@ -7,10 +7,6 @@
 .app-cards { --u: min(1cqh, 1.12cqw); --at: var(--mid); --middle: max(var(--at) * 100cqh, 25 * var(--u) + 84px); position: absolute; inset: 0; overflow: hidden; }
 .home .app-name { position: absolute; top: calc(var(--middle) - 22 * var(--u)); left: 50%; padding: .2em .6em; background: var(--ink); color: var(--paper); font: 400 clamp(.625rem, calc(1.6 * var(--u)), .875rem)/1 var(--font-mono); translate: -50% -50%; }
 .app-card { --gap: calc(50cqw - 42 * var(--u)); position: absolute; top: calc(var(--middle) + var(--line) * var(--u)); width: min(15rem, var(--gap) - 4rem); border: 1px solid #484848; background: #0c0c0cf2; translate: 0 -50%; animation: mark .35s steps(4) both; }
-/* beside the offer there's room for one card, under the window */
-.is-offer .app-card:not(.is-critical) { display: none; }
-.is-offer .app-card.is-critical { top: calc(var(--middle) + 27 * var(--u)); left: 50%; width: 17rem; translate: -50% 0; }
-.is-offer .app-card.is-critical::before { top: auto; right: 24%; bottom: 100%; width: 2px; height: calc(12 * var(--u)); }
 .app-card::before { position: absolute; top: 50%; right: 100%; width: 2.25rem; height: 2px; background: var(--paper); content: ""; }
 .app-card.is-critical { left: calc(100cqw - var(--gap) + 2rem); border-color: var(--accent); }
 .app-card.is-critical::before { background: var(--accent); }
@@ -30,15 +26,17 @@
   .app-card.is-critical { top: calc(var(--middle) + 27 * var(--u)); left: 50%; width: min(17rem, 88cqw); translate: -50% 0; }
   .app-card.is-critical::before { top: auto; right: 24%; bottom: 100%; width: 2px; height: calc(12 * var(--u)); }
 }
-/* No room under it either, once the headline is there. */
-@container (max-width: 68rem) and ((min-aspect-ratio: 1/1) or (max-height: 48rem)) { .hero-scene .app-card.is-critical { display: none; } }
-
-/* On a phone the input needs the room under the window. */
-@media (max-width: 40rem) { .cyber .hero-scene .app-card { display: none; } }
-
-/* The picture is the point here, so the hero's fade starts below it. */
-.cyber .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 64%, #0c0c0ce6 80%, var(--ink)); }
-@media (max-width: 60rem) { .cyber .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 54%, #0c0c0ce6 66%, var(--ink)); } }
+/* The hero's trip through a website (SiteTour.jsx). The card glides to each problem, joined to its line. */
+.site-tour { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.tour-line { position: absolute; z-index: 1; width: 3px; background: var(--paper); translate: -50% 0; scale: 1 0; transform-origin: top; transition: left .7s cubic-bezier(.3, .9, .3, 1), scale .3s steps(5); }
+.tour-line.is-on { scale: 1 1; transition: left 0s, scale .35s steps(5) .55s; }
+.hero.is-offer .site-card { --wide: min(23rem, 100vw - 2.5rem); position: absolute; z-index: 1; left: clamp(1.25rem, calc(var(--at) - var(--wide) / 2), calc(100% - var(--wide) - 1.25rem)); width: var(--wide); max-width: none; margin: 0; padding: 1rem 1.25rem 1.1rem; border: 3px solid var(--paper); background: var(--ink); line-height: 1.3; transition: left .8s cubic-bezier(.3, .9, .3, 1); }
+.site-card span { display: grid; gap: .5rem; animation: tour-words .3s steps(4) both; }
+.site-card b { font: 700 1.1875rem/1.25 var(--font-mono); letter-spacing: -.04em; text-wrap: balance; }
+.site-card small { font: 400 1rem/1.3 var(--font-mono); }
+.site-card em { padding-inline: .25em; background: linear-gradient(var(--accent), var(--accent)) no-repeat; color: var(--ink); font-style: normal; animation: mark-wipe .5s cubic-bezier(.3, 0, .1, 1) .8s backwards; }
+@keyframes tour-words { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour-line, .hero.is-offer .site-card { transition: none; } .site-card :is(span, em) { animation: none; } }
 
 /* The report wizard. Colours, type, buttons, scenes and cards come from site.css. */
 .cyber .wizard { flex-direction: column; width: min(70rem, calc(100% - 2rem)); max-width: none; height: min(44rem, calc(100dvh - 2rem)); max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid #383838; background: var(--ink); color: var(--paper); }

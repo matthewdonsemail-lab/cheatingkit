@@ -112,9 +112,7 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero p { margin-bottom: 1.5rem; color: var(--grey); font-size: 1.0625rem; font-weight: 450; line-height: 1.55; }
 /* The offer: one column to read from top to bottom. The picture's middle moves to the right, so it's beside the words. */
 .hero.is-offer { align-items: center; }
-.is-offer .hero-scene { right: auto; width: 146%; }
-.home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 88%, var(--ink)), linear-gradient(90deg, #0c0c0ce6 24%, #0c0c0cb3 40%, #0c0c0c00 47%); }
-@media (min-width: 80rem) { .home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 88%, var(--ink)), linear-gradient(90deg, #0c0c0ce6 24%, #0c0c0c00 34%); } }
+.home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 86%, var(--ink)), linear-gradient(90deg, #0c0c0c99, #0c0c0c73 36%, #0c0c0c00 47%); }
 .hero-offer { position: relative; max-width: 44rem; padding-block: 7rem 4rem; }
 .hero-offer h1 { font-size: clamp(1.75rem, 3.4vw, 3.25rem); line-height: 1.08; }
 .hero.is-offer p { max-width: 34rem; margin: 1.5rem 0 2rem; color: var(--paper); font-size: 1.1875rem; line-height: 1.5; }
@@ -748,9 +746,9 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .hero h1 { font-size: clamp(1.75rem, 8.4vw, 4rem); }
   .hero-scene::after { background: linear-gradient(#0c0c0c66, #0c0c0c00 18%, #0c0c0c00 30%, #0c0c0cd9 58%, var(--ink)); }
   /* the picture goes under the words */
-  .hero.is-offer { display: block; min-height: 0; padding-bottom: 84vw; }
-  .is-offer .hero-scene { top: auto; width: 100%; height: 92vw; }
-  .home .is-offer .hero-scene::after { background: linear-gradient(var(--ink), #0c0c0c00 22%, #0c0c0c00 80%, var(--ink)); }
+  .hero.is-offer { display: block; min-height: 0; padding-bottom: max(125vw, 34rem); }
+  .is-offer .hero-scene { top: auto; height: max(118vw, 32rem); }
+  .home .is-offer .hero-scene::after { background: linear-gradient(var(--ink), #0c0c0c00 16%, #0c0c0c00 88%, var(--ink)); }
   .hero-offer { max-width: 44rem; padding-block: 6.5rem 0; }
   .hero-offer h1 { font-size: clamp(1.25rem, 6.9vw, 3.25rem); }
   .hero.is-offer p { margin: 1.1rem 0 1.5rem; font-size: 1.0625rem; }
