@@ -2,23 +2,27 @@ import Pixels from './Pixels.jsx'
 import { steps } from './reportCopy.js'
 
 const marks = { running: 'spin', done: 'tick', skipped: 'dash' }
+const parts = [['Read earlier', steps.filter((step) => step.earlier)], ['Doing now', steps.filter((step) => !step.earlier)]]
 
-// The run as a checklist. at: { [step]: { state, count } }, filled in as the server's lines arrive.
-// A line is written once, when its step ends, and never changes after that.
+// The run as a checklist. at: { [step]: { state, count, ... } }, filled in as the server's lines arrive.
+// Only what the server is doing at that moment spins, and it says which part it is at.
 export default function RunChecklist({ at }) {
-  return (
-    <ol className="run-list">
-      {steps.map((step) => {
-        const { state = 'next', count = 0 } = at[step.id] || {}
-        const found = state === 'done' ? step.done(count) : state === 'skipped' ? step.skipped : null
-        return (
-          <li key={step.id} className={`is-${state}`} aria-current={state === 'running' ? 'step' : undefined}>
-            <i>{marks[state] && <Pixels shape={marks[state]} />}</i>
-            <b>{step.name}</b>
-            {found && <span>{found}</span>}
-          </li>
-        )
-      })}
-    </ol>
-  )
+  return parts.map(([title, list]) => (
+    <section key={title} className="run-part">
+      <h3>{title}</h3>
+      <ol className="run-list">
+        {list.map((step) => {
+          const { state = 'next', ...more } = at[step.id] || {}
+          const says = typeof step[state] === 'function' ? step[state](more) : step[state]
+          return (
+            <li key={step.id} className={`is-${state}`} aria-current={state === 'running' ? 'step' : undefined}>
+              <i>{marks[state] && <Pixels shape={marks[state]} />}</i>
+              <b>{step.name}</b>
+              {says && <span key={says}>{says}</span>}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  ))
 }

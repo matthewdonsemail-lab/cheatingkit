@@ -55,14 +55,11 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
     setProgress({ at: {}, percent: 0 })
     setView('reading')
     try {
-      await run(async ({ step, state, percent, count }) => {
-        setProgress((old) => ({ at: { ...old.at, [step]: { state, count } }, percent }))
-        if (state === 'running') await pause(beat()) // the steps are quick; hold each one long enough to read
-      })
+      await run(({ step, percent, ...more }) => setProgress((old) => ({ at: { ...old.at, [step]: more }, percent })))
       onSession(await getSession())
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
-      else { setProblem(error.message); setView('stopped') }
+      else setView((old) => { if (old === 'reading') { setProblem(error.message); return 'stopped' } return old }) // the picture can still be on its way when they read on
     }
   }
   // Back from Stripe. Its message to our server can take a moment, so ask a few times.
@@ -127,7 +124,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
   useEffect(() => { if (open && !busy) heading.current?.focus() }, [open, view, busy])
 
   const now = steps.find(({ id }) => progress.at[id]?.state === 'running')
-  const ready = progress.at.all?.state === 'done'
+  const ready = [progress.at.all, progress.at.report].some((step) => step?.state === 'done')
   const scene = {
     enter: { shape: 'open', card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
@@ -163,7 +160,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
           )}
           {view === 'reading' && (
             <>
-              <p>These are the results we already have. The only thing we open now is your front page, for a picture.</p>
+              <p>We already had these results. The only thing we open now is your front page, for the cover.</p>
               <RunChecklist at={progress.at} />
               <p className="sr-only" role="status">{now ? `Reading: ${now.name}` : ready ? 'Your report is ready.' : ''}</p>
               {ready && <div className="button-row"><button type="button" className="button button-solid" onClick={() => showSummary().catch((error) => back(error.message))} autoFocus>See the summary<Arrow /></button></div>}
