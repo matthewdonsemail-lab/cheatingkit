@@ -38,7 +38,8 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const [summary, setSummary] = useState(null)
   const [report, setReport] = useState('')
   const [own, setOwn] = useState(false) // they came by themselves, so there is no message of ours to answer
-  const [isRead, setIsRead] = useState(false) // their check is ready
+  const [checkAt, setCheckAt] = useState('') // how far their check is: going, late, notRead or ready
+  const isRead = checkAt === 'ready'
   const pay = session.pay
   const locked = Boolean(pay && !pay.paid)
 
@@ -142,7 +143,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const scene = {
     plan: { shape: 'app', card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
     email: { shape: 'message', card: { title: 'Your work email', rows: [['Your domain', session.confirmed ? 'Confirmed' : 'Next', session.confirmed && 'ok'], ['Results', 'Last']] } },
-    check: { shape: isRead ? 'report' : 'app', card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : 'Next', isRead && 'ok']] } },
+    check: { shape: isRead ? 'report' : 'app', card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : checkAt === 'notRead' ? 'Not read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : checkAt === 'notRead' ? 'None' : 'Next', isRead && 'ok']] } },
     enter: { shape: 'open', card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: { shape: ready ? 'report' : 'app' },
@@ -151,7 +152,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
     summary: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Exact places', 'Next']] } },
   }[view]
   const title = {
-    plan: outline.title, email: emailStep.title, check: isRead ? checkStep.titleReady : checkStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
+    plan: outline.title, email: emailStep.title, check: isRead ? checkStep.titleReady : checkAt === 'notRead' ? checkStep.titleNotRead : checkStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
     summary: summary?.name, pay: 'Open the whole report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
   }[view]
 
@@ -173,10 +174,10 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
           {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} onEmail={session.inbound ? () => setView('email') : undefined} canStart={canStart} />}
-          {view === 'email' && asked && <EmailStep asked={asked} confirmed={session.confirmed} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(confirmed) => onSession({ ...session, confirmed })} onGo={canStart ? () => { setIsRead(false); setView('check') } : undefined} contact={contact} />}
+          {view === 'email' && asked && <EmailStep asked={asked} confirmed={session.confirmed} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(confirmed) => onSession({ ...session, confirmed })} onGo={canStart ? () => { setCheckAt(''); setView('check') } : undefined} contact={contact} />}
           {view === 'check' && asked && (
             <CheckStep site={asked.site} words={checkStep} errors={errors} start={startCheck} contact={contact}
-              look={lookAtCheck} onReady={setIsRead} onOpen={async () => { await openCheck(); setOwn(true); await opened() }} />
+              look={lookAtCheck} onLook={setCheckAt} onOpen={async () => { await openCheck(); setOwn(true); await opened() }} />
           )}
           {(view === 'enter' || busy) && (
             <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} />

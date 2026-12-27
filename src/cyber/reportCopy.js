@@ -80,9 +80,11 @@ export const emailStep = {
 export const checkStep = {
   title: 'We’re reading it.',
   titleReady: 'Your results are ready.',
+  titleNotRead: 'We couldn’t read it.',
   going: 'Most checks take less than five minutes. You can close this page. To come back, enter your website and confirm your email again.',
   ready: 'You see how much we found first. The exact places and fixes open when you pay.',
-  late: 'This is taking longer than it should. Your website may not let us read it.',
+  late: 'This is taking longer than it should. It still goes on, and you can close this page.',
+  notRead: 'We tried three times and could not read your website. It may be down, or it does not let us in. You pay nothing.',
   parts: [
     { name: 'Your app', text: 'We look for one your customers can install.' },
     { name: 'Your website', text: 'We read the code it serves.' },
