@@ -13,6 +13,8 @@ const fonts = 'opencode/fonts'
 
 export default defineConfig(({ command }) => ({
   root: resolve(here, 'cyber'),
+  // The dev server cuts the '..' off index.html's '/../src', so it is told where src is.
+  resolve: command === 'serve' ? { alias: [{ find: /^\/src\//, replacement: `${resolve(here, 'src').replaceAll('\\', '/')}/` }] } : undefined,
   // Only the fonts are needed from public/, not the landing's installers and robots.txt.
   publicDir: command === 'serve' ? resolve(here, 'public') : false,
   build: { outDir: resolve(here, 'dist-cyber'), emptyOutDir: true },
