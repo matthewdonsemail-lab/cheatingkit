@@ -24,13 +24,13 @@ export const outline = {
   title: 'How your check works.',
   steps: [
     { short: 'Your company', name: 'Tell us your company', text: 'We only check the company you work for, never one person.' },
-    { short: 'It’s yours', name: 'Show it’s yours', text: 'And tell us who allowed the check. One of us confirms it.' },
+    { short: 'Your email', name: 'Confirm your work email', text: 'We send a code to your company’s domain. One of us confirms too.' },
     { short: 'Checking', name: 'We check your team', text: 'The work emails and usernames your team has published.' },
     { short: 'Payment', name: 'Pay', text: 'Only when the check is finished. Stripe takes the payment.' },
     { short: 'Results', name: 'Read your results', text: 'Who was found, where it leaked and what to do first.' },
   ],
   notYet: 'You can’t start a check here yet. Nothing was sent or kept.',
-  code: 'I have a code',
+  code: 'We wrote to you?',
 }
 
 // Two steps: give your details, then read your report. The check has already run, so there is no
