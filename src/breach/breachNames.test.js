@@ -22,3 +22,14 @@ test('every breach has a name, a kind of detail and a date that can be read', ()
 test('the list holds nobody’s address', () => {
   expect(JSON.stringify(list)).not.toMatch(/[a-z0-9._-]+@[a-z0-9-]+\.[a-z]/i)
 })
+test('no page names a competitor', async () => {
+  const files = [...new Bun.Glob('src/**/*.{js,jsx}').scanSync('.')].filter((file) => !file.includes('.test.'))
+  for (const file of files) expect([file, /pwned|dehashed/i.test(await Bun.file(file).text())]).toEqual([file, false])
+})
+test('each logo has a place on the sheet', async () => {
+  const sheet = new DataView(await Bun.file(`${import.meta.dir}/data/breachLogos.png`).arrayBuffer())
+  const room = (sheet.getUint32(16) / 96) * (sheet.getUint32(20) / 48)
+  const places = all.filter(({ logo }) => logo !== undefined).map(({ logo }) => logo)
+  expect(places.length).toBeGreaterThan(900)
+  expect(Math.max(...places)).toBeLessThan(room)
+})

@@ -5,7 +5,7 @@ import { box, corners, ease, FOUND, GREYS, inside, letter, mix, onePerStep, pict
 const { sin } = Math
 const BAD = 4
 const seat = (n) => [16 + (n % 3) * 24, 29 + Math.floor(n / 3) * 25.5]
-const scenes = [
+export const scenes = [
   // Your team, and the one of them who is in a breach.
   (p, at, k, now) => {
     windowFrame(p, at, 8, 14, 84, 66.5, 'your team')

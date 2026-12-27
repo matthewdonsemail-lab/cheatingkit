@@ -4,10 +4,10 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export const monthOf = (when) => (when.length === 4 ? when : when ? `${MONTHS[Number(when.slice(5, 7)) - 1]} ${when.slice(0, 4)}` : 'Date not known')
 const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
-// Every breach as { name, site, when, kinds, part, claim }, the newest first. claim: only a post on a forum says so. part: the collection of many small sites it came in.
+// Every breach as { name, site, when, kinds, part, claim, logo }, the newest first. logo: its place in breachLogos.png. claim: only a post on a forum says so. part: the collection of many small sites it came in.
 export function readNames({ known, cit0day }) {
   const small = Object.entries(cit0day).flatMap(([kinds, names]) => names.split(' ').map((name) => ({ name, site: '', when: '2020-11', kinds, part: 'Cit0day' })))
-  const all = [...known.map(([name, site, when, kinds, claim]) => ({ name, site, when, kinds, claim })), ...small.sort((a, b) => (a.name < b.name ? -1 : 1))]
+  const all = [...known.map(([name, site, when, kinds, claim, logo]) => ({ name, site, when, kinds, claim: Boolean(claim), logo })), ...small.sort((a, b) => (a.name < b.name ? -1 : 1))]
   return all.map((one) => ({ ...one, find: plain(`${one.name} ${one.site}`) }))
 }
 // A website, a work email or part of a name. Names that start with it come first.

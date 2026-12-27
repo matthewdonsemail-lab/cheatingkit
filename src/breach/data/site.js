@@ -40,7 +40,7 @@ export const faq = [
   { q: 'Who is this for?', a: 'Companies that want to know which of their people are in a known breach, starting with whoever has production access.' },
   { q: 'Did you contact us?', a: 'If we wrote to you, it’s to offer your company a check against known breaches. We don’t say who was found in a message. Your report opens with your website and the code we give you.' },
   { q: 'Do you store our passwords?', a: 'Never in a form anyone can read. We keep ==the fact that one leaked==. If a password is ever stored, it’s only as a one-way hash, and we never show it.' },
-  { q: 'Where does the data come from?', a: 'Our list of breaches comes from public lists, including ==Have I Been Pwned==, and from posts on deep web forums. For your report, we look only for the work emails and usernames your team has published.' },
+  { q: 'Where does the data come from?', a: 'Our list of breaches comes from posts on ==deep web forums== and from public lists. For your report, we look only for the work emails and usernames your team has published.' },
   { q: 'Does a match mean someone was hacked?', a: 'No. It means their details were in a breach somewhere else. A username match is less certain than an email, because someone else can use the same name.' },
   { q: 'What if you can’t check someone?', a: 'Your report says the check ==isn’t finished==. It never counts that as clear.' },
   { q: 'Is this a people search?', a: 'No. Each report covers one company’s own team. Before we show a result, one of us confirms who’s asking and who at the company allowed it.' },
@@ -72,15 +72,14 @@ export const data = {
     part: (name) => `Part of ${name}`,
     more: 'and more',
     next: 'Show more',
-    from: 'The names come from public lists, mostly',
-    fromMore: 'and DeHashed, and from posts on deep web forums.',
+    from: 'The names come from posts on deep web forums and from public lists.',
   },
   // Every line here has to stay true to BreachKit's data/actor.db (docs/ACTOR_DB.md there): facts from posts, and nobody's records.
   how: {
     title: 'How we get it.',
     body: 'You should know where our data comes from, so here it is.',
     steps: [
-      ['Find', 'We go through ==forums on the deep web== where breaches are posted, and public lists like Have I Been Pwned.'],
+      ['Find', 'We go through ==forums on the deep web== where breaches are posted, and through public lists.'],
       ['Read', 'We write down whose breach it was, when, and what leaked. We ==don’t open the stolen files==.'],
       ['Clean up', 'Repeats become one entry. If only a post says it happened, we mark it ==not confirmed==.'],
       ['Store', 'It goes into our own database, where you can search it.'],

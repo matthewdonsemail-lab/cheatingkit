@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
+import { standing } from '../components/blockArt.js'
 import Button, { Arrow } from '../components/Button.jsx'
 import Compare from '../components/Compare.jsx'
 import Contacted from '../components/Contacted.jsx'
 import { installReveal } from '../components/enhance.js'
 import Faq from '../components/Faq.jsx'
-import GreenEnding from '../components/GreenEnding.jsx'
 import Hero from '../components/Hero.jsx'
+import NightEnding from '../components/NightEnding.jsx'
 import PinnedSteps from '../components/PinnedSteps.jsx'
 import StackCards from '../components/StackCards.jsx'
 import StoryLoop from '../components/StoryLoop.jsx'
@@ -23,8 +24,8 @@ import Radar from './Radar.jsx'
 import { getSession } from './reportApi.js'
 import { ask, page } from './reportCopy.js'
 import ReportWizard from './ReportWizard.jsx'
-import { drawContact, times as contactTimes, weak } from './scenes/contact.js'
-import { drawPrintout, drawTicks, drawTiles, drawWall, stairs } from './scenes/fields.js'
+import { drawContact, scenes, times as contactTimes, weak } from './scenes/contact.js'
+import { drawPrintout, drawTicks, stairs } from './scenes/fields.js'
 import { drawStory, points, times } from './scenes/stories.js'
 import { drawCables, drawChange, drawKeys, drawTree } from './scenes/tiles.js'
 import VersionBoard from './VersionBoard.jsx'
@@ -33,6 +34,7 @@ import { compare, ending, faq, outcomes, partners } from './siteCopy.js'
 const pictures = { tree: drawTree, route: drawCables, keys: drawKeys, change: drawChange }
 const review = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: id === 'board' ? <VersionBoard /> : <Picture draw={pictures[id]} /> })) }
 const steps = engagement.steps.map(({ card, ...step }, n) => ({ ...step, visual: <StoryLoop draw={drawStory} times={times[2][n]} at={[2, n]} card={card} /> }))
+const reportArt = standing([scenes[0], scenes[2]]) // the app with its bad part, and the report that says where
 
 export default function CyberPage() {
   const [open, setOpen] = useState(false)
@@ -72,10 +74,10 @@ export default function CyberPage() {
         <Compare id="compare" content={compare} messyScene={drawPrintout} clearScene={drawTicks} />
         <StackCards id="outcomes" {...outcomes} pattern={stairs} />
         <Faq items={faq} />
-        <GreenEnding id="contact" {...ending} below={drawWall} screen={drawTiles}>
-          <button type="button" className="button button-dark" onClick={() => setOpen(true)}>{label}<Arrow /></button>
-          <Button href={contact} tone="clear" arrow>Talk to us</Button>
-        </GreenEnding>
+        <NightEnding id="contact" {...ending} art={reportArt}>
+          <button type="button" className="button button-solid" onClick={() => setOpen(true)}>{label}<Arrow /></button>
+          <Button href={contact} tone="outline" arrow>Talk to us</Button>
+        </NightEnding>
       </main>
       <ReportWizard asked={asked} open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null); setAsked(null) }} />
     </div>

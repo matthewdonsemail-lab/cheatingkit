@@ -107,6 +107,18 @@ export const onePerStep = (scenes) => (ctx, w, h, step, k, now) => onStage(ctx, 
   if (step && k < 0.28) scenes[step - 1](p, at(76 * ease(k / 0.28)), 1, now)
   scenes[step](p, at(76 * (1 - ease(step ? (k - 0.02) / 0.3 : k / 0.12))), max(0, k), now)
 })
+// The same pictures as a hero's: each comes up out of the water, plays, and goes under for the next.
+export const standing = (scenes, each = 7) => ({
+  width: 100,
+  height: 84,
+  paint(p, { ground, middle, scale }, now) {
+    const t = now % each
+    const under = 84 * (scenes.length > 1 ? 1 - ease(t / 0.8) + ease((t - each + 0.6) / 0.6) : 0)
+    p.clip = [0, 0, Infinity, ground]
+    scenes[Math.floor(now / each) % scenes.length](p, { x: middle - 50 * scale, y: ground + (under - GROUND) * scale, zoom: scale }, min(1, t / 3.6), now)
+    p.clip = null
+  },
+})
 // Stories of four steps each: story(p, at, step, k, now). m: how far one is under and the next is up.
 export const inTurn = (stories) => (ctx, w, h, story, step, k, m, now) => onStage(ctx, w, h, now, (p, at) => {
   if (m < 0.75) stories[story](p, at(84 * ease(m / 0.75)), step, k, now)

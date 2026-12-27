@@ -86,7 +86,7 @@
 .breaches input::-webkit-search-cancel-button { width: 1rem; height: 1rem; background: linear-gradient(45deg, #0000 45%, var(--paper) 45% 55%, #0000 55%), linear-gradient(-45deg, #0000 45%, var(--paper) 45% 55%, #0000 55%); cursor: pointer; appearance: none; }
 .breaches form small, .breaches-from { color: var(--muted); font-size: .875rem; }
 .breaches > ol { margin: 0; padding: 0; border-top: 1px solid #303030; list-style: none; }
-.breaches > ol > li { display: grid; grid-template-columns: minmax(0, 1.1fr) 11rem minmax(0, 1.6fr); align-items: center; gap: .5rem 1.5rem; min-height: 4rem; padding: .8rem 0; border-bottom: 1px solid #303030; }
+.breaches > ol > li { display: grid; grid-template-columns: 6rem minmax(0, 1.1fr) 9rem minmax(0, 1.6fr); align-items: center; gap: .5rem 1.5rem; min-height: 4rem; padding: .8rem 0; border-bottom: 1px solid #303030; }
 .breaches > ol > li:hover { background: linear-gradient(90deg, #0000, var(--panel) 8% 92%, #0000); }
 .breaches ol b { overflow-wrap: anywhere; font: 700 1.0625rem/1.3 var(--font-mono); letter-spacing: -.03em; }
 .breaches ol span { color: var(--soft); font-size: .9375rem; }
@@ -98,10 +98,10 @@
 .breaches > .button { margin-top: 1.5rem; }
 .breaches-none { padding: 1.5rem 0; }
 .breaches-from { display: block; margin-top: 1.5rem; }
-.breaches-from a { color: var(--soft); }
 @media (max-width: 48rem) {
   .breaches { padding-top: 7rem; }
-  .breaches > ol > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .breaches > ol > li { grid-template-columns: 6rem minmax(0, 1fr); gap: .6rem 1rem; }
+  .breach-logo { grid-row: span 2; }
   .breaches ol ul { grid-column: 1 / -1; }
 }
 
@@ -122,6 +122,10 @@
 .breach .reasons .tile { position: relative; aspect-ratio: 4 / 3; background: var(--ink); }
 .breach .reasons .tile canvas { position: absolute; inset: 1.25rem; display: block; width: calc(100% - 2.5rem); height: calc(100% - 2.5rem); image-rendering: pixelated; }
 .breaches ol b small { display: block; margin-top: .25rem; color: var(--muted); font: 400 .8125rem/1.3 var(--font-mono); letter-spacing: 0; }
+
+/* A logo's place on the sheet: 96 by 48, 24 in a row, two screen dots to one of its own on a phone. */
+.breach-logo { width: 6rem; height: 3rem; background-size: 144rem auto; image-rendering: pixelated; }
+.breach-logo.is-letter { display: grid; place-items: center; width: 3rem; border: 1px solid #303030; background: var(--panel); color: var(--soft); font: 700 1.25rem/1 var(--font-mono); }
 
 /* Our data: how we get it (HowWeGetIt.jsx) */
 .intake { border: 1px solid #303030; }

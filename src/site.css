@@ -122,7 +122,10 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero.is-offer { align-items: center; }
 .home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 86%, var(--ink)), linear-gradient(90deg, #0c0c0c99, #0c0c0c73 36%, #0c0c0c00 47%); }
 .hero-offer { position: relative; max-width: 44rem; padding-block: 7rem 4rem; }
-.hero-offer h1 { font-size: clamp(1.75rem, 3.4vw, 3.25rem); line-height: 1.08; }
+.hero-offer :is(h1, h2) { font: 700 clamp(1.75rem, 3.4vw, 3.25rem)/1.08 var(--font-mono); letter-spacing: -.08em; }
+/* The end of a page (NightEnding.jsx): the sky comes up out of the black above it. */
+.home .night-ending .hero-scene::after { background: linear-gradient(var(--ink), #0c0c0c00 24% 86%, var(--ink)), linear-gradient(90deg, #0c0c0c99, #0c0c0c73 36%, #0c0c0c00 47%); }
+.night-ending .hero-offer h2 { font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: 1; }
 /* A word in the title that changes: the same box, as big as the title. While it breaks up, slices of it slip aside. */
 .is-offer .glitch { min-height: 0; margin: 0; padding: .04em .16em .06em; font: inherit; vertical-align: baseline; white-space: pre; }
 .is-offer .glitch::before { mask-repeat: repeat-y; }

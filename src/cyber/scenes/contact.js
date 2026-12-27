@@ -14,7 +14,7 @@ const row = (p, at, l, t, wide, seed, tone = 0.35) => {
 
 const BAD = 4
 const tile = (n) => [33 + (n % 3) * 17.5, 32 + floor(n / 3) * 22]
-const scenes = [
+export const scenes = [
   // The app, with one bad part in it.
   (p, at, k, now) => {
     windowFrame(p, at, 10, 16, 80, 64.5, 'yourapp')
