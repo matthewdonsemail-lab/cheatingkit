@@ -4,6 +4,8 @@ import { billing, checkout, saveReader } from './reportApi.js'
 import PixelMark from '../components/PixelMark.jsx'
 import { rich } from '../components/rich.jsx'
 import { errors, gets, plans } from './reportCopy.js'
+import { track } from '../components/track.js'
+import { worth } from './worth.js'
 
 const LATER = { pastDue: 'Open my billing page', refunded: null }
 
@@ -35,7 +37,9 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
     event.preventDefault()
     go(async () => {
       if (!pay.reader || reader.email) await saveReader(reader)
-      return checkout(plan)
+      const page = await checkout(plan)
+      track('begin_checkout', worth(plan, pay.first))
+      return page
     })
   }
   const field = (name, more) => <input name={name} value={reader[name]} onChange={(event) => setReader({ ...reader, [name]: event.target.value })} {...more} />
@@ -61,7 +65,7 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
         <legend className="sr-only">Plan</legend>
         {plans.map(({ first, ...plan }) => ({ ...plan, ...(pay.first && first) })).map(({ id, name, tag, was, price, per, about }) => (
           <label key={id}>
-            <input type="radio" name="plan" value={id} checked={plan === id} onChange={() => setPlan(id)} />
+            <input type="radio" name="plan" value={id} checked={plan === id} onChange={() => { setPlan(id); track('plan_chosen', worth(id, pay.first)) }} />
             <span>{name}{tag && <mark>{tag}</mark>}</span><b>{was && <s><span className="sr-only">Normally </span>{was}</s>}{price}<small>{per}</small></b><em>{about}</em>
           </label>
         ))}

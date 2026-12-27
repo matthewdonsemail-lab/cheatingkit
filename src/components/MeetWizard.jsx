@@ -7,6 +7,7 @@ import { proof } from './funds/logos.js'
 import { rich } from './rich.jsx'
 import { faces } from './team/photos.js'
 import { useFlow } from './useFlow.js'
+import { track } from './track.js'
 import WizardBar from './WizardBar.jsx'
 import WizardScene from './WizardScene.jsx'
 import { calendar as month, talk } from './wizardScenes.js'
@@ -33,6 +34,7 @@ export default function MeetWizard({ brand }) {
     return () => window.removeEventListener('hashchange', look)
   }, [])
   useEffect(() => { if (open) dialog.current.showModal() }, [open])
+  useEffect(() => { if (open) track(view === 'booked' ? 'call_booked' : 'call_step', { step: view }) }, [open, view])
   useEffect(() => { if (open) heading.current?.focus() }, [open, view])
   useEffect(() => {
     if (!open || view !== 'pick') return

@@ -1,3 +1,4 @@
+import { track } from '../components/track.js'
 import { useEffect, useRef, useState } from 'react'
 import { enter, getReport, leave, SAVE } from './reportApi.js'
 import { errors, stages } from './reportCopy.js'
@@ -64,6 +65,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
     if (view === 'enter' && session.signedIn) showReport()
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (open) track('step_view', { step: view }) }, [open, view])
   const busy = view === 'checking'
   useEffect(() => { if (open && !busy) heading.current?.focus() }, [open, view, busy])
 

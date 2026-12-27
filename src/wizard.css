@@ -43,6 +43,11 @@
 .run-list .is-dash { width: .5rem; color: var(--muted); }
 .run-list b { font-weight: 500; transition: color .25s; }
 .run-list span { color: var(--soft); }
+/* With the time each part takes at the end. */
+.run-list.is-live { gap: .7rem; }
+.run-list.is-live li { grid-template-columns: 1.6rem 8.5rem 1fr auto; min-height: 1.75rem; }
+.run-list time { grid-column: -2; color: var(--muted); font: 400 .8125rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.run-list .is-running time { color: var(--accent); }
 .run-list .is-next b, .run-list .is-skipped b, .run-list .is-skipped span { color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   .run-list span { animation: run-line .3s ease-out; }
@@ -124,6 +129,20 @@
 .is-full .wizard-text { grid-column: 1; }
 .home .is-full .wizard-text { padding: 0; overflow: hidden; }
 .is-full iframe { flex: 1; min-height: 0; border: 0; }
+/* Over a locked report: the lower part goes dark as they scroll (--down, ReportFrame.jsx), and the way to open it comes up with it. */
+.pay-gate { position: absolute; inset: auto 0 0; display: grid; place-items: end center; height: min(34rem, 78%); padding: 0 1rem 1.75rem; pointer-events: none; }
+.pay-gate::before { position: absolute; inset: 0; background: linear-gradient(#0c0c0c00, #0c0c0ce0 42%, var(--ink) 66%); opacity: var(--down, 0); content: ""; }
+.pay-gate-card { position: relative; isolation: isolate; display: grid; gap: .85rem; width: min(40rem, 100%); padding: 1.5rem 1.75rem; border: 1px solid var(--accent); background: var(--panel); translate: 0 calc((1 - var(--down, 0)) * (100% + 2rem)); }
+.wizard-text:not([data-down]) .pay-gate { visibility: hidden; }
+.pay-gate-card > canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.pay-gate-card h3 { font: 700 clamp(1.5rem, 2.6vw, 2.125rem)/1.05 var(--font-mono); letter-spacing: -.06em; }
+.home .wizard-text .pay-gate-card p { max-width: none; color: var(--paper); font-size: 1.0625rem; }
+.home .wizard-text .pay-gate-card .pay-gate-part { padding-left: .75rem; border-left: 3px solid var(--accent); color: var(--soft); font-size: .9375rem; }
+.pay-gate-part b { color: var(--paper); font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) { .pay-gate-part { animation: run-line .3s ease-out; } }
+.pay-gate-card div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.pay-gate-card button { pointer-events: auto; }
+.pay-gate-card small { color: var(--soft); font-size: .875rem; }
 
 /* Booking a call: who is on it, then Calendly's own window. */
 .wizard-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
@@ -172,6 +191,13 @@
   .run-list li { grid-template-columns: 1.25rem 1fr; gap: .15rem .9rem; }
   .run-list i { grid-row: span 2; }
   .run-list :is(b, span) { grid-column: 2; }
+  .run-list.is-live { gap: .55rem; }
+  .run-list.is-live li { grid-template-columns: 1.25rem 1fr auto; min-height: 0; }
+  .run-list.is-live span { font-size: .875rem; }
+  .run-list.is-live time { grid-row: 1; grid-column: 3; }
+  .pay-gate { height: 82%; padding: 0 .75rem .9rem; }
+  .pay-gate-card { padding: 1.1rem 1.1rem 1.2rem; }
+  .pay-gate-card .button { width: 100%; min-height: 3.25rem; }
 }
 @media (max-width: 30rem) {
   .wizard-pair { grid-template-columns: 1fr; }
