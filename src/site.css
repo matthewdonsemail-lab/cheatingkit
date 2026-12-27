@@ -80,14 +80,17 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero-scene { position: absolute; z-index: -1; inset: 0; }
 .hero-scene::after { position: absolute; inset: 0; background: linear-gradient(#0c0c0c99, #0c0c0c00 22%, #0c0c0c00 45%, #0c0c0ccc 72%, var(--ink)); content: ""; }
 /* The front page's input (components/CheckForm.jsx) and the wizard's list of steps (components/CheckOutline.jsx). */
-.check-form { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.check-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-bottom: 1rem; }
 .check-form > label:first-child { color: var(--paper); font-size: .875rem; font-weight: 500; }
 .check-line { display: flex; }
 .check-line input { flex: 1; min-width: 0; min-height: 3rem; padding: .5rem .9rem; border: 1px solid #6b6b6b; border-right: 0; border-radius: 0; background: var(--ink); color: var(--paper); font: 400 1rem/1.4 var(--font-mono); }
 .check-line input::placeholder { color: var(--muted); }
 .check-line input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .check-line .button { flex: none; min-height: 3rem; }
-.check-file { position: relative; justify-self: start; padding-block: .35rem; color: var(--soft); font-size: .875rem; cursor: pointer; }
+.check-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
+.check-file, .check-more > a { position: relative; padding-block: .35rem; color: var(--grey); font-size: .9375rem; cursor: pointer; }
+.check-more > a { text-decoration: underline; text-decoration-color: #6b6b6b; text-underline-offset: .25rem; }
+.check-more > a:hover { color: var(--paper); text-decoration-color: var(--paper); }
 .check-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .check-file span { border-bottom: 1px solid #6b6b6b; }
 .check-file:hover span { color: var(--paper); border-color: var(--paper); }
@@ -107,6 +110,19 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; align-items: end; gap: 2rem 4rem; padding-bottom: 2.25rem; }
 .hero h1 { font-family: var(--font-mono); font-size: clamp(2.5rem, 5.1vw, 4.75rem); font-weight: 700; line-height: 1; letter-spacing: -.08em; }
 .hero p { margin-bottom: 1.5rem; color: var(--grey); font-size: 1.0625rem; font-weight: 450; line-height: 1.55; }
+/* The offer: one column to read from top to bottom. The picture's middle moves to the right, so it's beside the words. */
+.hero.is-offer { align-items: center; }
+.is-offer .hero-scene { right: auto; width: 146%; }
+.home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 88%, var(--ink)), linear-gradient(90deg, #0c0c0ce6 24%, #0c0c0cb3 40%, #0c0c0c00 47%); }
+@media (min-width: 80rem) { .home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 88%, var(--ink)), linear-gradient(90deg, #0c0c0ce6 24%, #0c0c0c00 34%); } }
+.hero-offer { position: relative; max-width: 44rem; padding-block: 7rem 4rem; }
+.hero-offer h1 { font-size: clamp(1.75rem, 3.4vw, 3.25rem); line-height: 1.08; }
+.hero.is-offer p { max-width: 34rem; margin: 1.5rem 0 2rem; color: var(--paper); font-size: 1.1875rem; line-height: 1.5; }
+.is-offer .check-form { max-width: 34rem; margin: 0; }
+.is-offer .check-line input, .is-offer .check-line .button { min-height: 3.5rem; font-size: 1.0625rem; }
+.is-offer .check-line input { border-color: var(--grey); }
+.hero.is-offer .check-problem { margin: 0; font-size: .9375rem; }
+.hero.is-offer .check-note { margin: .75rem 0 0; color: var(--grey); font-size: .9375rem; }
 
 /* Pinned features */
 .features { position: relative; }
@@ -731,6 +747,14 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .hero-copy > div { max-width: 33rem; }
   .hero h1 { font-size: clamp(1.75rem, 8.4vw, 4rem); }
   .hero-scene::after { background: linear-gradient(#0c0c0c66, #0c0c0c00 18%, #0c0c0c00 30%, #0c0c0cd9 58%, var(--ink)); }
+  /* the picture goes under the words */
+  .hero.is-offer { display: block; min-height: 0; padding-bottom: 84vw; }
+  .is-offer .hero-scene { top: auto; width: 100%; height: 92vw; }
+  .home .is-offer .hero-scene::after { background: linear-gradient(var(--ink), #0c0c0c00 22%, #0c0c0c00 80%, var(--ink)); }
+  .hero-offer { max-width: 44rem; padding-block: 6.5rem 0; }
+  .hero-offer h1 { font-size: clamp(1.25rem, 6.9vw, 3.25rem); }
+  .hero.is-offer p { margin: 1.1rem 0 1.5rem; font-size: 1.0625rem; }
+  .is-offer .check-form { max-width: none; }
   .features-scene { display: none; }
   .features-list { display: grid; gap: 5rem; margin-top: 0; padding-block: 5rem; }
   .feature { display: block; min-height: 0; }
@@ -873,3 +897,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+@media (max-width: 30rem) {
+  .is-offer .check-line { flex-direction: column; gap: .5rem; }
+  .is-offer .check-line input { flex: none; border-right: 1px solid var(--grey); }
+  .is-offer .check-line .button { justify-content: center; }
+}

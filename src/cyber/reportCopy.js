@@ -1,11 +1,10 @@
 // Every word on the report page.
 export const page = {
-  title: ['Find the security', 'holes you ship.'],
-  body: 'CyberKit opens the app your customers install and reads the code your website serves. Your report gives your engineers ==the exact place and the fix==.',
+  title: ['See the security holes', 'in your app and website.'],
+  body: 'We read the same code and app you give to everyone. You get a report with every problem, the exact place and the fix.',
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Did we contact you?',
-  check: 'Check what you ship',
 }
 
 // The prices are Stripe's. These words have to say the same.
@@ -30,8 +29,9 @@ export const tour = {
 export const ask = {
   label: 'Your website',
   placeholder: 'example.com',
-  send: 'Check it',
+  send: 'Check my website',
   upload: 'Or upload your app',
+  note: 'You see how much we found before you pay. From $150 a month.',
   problems: {
     notASite: 'Enter your website’s address, like example.com.',
     personal: 'Enter your company’s website, or use your work email.',

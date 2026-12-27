@@ -57,14 +57,11 @@ export default function CyberPage() {
         <div className="header-bar">
           <a href="/" className="wordmark" aria-label="CyberKit home">cyberkit</a>
           <nav className="header-nav" aria-label="Primary"><a href="#work">What we do</a><a href="#binary">How we read a file</a><a href="#faq">Questions</a></nav>
-          <div className="header-actions"><button type="button" className="button button-solid" onClick={() => (session.signedIn ? setOpen(true) : document.getElementById('check').focus())}>{session.signedIn ? page.resume : page.check}</button></div>
+          <div className="header-actions"><button type="button" className="button button-outline" onClick={() => setOpen(true)}>{label}</button></div>
         </div>
       </header>
       <main id="content">
-        <Hero title={page.title} body={page.body} scene={<AppScene />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }} />}>
-          <button type="button" className="button button-outline" onClick={() => setOpen(true)}>{label}</button>
-          <Button href="#contacted" tone="outline">{page.ask}</Button>
-        </Hero>
+        <Hero title={page.title} body={page.body} scene={<AppScene mid={0.5} />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
         <FundLogos label="Backers of companies we’ve found issues in" />
         <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawSlices} times={contactTimes} weak={weak} />
         <TeamGlobe id="why" content={partners} />

@@ -4,7 +4,8 @@ import { APP_FILES, readFile, readText } from './checkInput.js'
 
 // The input on the front page: a line of text with a send button and, where words.upload is set, a file instead.
 // onSend gets { site } or { file: { name, size } }.
-export default function CheckForm({ words, onSend }) {
+// children: a small link beside the upload.
+export default function CheckForm({ words, onSend, children }) {
   const [text, setText] = useState('')
   const [problem, setProblem] = useState(null)
   const said = useId()
@@ -23,13 +24,17 @@ export default function CheckForm({ words, onSend }) {
         <input id="check" name="check" value={text} onChange={(event) => { setText(event.target.value); setProblem(null) }} placeholder={words.placeholder} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={300} aria-invalid={Boolean(problem)} aria-describedby={problem ? said : undefined} />
         <button type="submit" className="button button-solid">{words.send}<Arrow /></button>
       </div>
-      {words.upload && (
-        <label className="check-file">
-          <input type="file" accept={APP_FILES.join(',')} onChange={pick} />
-          <span>{words.upload}</span>
-        </label>
-      )}
       {problem && <p id={said} className="check-problem" role="alert">{words.problems[problem]}</p>}
+      <div className="check-more">
+        {words.upload && (
+          <label className="check-file">
+            <input type="file" accept={APP_FILES.join(',')} onChange={pick} />
+            <span>{words.upload}</span>
+          </label>
+        )}
+        {children}
+      </div>
+      {words.note && <p className="check-note">{words.note}</p>}
     </form>
   )
 }
