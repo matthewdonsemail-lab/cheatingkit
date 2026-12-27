@@ -21,6 +21,12 @@ export const plans = [
   { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like', first: { tag: 'Limited time only', was: '$150', price: '$24.97', per: 'first month', about: 'Then $150 a month. Stop whenever you like' } },
 ]
 
+// What paying gets them. later: not there yet, so it says so.
+export const gets = [
+  { text: 'Every place and every fix, and a new report every two weeks' },
+  { text: 'Access to our CyberCI environment, and other tools to protect your customers', later: 'TBA' },
+]
+
 // The cards beside the payment form. The pictures in the middle three are examples; the first card is the company's own report.
 export const tour = {
   steps: [
