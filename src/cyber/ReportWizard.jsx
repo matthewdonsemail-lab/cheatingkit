@@ -5,6 +5,7 @@ import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
 import { billing, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE } from './reportApi.js'
 import { errors, steps } from './reportCopy.js'
+import ReportFrame, { framed } from './ReportFrame.jsx'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
 import ShapeScene from './ShapeScene.jsx'
@@ -42,8 +43,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
   const showReport = async () => {
     setProblem(null)
     try {
-      // the report scrolls under the header, so the report's own header isn't needed
-      setReport((await getReport()).replace('</head>', '<style>.top{display:none}html{scrollbar-width:none}</style></head>'))
+      setReport(framed(await getReport()))
       setView('full')
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
@@ -191,7 +191,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
               </>
             )
             : <p role="status">One moment. We’re asking Stripe.</p>)}
-          {view === 'full' && <iframe srcDoc={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} sandbox="allow-popups allow-popups-to-escape-sandbox" />}
+          {view === 'full' && <ReportFrame report={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} />}
         </div>
       </div>
     </dialog>
