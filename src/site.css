@@ -79,6 +79,29 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: max(100svh, 42rem); overflow: hidden; }
 .hero-scene { position: absolute; z-index: -1; inset: 0; }
 .hero-scene::after { position: absolute; inset: 0; background: linear-gradient(#0c0c0c99, #0c0c0c00 22%, #0c0c0c00 45%, #0c0c0ccc 72%, var(--ink)); content: ""; }
+/* The front page's input (components/CheckForm.jsx) and the wizard's list of steps (components/CheckOutline.jsx). */
+.check-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-bottom: 1rem; }
+.check-form > label:first-child { color: var(--paper); font-size: .875rem; font-weight: 500; }
+.check-line { display: flex; }
+.check-line input { flex: 1; min-width: 0; min-height: 3rem; padding: .5rem .9rem; border: 1px solid #6b6b6b; border-right: 0; border-radius: 0; background: var(--ink); color: var(--paper); font: 400 1rem/1.4 var(--font-mono); }
+.check-line input::placeholder { color: var(--muted); }
+.check-line input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.check-line .button { flex: none; min-height: 3rem; }
+.check-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
+.check-file, .check-more > a { position: relative; padding-block: .35rem; color: var(--grey); font-size: .9375rem; cursor: pointer; }
+.check-more > a { text-decoration: underline; text-decoration-color: #6b6b6b; text-underline-offset: .25rem; }
+.check-more > a:hover { color: var(--paper); text-decoration-color: var(--paper); }
+.check-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.check-file span { border-bottom: 1px solid #6b6b6b; }
+.check-file:hover span { color: var(--paper); border-color: var(--paper); }
+.check-file:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hero .check-problem { margin: 0; color: var(--paper); font-size: .875rem; }
+.check-steps { display: grid; margin: 0; padding: 0; border-bottom: 1px solid #303030; list-style: none; counter-reset: step; }
+.check-steps li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .15rem .25rem; padding: .45rem 0; border-top: 1px solid #303030; counter-increment: step; }
+.check-steps li::before { grid-row: span 2; color: var(--muted); font: 400 .875rem/1.6 var(--font-mono); content: counter(step); }
+.check-steps b { font-weight: 500; }
+.check-steps span { color: var(--soft); font-size: .875rem; line-height: 1.45; }
+.check-steps [aria-current]::before, .check-steps [aria-current] b { color: var(--accent); }
 .hero-scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .hero-brackets { position: absolute; top: 43%; left: 50%; width: min(38rem, 74vw); transform: translate(-50%, -50%); color: var(--paper); opacity: .13; }
 /* The picture runs behind this text, so it gets a backing dark enough for any dot. */
@@ -87,6 +110,27 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; align-items: end; gap: 2rem 4rem; padding-bottom: 2.25rem; }
 .hero h1 { font-family: var(--font-mono); font-size: clamp(2.5rem, 5.1vw, 4.75rem); font-weight: 700; line-height: 1; letter-spacing: -.08em; }
 .hero p { margin-bottom: 1.5rem; color: var(--grey); font-size: 1.0625rem; font-weight: 450; line-height: 1.55; }
+/* The report's boxes round a few words: corner brackets, and dots running in from the right. Orange for what matters most. */
+.is-offer :where(mark, .slab) { --tone: #8c8c8c; --corner: var(--paper); --tick: linear-gradient(var(--corner) 0 0); position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 1.75rem; margin: .15rem 0; padding: 0 .6rem; color: var(--paper); font: 500 .9375rem/1.3 var(--font-mono); vertical-align: middle; white-space: nowrap;
+  background: var(--tick) 0 0 / 6px 2px, var(--tick) 0 0 / 2px 6px, var(--tick) 100% 0 / 6px 2px, var(--tick) 100% 0 / 2px 6px, var(--tick) 0 100% / 6px 2px, var(--tick) 0 100% / 2px 6px, var(--tick) 100% 100% / 6px 2px, var(--tick) 100% 100% / 2px 6px, #161616; background-repeat: no-repeat; }
+.is-offer :where(mark, .slab)::before { position: absolute; z-index: -1; inset: 2px; background: var(--tone); opacity: .26; mask: url('./components/slab/dither.svg') 100% 0 no-repeat; content: ""; }
+.is-offer mark { --tone: var(--accent); --corner: var(--accent); }
+.is-offer mark::before { opacity: .3; mask: url('./components/slab/ditherEven.svg') 0 0 repeat-x; }
+/* The offer: one column to read from top to bottom. The picture's middle moves to the right, so it's beside the words. */
+.hero.is-offer { align-items: center; }
+.home .is-offer .hero-scene::after { background: linear-gradient(#0c0c0c00 86%, var(--ink)), linear-gradient(90deg, #0c0c0c99, #0c0c0c73 36%, #0c0c0c00 47%); }
+.hero-offer { position: relative; max-width: 44rem; padding-block: 7rem 4rem; }
+.hero-offer h1 { font-size: clamp(1.75rem, 3.4vw, 3.25rem); line-height: 1.08; }
+.hero-proof { margin-bottom: 2.25rem; font-family: var(--font-mono); }
+.hero-proof small { color: var(--grey); font-size: .875rem; line-height: 1.4; }
+.hero-proof ul { display: flex; flex-wrap: wrap; gap: .6rem; max-width: 34rem; margin-top: .9rem; }
+.hero-proof .slab { gap: .6rem; min-height: 2.5rem; margin: 0; padding: 0 .75rem; }
+.hero.is-offer p { max-width: 34rem; margin: 1.5rem 0 2rem; color: var(--paper); font-size: 1.1875rem; line-height: 1.75; }
+.is-offer .check-form { max-width: 34rem; margin: 0; }
+.is-offer .check-line input, .is-offer .check-line .button { min-height: 3.5rem; font-size: 1.0625rem; }
+.is-offer .check-line input { border-color: var(--grey); }
+.hero.is-offer .check-problem { margin: 0; font-size: .9375rem; }
+.hero.is-offer .check-note { margin: 1rem 0 0; color: var(--grey); font-size: 1rem; }
 
 /* Pinned features */
 .features { position: relative; }
@@ -711,6 +755,18 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .hero-copy > div { max-width: 33rem; }
   .hero h1 { font-size: clamp(1.75rem, 8.4vw, 4rem); }
   .hero-scene::after { background: linear-gradient(#0c0c0c66, #0c0c0c00 18%, #0c0c0c00 30%, #0c0c0cd9 58%, var(--ink)); }
+  /* the picture goes under the words */
+  .hero.is-offer { display: block; min-height: 0; padding-bottom: max(125vw, 34rem); }
+  .is-offer .hero-scene { top: auto; height: max(118vw, 32rem); }
+  .home .is-offer .hero-scene::after { background: linear-gradient(var(--ink), #0c0c0c00 16%, #0c0c0c00 88%, var(--ink)); }
+  .hero-offer { max-width: 44rem; padding-block: 6.5rem 0; }
+  .hero-offer h1 { font-size: clamp(1.25rem, 6.9vw, 3.25rem); }
+  .hero-proof { margin-bottom: 1.5rem; }
+  .hero-proof small { font-size: .8125rem; }
+  .hero-proof ul { gap: .4rem; margin-top: .7rem; }
+  .hero-proof .slab { gap: .45rem; min-height: 2.25rem; padding: 0 .4rem; font-size: .875rem; }
+  .hero.is-offer p { margin: 1.1rem 0 1.5rem; font-size: 1.0625rem; }
+  .is-offer .check-form { max-width: none; }
   .features-scene { display: none; }
   .features-list { display: grid; gap: 5rem; margin-top: 0; padding-block: 5rem; }
   .feature { display: block; min-height: 0; }
@@ -853,3 +909,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+@media (max-width: 30rem) {
+  .is-offer .check-line { flex-direction: column; gap: .5rem; }
+  .is-offer .check-line input { flex: none; border-right: 1px solid var(--grey); }
+  .is-offer .check-line .button { justify-content: center; }
+}

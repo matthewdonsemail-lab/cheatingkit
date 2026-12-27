@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
+import CheckOutline from '../components/CheckOutline.jsx'
+import CheckStep from '../components/CheckStep.jsx'
+import EmailStep from '../components/EmailStep.jsx'
+import { contact } from '../data/links.js'
 import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
-import { billing, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE } from './reportApi.js'
-import { errors, steps } from './reportCopy.js'
+import { billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
+import { checkStep, emailStep, errors, outline, steps } from './reportCopy.js'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
 import ShapeScene from './ShapeScene.jsx'
@@ -17,10 +21,13 @@ const beat = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matche
 
 // view: enter, checking, reading, stopped, summary, pay, paying or full. Without a paywall the server says nothing about paying,
 // and pay and paying never come up.
-const STAGE = { enter: 0, checking: 0, reading: 1, stopped: 1, summary: 2, pay: 2, paying: 2, full: 3 }
+const STAGE = { plan: 0, email: 1, check: 2, enter: 0, checking: 0, reading: 1, stopped: 1, summary: 2, pay: 2, paying: 2, full: 3 }
+
+const AHEAD = ['plan', 'email', 'check'] // before there is anything to read
 
 // came: 'yes' or 'no' when the visitor just came back from Stripe's page.
-export default function ReportWizard({ open, session, came, onClose, onSession }) {
+// asked: { site } or { file } from the front page's input. It opens on the outline of the steps, and is sent nowhere.
+export default function ReportWizard({ asked, open, session, came, onClose, onSession }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const [view, setView] = useState('enter')
@@ -30,10 +37,13 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
   const [progress, setProgress] = useState({ at: {}, percent: 0 })
   const [summary, setSummary] = useState(null)
   const [report, setReport] = useState('')
+  const [own, setOwn] = useState(false) // they came by themselves, so there is no message of ours to answer
+  const [checkAt, setCheckAt] = useState('') // how far their check is: going, late, notRead or ready
+  const isRead = checkAt === 'ready'
   const pay = session.pay
   const locked = Boolean(pay && !pay.paid)
 
-  const back = (why) => { setProblem(why); setSummary(null); setReport(''); onSession({}); setView('enter') }
+  const back = (why) => { setProblem(why === 'signIn' && own ? 'signInAgain' : why); setSummary(null); setReport(''); onSession({ inbound: session.inbound, confirmed: session.confirmed, checks: session.checks }); setView('enter') }
   const showSummary = async () => {
     setSummary(await getSummary())
     onSession(await getSession())
@@ -93,7 +103,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
   const opened = () => {
     setForm(BLANK)
     setProblem(null)
-    onSession({ signedIn: true })
+    onSession({ ...session, signedIn: true })
     return read()
   }
   const submit = async () => {
@@ -116,18 +126,24 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
     const element = dialog.current
     if (!open) { if (element.open) element.close(); return }
     if (!element.open) element.showModal()
-    if (view !== 'enter') return
+    if (asked) { setView('plan'); return }
+    if (AHEAD.includes(view)) setView('enter')
+    else if (view !== 'enter') return
     if (came === 'yes' && session.signedIn) paid()
     else if (session.ready) showSummary().catch((error) => back(error.message))
     else if (session.signedIn) read()
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const busy = view === 'checking'
+  const canStart = Boolean(session.checks && asked?.site) // an uploaded file can't be sent yet
   useEffect(() => { if (open && !busy) heading.current?.focus() }, [open, view, busy])
 
   const now = steps.find(({ id }) => progress.at[id]?.state === 'running')
   const ready = progress.at.all?.state === 'done'
   const scene = {
+    plan: { shape: 'app', card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
+    email: { shape: 'message', card: { title: 'Your work email', rows: [['Your domain', session.confirmed ? 'Confirmed' : 'Next', session.confirmed && 'ok'], ['Results', 'Last']] } },
+    check: { shape: isRead ? 'report' : 'app', card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : checkAt === 'notRead' ? 'Not read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : checkAt === 'notRead' ? 'None' : 'Next', isRead && 'ok']] } },
     enter: { shape: 'open', card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: { shape: ready ? 'report' : 'app' },
@@ -136,13 +152,13 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
     summary: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Exact places', 'Next']] } },
   }[view]
   const title = {
-    enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
+    plan: outline.title, email: emailStep.title, check: isRead ? checkStep.titleReady : checkAt === 'notRead' ? checkStep.titleNotRead : checkStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
     summary: summary?.name, pay: 'Open the whole report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
   }[view]
 
   return (
     <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={onClose}>
-      <WizardBar stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
+      <WizardBar names={AHEAD.includes(view) ? outline.steps.map(({ short }) => short) : undefined} stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
         {view === 'full' && (
           <>
             <button type="button" className="button button-outline" onClick={() => setView('summary')}>Back<span>to summary</span></button>
@@ -157,6 +173,12 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
         {scene && <ShapeScene {...scene} />}
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
+          {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} onEmail={session.inbound ? () => setView('email') : undefined} canStart={canStart} />}
+          {view === 'email' && asked && <EmailStep asked={asked} confirmed={session.confirmed} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(confirmed) => onSession({ ...session, confirmed })} onGo={canStart ? () => { setCheckAt(''); setView('check') } : undefined} contact={contact} />}
+          {view === 'check' && asked && (
+            <CheckStep site={asked.site} words={checkStep} errors={errors} start={startCheck} contact={contact}
+              look={lookAtCheck} onLook={setCheckAt} onOpen={async () => { await openCheck(); setOwn(true); await opened() }} />
+          )}
           {(view === 'enter' || busy) && (
             <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} />
           )}
@@ -176,7 +198,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
           )}
           {view === 'summary' && (
             <>
-              <p>We {summary.looked}. This is the outline. {locked ? 'Your most urgent problem is open to read. The other places and fixes open when you pay.' : 'The full report has the exact places and fixes.'}</p>
+              <p>We {summary.looked}. This is the outline. {locked ? 'If we found problems, the most urgent one is open to read. The rest of the report opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
               <SummaryStep summary={summary} />
               {problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}
               <div className="button-row"><button type="button" className="button button-solid" onClick={showReport}>{locked ? 'See the report' : 'See the full report'}<Arrow /></button>{pay?.paid && <button type="button" className="button button-outline" onClick={toBilling}>Billing</button>}<button type="button" className="button button-outline" onClick={finish}>Finish and sign out</button></div>
