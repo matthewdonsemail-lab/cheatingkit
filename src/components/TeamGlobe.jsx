@@ -3,15 +3,12 @@ import { useRef } from 'react'
 import { partners } from '../data/team.js'
 import { land } from '../data/land.js'
 import Button from './Button.jsx'
-import { accent, ASH, dither, GREEN, STEEL } from './dither.js'
+import { accent, ASH, bufferFor, dotOf, GREEN, oncePerSize, STEEL } from './dither.js'
 import { useCanvasLoop } from './useCanvasLoop.js'
 
 const { PI, sin, cos, asin, atan2, sqrt, floor, max, abs, acos } = Math
-const isLand = (lon, lat) => {
-  const i = floor((((lon / PI) * 90 + 90) % 180 + 180) % 180)
-  const j = Math.min(89, max(0, floor(90 - (lat / PI) * 180) >> 1))
-  return (parseInt(land[j][i >> 2], 16) >> (3 - (i & 3))) & 1
-}
+// 90 rows from north to south, 180 places in each.
+const isLand = Uint8Array.from({ length: 90 * 180 }, (_, n) => (parseInt(land[floor(n / 180)][(n % 180) >> 2], 16) >> (3 - (n & 3))) & 1)
 const TILT = 0.38
 // Points on the globe that link up, as [longitude, latitude] in radians.
 const links = [[[-1.7, 0.75], [-0.1, 0.9]], [[-0.1, 0.9], [0.2, 0.1]], [[1.35, 0.35], [1.85, 0.05]], [[2.35, 0.62], [1.85, 0.05]], [[-0.85, -0.35], [-1.7, 0.75]], [[2.5, -0.6], [1.85, 0.05]]]
@@ -27,33 +24,54 @@ const arcs = links.map(([a, b]) => {
   })
 })
 
-function drawGlobe(ctx, w, h, t) {
-  const r = w * 0.43
-  const [cx, cy] = [w / 2, w * 0.5]
+const [st, ct] = [sin(TILT), cos(TILT)]
+const placeOf = (w) => [w * 0.43, w / 2, w * 0.5]
+
+// The light doesn't turn with the globe, so each dot has one colour for land, one for a grid line and one for sea.
+// They are worked out once for each size, with where the dot is. A frame only picks one.
+const globeFor = oncePerSize((w, h) => {
+  const [r, cx, cy] = placeOf(w)
+  const [glow, at, row, onLand, onLine, onSea] = Array.from({ length: 6 }, () => new Uint32Array(w * h))
+  const [lons, edge] = [new Float64Array(w * h), new Float64Array(w * h)]
+  let count = 0
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const u = (x + 0.5 - cx) / r
+      const v = (cy - y - 0.5) / r
+      const d = u * u + v * v
+      if (d > 1) {
+        glow[y * w + x] = dotOf(x, y, max(0, 0.22 - (sqrt(d) - 1) * 1.6), GREEN)
+        continue
+      }
+      const z = sqrt(1 - d)
+      const lat = asin(v * ct + z * st)
+      const lit = max(0, u * -0.45 + v * 0.6 + z * 0.66)
+      onLand[count] = dotOf(x, y, 0.16 + lit * 0.85, GREEN)
+      onLine[count] = dotOf(x, y, 0.12 + lit * 0.4, ASH)
+      onSea[count] = abs(((lat / PI) * 12 + 60) % 1 - 0.5) > 0.47 ? onLine[count] : dotOf(x, y, 0.02 + lit * 0.13, STEEL)
+      if (!onLand[count] && !onLine[count] && !onSea[count]) continue
+      at[count] = y * w + x
+      row[count] = Math.min(89, max(0, floor(90 - (lat / PI) * 180) >> 1)) * 180
+      lons[count] = atan2(u, z * ct - v * st)
+      edge[count] = 0.5 - 0.02 / max(0.25, cos(lat))
+      count++
+    }
+  }
+  return { count, glow, at, row, lons, edge, onLand, onLine, onSea }
+})
+
+export function drawGlobe(ctx, w, h, t) {
+  const [r, cx, cy] = placeOf(w)
   const turn = t * 0.13 + 1
-  const [st, ct] = [sin(TILT), cos(TILT)]
-  dither(ctx, w, h, (x, y, out) => {
-    const u = (x + 0.5 - cx) / r
-    const v = (cy - y - 0.5) / r
-    const d = u * u + v * v
-    if (d > 1) {
-      out.tone = GREEN
-      return max(0, 0.22 - (sqrt(d) - 1) * 1.6)
-    }
-    const z = sqrt(1 - d)
-    const b = v * ct + z * st
-    const c = z * ct - v * st
-    const lat = asin(b)
-    const lon = atan2(u, c) - turn
-    const lit = max(0, u * -0.45 + v * 0.6 + z * 0.66)
-    if (isLand(lon, lat)) {
-      out.tone = GREEN
-      return 0.16 + lit * 0.85
-    }
-    const line = abs(((lon / PI) * 6 + 600) % 1 - 0.5) > 0.5 - 0.02 / max(0.25, cos(lat)) || abs(((lat / PI) * 12 + 60) % 1 - 0.5) > 0.47
-    out.tone = line ? ASH : STEEL
-    return line ? 0.12 + lit * 0.4 : 0.02 + lit * 0.13
-  }, null)
+  const { count, glow, at, row, lons, edge, onLand, onLine, onSea } = globeFor(ctx, w, h)
+  const { image, dots } = bufferFor(ctx, w, h)
+  dots.set(glow)
+  for (let n = 0; n < count; n++) {
+    const lon = lons[n] - turn
+    if (isLand[row[n] + floor((((lon / PI) * 90 + 90) % 180 + 180) % 180)]) dots[at[n]] = onLand[n]
+    else dots[at[n]] = abs(((lon / PI) * 6 + 600) % 1 - 0.5) > edge[n] ? onLine[n] : onSea[n]
+  }
+  ctx.putImageData(image, 0, 0)
 
   const place = ([x, y, z]) => {
     const a = x * cos(turn) + z * sin(turn)

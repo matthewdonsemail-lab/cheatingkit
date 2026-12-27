@@ -28,7 +28,7 @@ export const hash = (x, y) => {
 
 // One picture's dots, kept between frames so each draw doesn't allocate them again.
 const buffers = new WeakMap()
-const bufferFor = (ctx, w, h) => {
+export const bufferFor = (ctx, w, h) => {
   let one = buffers.get(ctx)
   if (one?.image.width !== w || one.image.height !== h) {
     const image = ctx.createImageData(w, h)
@@ -38,6 +38,29 @@ const bufferFor = (ctx, w, h) => {
   return one
 }
 const pack = (tone) => ((255 << 24) | (tone[2] << 16) | (tone[1] << 8) | tone[0]) >>> 0
+
+// For pictures that mostly stand still. What make(...size) works out is kept for each canvas
+// until its size changes, and is freed with the canvas.
+export const oncePerSize = (make) => {
+  const kept = new WeakMap()
+  return (ctx, ...size) => {
+    const key = size.join()
+    if (kept.get(ctx)?.key !== key) kept.set(ctx, { key, made: make(...size) })
+    return kept.get(ctx).made
+  }
+}
+
+// A single dot as dither() below would draw it, from its light or from a shade.
+export const dotOf = (x, y, light, tone, background = null) => {
+  const seen = light > BAYER[(y & 7) * 8 + (x & 7)] ? tone : background
+  return seen ? pack(seen) : 0
+}
+const out = { tone: PAPER }
+export const dotAt = (x, y, shade, background = INK) => {
+  out.tone = PAPER
+  const light = shade(x, y, out)
+  return dotOf(x, y, light, out.tone, background)
+}
 
 // shade(x, y, out) returns 0..1 and may set out.tone. Pass background null for
 // transparent gaps. span(y, range) can narrow a row to range[0]..range[1], when the

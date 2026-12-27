@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { ASH, dither, GREEN as ACCENT, hash, PAPER, STEEL } from '../components/dither.js'
+import { ASH, bufferFor, dotAt, GREEN as ACCENT, hash, oncePerSize, PAPER, STEEL } from '../components/dither.js'
 import { useCanvasLoop } from '../components/useCanvasLoop.js'
 
 // CyberKit's picture: an ordinary app window. A scan crosses it and shows the parts it's made of, with the
 // three that need fixing lit up. The cards beside it say what each one is. Places are in units of `u` from
 // the middle of the window, so the canvas and the cards (cyber.css) agree at every size.
-const { abs, exp, floor, max, min, sin } = Math
-const CYCLE = 13 // seconds; a reduced-motion still is taken at 4, once everything is found
+const { abs, ceil, exp, floor, max, min, sin } = Math
+export const CYCLE = 13 // seconds; a reduced-motion still is taken at 4, once everything is found
 const [W, H, BAR] = [42, 25, 6] // half the width, half the height, and the title bar
 const [COLS, ROWS] = [8, 4]
 const ease = (n) => { const k = min(1, max(0, n)); return k * k * (3 - 2 * k) }
-const scanAt = (t) => (t < 10.8 ? -W - 4 + ease((t - 0.8) / 2.5) * (2 * W + 8) : W + 4 - ease((t - 10.8) / 1.6) * (2 * W + 8))
+export const scanAt = (t) => (t < 10.8 ? -W - 4 + ease((t - 0.8) / 2.5) * (2 * W + 8) : W + 4 - ease((t - 10.8) / 1.6) * (2 * W + 8))
 
 const glyphs = {
   alert: ['..##..', '..##..', '..##..', '..##..', '..##..', '......', '..##..', '..##..'],
@@ -46,7 +46,7 @@ function outside(x, y, out) {
 }
 
 // What it's made of: one box for each part.
-function inside(x, y, now, out) {
+function inside(x, y, now, wave, out) {
   const [gx, gy] = [(x + W - 2) / CW, (y + H - BAR - 2) / CH]
   const [col, row] = [floor(gx), floor(gy)]
   if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return 0
@@ -61,7 +61,7 @@ function inside(x, y, now, out) {
     const px = (n.glyph === 'alert' ? h * 0.72 : w * 0.8) / (n.glyph === 'alert' ? art.length : art[0].length)
     const [i, j] = [floor((fx - w / 2) / px + art[0].length / 2), floor((fy - h / 2) / px + art.length / 2)]
     if (art[j]?.[i] === '#') return 0
-    return n.size > 1 ? 1.06 + 0.12 * sin(now * 4) : 1.1
+    return n.size > 1 ? 1.06 + 0.12 * wave(now * 4) : 1.1
   }
   // An ordinary part: a lid and a few lines of what's in it.
   const seed = hash(col + 3, row + 5)
@@ -74,12 +74,15 @@ function inside(x, y, now, out) {
 const SCALE = 1 / 3
 const HEADER = 84 // pixels the window keeps clear of at the top
 
-function paint(ctx, w, h, now, mid) {
-  const t = now % CYCLE
+const placeOf = (w, h, mid) => {
   const u = min(h * 0.01, w * 0.0112)
-  const middle = max(h * mid, H * u + HEADER * SCALE)
-  const scan = scanAt(t)
-  dither(ctx, w, h, (px, py, out) => {
+  return [u, max(h * mid, H * u + HEADER * SCALE)]
+}
+
+// The light of each dot. wave is sin, or a fixed -1 or 1 for the dimmest and the brightest it gets.
+export function lightOf(w, h, mid, now, scan, wave) {
+  const [u, middle] = placeOf(w, h, mid)
+  return (px, py, out) => {
     const x = (px + 0.5 - w / 2) / u
     const y = (py + 0.5 - middle) / u
     const [dx, dy] = [abs(x) - W, abs(y) - H]
@@ -92,7 +95,7 @@ function paint(ctx, w, h, now, mid) {
         if (dot >= 0 && dot < 3 && abs(x + W - 1.5 - dot * 3 - 1.5) < 0.8 && abs(y + H - BAR / 2) < 0.8) return 1
         return y > -H + BAR - 0.6 ? 0.8 : 0.06
       }
-      const light = x < scan ? inside(x, y, now, out) : outside(x, y, out)
+      const light = x < scan ? inside(x, y, now, wave, out) : outside(x, y, out)
       if (beam > 0.25) out.tone = ACCENT
       return light + beam
     }
@@ -101,10 +104,53 @@ function paint(ctx, w, h, now, mid) {
     const [gx, gy] = [floor(px / 8), floor(py / 8)]
     const cell = hash(gx, gy)
     if (px % 8 === 0 || py % 8 === 0) return 0
-    if (cell > 0.9) { out.tone = cell > 0.965 ? ACCENT : ASH; return 0.12 + 0.16 * (0.5 + 0.5 * sin(now * (0.4 + cell) + cell * 90)) }
+    if (cell > 0.9) { out.tone = cell > 0.965 ? ACCENT : ASH; return 0.12 + 0.16 * (0.5 + 0.5 * wave(now * (0.4 + cell) + cell * 90)) }
     out.tone = STEEL
     return 0.05
-  })
+  }
+}
+
+// Almost every dot stands still, so the picture is drawn once for each size, before and after the scan.
+// Of the dots that flicker, only those that differ between their dimmest and brightest ever change.
+const stillFor = oncePerSize((w, h, mid) => {
+  const [u, middle] = placeOf(w, h, mid)
+  const [left, right] = [max(0, floor(w / 2 - W * u)), min(w, ceil(w / 2 + W * u))]
+  const [top, bottom] = [max(0, floor(middle - H * u)), min(h, ceil(middle + H * u))]
+  const moving = []
+  let flickers = false
+  const dimmest = () => { flickers = true; return -1 }
+  const fill = (dots, scan, x0, x1, y0, y1) => {
+    const [dim, bright] = [dimmest, () => 1].map((wave) => lightOf(w, h, mid, 0, scan, wave))
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        flickers = false
+        const dot = dots[y * w + x] = dotAt(x, y, dim)
+        if (flickers && dot !== dotAt(x, y, bright)) moving.push(y * w + x)
+      }
+    }
+    return dots
+  }
+  const before = fill(new Uint32Array(w * h), -Infinity, 0, w, 0, h)
+  const after = fill(before.slice(), Infinity, left, right, top, bottom)
+  return { before, after, moving: Uint32Array.from(moving), left, right, top, bottom }
+})
+const REACH = 7.5 // in u. Farther from the scan its beam is too faint to light another dot.
+
+export function paint(ctx, w, h, now, mid) {
+  const scan = scanAt(now % CYCLE)
+  const light = lightOf(w, h, mid, now, scan, sin)
+  const { before, after, moving, left, right, top, bottom } = stillFor(ctx, w, h, mid)
+  const { image, dots } = bufferFor(ctx, w, h)
+  const [u] = placeOf(w, h, mid)
+  const column = (x) => min(right, max(left, floor(x * u + w / 2)))
+  const [from, to] = [column(scan - REACH), min(right, column(scan + REACH) + 1)]
+  dots.set(before)
+  for (let y = top; y < bottom; y++) {
+    dots.set(after.subarray(y * w + left, y * w + from), y * w + left)
+    for (let x = from; x < to; x++) dots[y * w + x] = dotAt(x, y, light)
+  }
+  for (const i of moving) dots[i] = dotAt(i % w, floor(i / w), light)
+  ctx.putImageData(image, 0, 0)
 }
 
 // Example findings. line: how far down the window the card points, in u.
