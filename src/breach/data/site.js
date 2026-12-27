@@ -1,6 +1,7 @@
 // All copy for the BreachKit marketing pages (home, product, our-data). No-login.
 // Plain and serious, like the landing. Original copy — we mirror competitors' page
 // structure, never their words. rich() renders **bold** and ==highlight==.
+import { funds } from '../../components/funds/logos.js'
 import { contact } from '../../data/links.js'
 
 export const site = { contact, cheatingkit: 'https://cheatingkit.com/' }
@@ -31,7 +32,8 @@ export const footer = [
 // ---- Home ----
 export const hero = {
   title: ['Is your team in', 'a data breach?'],
-  body: 'We check the work emails and usernames your team has published against known breaches. You get a list of who was found and what each person should do.',
+  body: 'You get [[who was found]] and ==what each person should do==.',
+  proof: { label: 'With CyberKit, we found problems in companies backed by', funds },
 }
 
 export const faq = [
@@ -54,20 +56,33 @@ export const product = {
 
 // ---- Our data ----
 export const data = {
-  hero: {
-    title: ['What leaked, and', 'who it affects.'],
-    body: 'We look for your team in known data breaches, then show you ==who, where it leaked and how to fix it==.',
+  // The list and its search (BreachSearch.jsx).
+  search: {
+    title: 'The breaches we know.',
+    body: 'Search them by name. We list ==what leaked and when==, and never the stolen data itself.',
+    label: 'Name or website',
+    placeholder: 'canva.com',
+    privacy: 'What you type stays in your browser.',
+    found: (text) => `Breaches that match ${text}`,
+    none: 'We don’t know of a breach by that name.',
+    noneMore: 'That doesn’t mean there wasn’t one.',
+    failed: 'The list didn’t load. Reload the page to try again.',
+    part: (name) => `Part of ${name}`,
+    more: 'and more',
+    next: 'Show more',
+    from: 'The names come from public lists, with',
+    fromMore: 'first among them.',
   },
   tells: {
     title: 'What your report tells you.',
     body: 'Enough to act on the same day, ==in plain language==.',
     reasons: [
-      { shape: 'lens', name: 'Who’s exposed', text: 'Everyone on your team we found in a known breach, most serious first.' },
-      { shape: 'orbit', name: 'Where it leaked', text: 'Which breach it was, and when it happened.' },
-      { shape: 'model', name: 'What leaked', text: 'An email, a password or something else. The password itself is never shown.' },
-      { shape: 'gate', name: 'What they can reach', text: 'Whether that person likely has production access, so you know what’s at risk.' },
-      { shape: 'terminal', name: 'How to fix it', text: 'The next step for each person: change the password, add a second sign-in step, review access.' },
-      { shape: 'lock', name: 'Kept private', text: 'It opens with your website and the code we give you, and shows your company only.' },
+      { id: 'who', name: 'Who’s exposed', text: 'Everyone on your team we found in a known breach, most serious first.' },
+      { id: 'where', name: 'Where it leaked', text: 'Which breach it was, and when it happened.' },
+      { id: 'what', name: 'What leaked', text: 'An email, a password or something else. The password itself is never shown.' },
+      { id: 'reach', name: 'What they can reach', text: 'Whether that person likely has production access, so you know what’s at risk.' },
+      { id: 'fix', name: 'How to fix it', text: 'The next step for each person: change the password, add a second sign-in step, review access.' },
+      { id: 'private', name: 'Kept private', text: 'It opens with your website and the code we give you, and shows your company only.' },
     ],
   },
 }

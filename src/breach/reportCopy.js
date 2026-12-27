@@ -13,7 +13,7 @@ export const ask = {
   label: 'Your website or work email',
   placeholder: 'example.com',
   send: 'Check my team',
-  note: '==Free== for your own company.',
+  note: '==Included free== in your CyberKit report, for a limited time only.',
   problems: {
     notASite: 'Enter your company’s website or your work email, like you@example.com.',
     personal: 'That’s a personal address. Use your work email or your company’s website.',

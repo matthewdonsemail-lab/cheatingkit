@@ -32,13 +32,7 @@
 .site-tour { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .tour-line { position: absolute; z-index: 1; width: 3px; background: var(--paper); translate: -50% 0; scale: 1 0; transform-origin: top; transition: left .7s cubic-bezier(.3, .9, .3, 1), scale .3s steps(5); }
 .tour-line.is-on { scale: 1 1; transition: left 0s, scale .35s steps(5) .55s; }
-.hero.is-offer .site-card { --wide: min(23rem, 100vw - 2.5rem); position: absolute; z-index: 1; left: clamp(1.25rem, calc(var(--at) - var(--wide) / 2), calc(100% - var(--wide) - 1.25rem)); width: var(--wide); max-width: none; margin: 0; padding: 1rem 1.25rem 1.1rem; border: 3px solid var(--paper); background: var(--ink); line-height: 1.3; transition: left .8s cubic-bezier(.3, .9, .3, 1); }
-.site-card span { display: grid; gap: .5rem; animation: tour-words .3s steps(4) both; }
-.site-card b { font: 700 1.1875rem/1.25 var(--font-mono); letter-spacing: -.04em; text-wrap: balance; }
-.site-card small { font: 400 1rem/1.3 var(--font-mono); }
-.site-card em { padding-inline: .25em; background: linear-gradient(var(--accent), var(--accent)) no-repeat; color: var(--ink); font-style: normal; animation: mark-wipe .5s cubic-bezier(.3, 0, .1, 1) .8s backwards; }
-@keyframes tour-words { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .tour-line, .hero.is-offer .site-card { transition: none; } .site-card :is(span, em) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tour-line { transition: none; } }
 
 /* The report wizard. Colours, type, buttons, scenes and cards come from site.css. */
 .cyber .wizard { flex-direction: column; width: min(70rem, calc(100% - 2rem)); max-width: none; height: min(44rem, calc(100dvh - 2rem)); max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid #383838; background: var(--ink); color: var(--paper); }

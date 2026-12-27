@@ -1,47 +1,78 @@
-import { ASH, accent, hash } from '../../components/dither.js'
-import { A, cut, fill, G, line, stencil, W } from '../../components/stencil.js'
-import { ease } from '../../components/stories.js'
+import { hash } from '../../components/dither.js'
+import { box, corners, ease, FOUND, GREYS, inside, letter, mix, onePerStep, picture, tick, windowFrame, words } from '../../components/blockArt.js'
 
-// "Did we contact you?" as a halftone: one sheet of dots whose sizes spell a picture. A ripple from the
-// middle turns each picture into the next.
-const N = 42
-const { floor, hypot, max, sin } = Math
-const pictures = [
-  (c) => { // a staff badge
-    line(c, G, 'M18 14h64v80H18z', 4); fill(c, G, 'M42 6h16v12H42z'); fill(c, W, 'M50 30a11 12 0 1 0 .1 0z'); fill(c, A, 'M27 78c0-16 10-22 23-22s23 6 23 22z'); fill(c, G, 'M34 84h32v4H34z')
-  },
-  (c) => { fill(c, A, 'M8 24h84v54H8z'); cut(c, 'M8 24h5l37 29 37-29h5v4L50 60 8 28z'); fill(c, W, 'M76 14a12 12 0 1 0 .1 0z') },
-  (c) => { // a report with its private lines covered
-    fill(c, W, 'M22 6h40l18 18v70H22z'); cut(c, 'M60 6v20h20l-20-20z'); fill(c, A, 'M31 34h30v8H31zM31 62h38v8H31z'); cut(c, 'M31 48h38v3H31zM31 55h28v3H31zM31 76h38v3H31zM31 83h22v3H31z')
-  },
-  (c) => { line(c, W, 'M32 46V32a18 18 0 0 1 36 0v14', 9); fill(c, A, 'M20 46h60v44H20z'); cut(c, 'M50 58a7 7 0 1 0 .1 0zM46.500 68h7v13h-7z') },
-  (c) => { fill(c, A, 'M10 16h80v52H46L28 86V68H10z'); cut(c, 'M22 30h56v6H22zM22 44h40v6H22z') },
-].map((draw) => stencil(N, draw))
-
-const SIZE = [0.16, 1, 1, 0.62]
-export function drawHalftone(ctx, w, h, step, k, now) {
-  const cell = w / N
-  const front = step ? (k / 0.45) * N * 0.8 : 99
-  const seen = step ? 99 : (k / 0.6) * (N + 6) // the first picture is read from the top down
-  const colours = [accent(), accent(), '#fafafa', `rgb(${ASH})`]
-  ctx.clearRect(0, 0, w, h)
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const far = hypot(x - N / 2, y - N / 2) + hash(x, y) * 3
-      const past = front > far
-      const tone = pictures[step && !past ? step - 1 : step](x, y)
-      const ring = max(0, 1 - Math.abs(far - front) / 3.5)
-      const line = max(0, 1 - Math.abs(y - seen) / 2)
-      let size = SIZE[tone] * (tone ? 0.88 + 0.12 * sin(now * 2 - far * 0.4) : 1)
-      size = size * (1 - ring * 0.6) + ring * 0.5 + line * 0.45
-      const px = max(1, Math.min(Math.round(size * cell * 0.8), floor(cell) - 1))
-      const unread = !step && y > seen
-      ctx.fillStyle = tone && !unread ? colours[tone] : ring > 0.3 || line > 0.3 ? colours[1] : unread && tone ? '#5a5a5a' : '#2c2c2c'
-      ctx.fillRect(floor(x * cell + (cell - px) / 2), floor(y * cell + (cell - px) / 2), px, px)
+// "Did we contact you?" in blocks, standing in still water. Each picture sinks and the next one comes up.
+const { sin } = Math
+const BAD = 4
+const seat = (n) => [16 + (n % 3) * 24, 29 + Math.floor(n / 3) * 25.5]
+const scenes = [
+  // Your team, and the one of them who is in a breach.
+  (p, at, k, now) => {
+    windowFrame(p, at, 8, 14, 84, 66.5, 'your team')
+    const line = mix(25, 78, ease((k - 0.08) / 0.24))
+    for (let n = 0; n < 6; n++) {
+      const [x, y] = seat(n)
+      const bad = n === BAD && k > 0.27
+      const ramp = bad ? FOUND : GREYS
+      box(p, at, x, y, 20, 22, bad ? 0.92 : 0.24, ramp)
+      picture(p, at, 'person', x + 4.8, y + 2.6, 1.3, bad ? 0 : line > y + 10 ? 0.95 : 0.5, ramp)
+      box(p, at, x + 4, y + 16, 12 - hash(n, 3) * 3, 2, bad ? 0 : 0.55, ramp)
     }
-  }
-}
-// Half the dots have turned when the ripple is 0.22 of the way, and the last at 0.44. The first picture
-// is read from the top down.
-export const times = { first: [0.1, 0.22, 0.34, 0.46], next: [0.22, 0.3, 0.37, 0.44] }
-export const weak = { text: 'In a breach', at: [50, 29] }
+    if (line < 77) box(p, at, 10, line, 80, 1.2, 1)
+    const close = ease((k - 0.28) / 0.12)
+    const [x, y] = seat(BAD)
+    if (close) corners(p, at, mix(10, x - 2.5, close), mix(25, y - 2.5, close), mix(80, 25, close), mix(54, 27, close) + 0.6 * sin(now * 4))
+  },
+  (p, at, k) => letter(p, at, k, ['a check of', 'your team']),
+  // The report: who it is, and the private lines covered one by one.
+  (p, at, k, now) => {
+    box(p, at, 11, 12, 78, 69, 1)
+    words(p, at, 17, 18, 1, 'report', 0)
+    box(p, at, 17, 28.5, 66, 0.9, 0.2)
+    box(p, at, 17, 33, 16, 16, 0.2)
+    picture(p, at, 'person', 20.2, 36.4, 1.2, 0.95)
+    const lit = ease((k - 0.3) / 0.14)
+    words(p, at, 37, 37.6, at.zoom >= 1.5 ? 0.9 : 0.8, 'engineer', 0.1)
+    inside(p, at, 35, 34, 50 * lit, 13.6, () => { box(p, at, 35, 34, 50, 13.6, 0.92, FOUND); words(p, at, 37, 37.6, at.zoom >= 1.5 ? 0.9 : 0.8, 'engineer', 0, FOUND) })
+    for (let n = 0; n < 4; n++) {
+      const y = 54 + n * 6.6
+      const hide = n % 2 ? ease((k - 0.42 - n * 0.06) / 0.1) : 0
+      box(p, at, 17, y, 14, 2.6, 0.3)
+      box(p, at, 37, y, 40 - hash(n, 5) * 14, 2.6, 0.6)
+      if (hide) box(p, at, 35, y - 1.2, 46 * hide, 5, 0)
+    }
+    const close = ease((k - 0.44) / 0.1)
+    if (close) corners(p, at, mix(8, 32.5, close), mix(9, 31.5, close), mix(84, 55, close), mix(75, 18.6, close) + 0.5 * sin(now * 4), 0)
+  },
+  // The lock shuts.
+  (p, at, k) => {
+    const shut = ease((k - 0.5) / 0.1)
+    const lift = (1 - shut) * 12
+    box(p, at, 32, 24 - lift, 8, 22 + lift, 0.95); box(p, at, 60, 24 - lift, 8, shut === 1 ? 22 : 14, 0.95)
+    box(p, at, 32, 19 - lift, 36, 8, 0.95); box(p, at, 35, 16 - lift, 30, 5, 0.95)
+    if (shut === 1) box(p, at, 20.6, 42.6, 58.8, 38.8, 0)
+    box(p, at, 22, 44, 56, 37, 0.95)
+    box(p, at, 46, 54, 8, 8, 0); box(p, at, 48.2, 60, 3.6, 9, 0)
+    const done = ease((k - 0.66) / 0.1)
+    if (done) { box(p, at, 77 - 10 * done, 42 - 10 * done, 20 * done, 20 * done, 0); box(p, at, 77 - 8.4 * done, 42 - 8.4 * done, 16.8 * done, 16.8 * done, 0.92, FOUND); tick(p, at, 71, 39, 1.6, 0, FOUND, done) }
+  },
+  // You ask, we answer.
+  (p, at, k, now) => {
+    const bubble = (x, y, w, h, tail, tone, ramp) => {
+      box(p, at, x - 1.4, y - 1.4, w + 2.8, h + 2.8, 0); box(p, at, x + 2, y, w - 4, h, tone, ramp); box(p, at, x, y + 2, w, h - 4, tone, ramp)
+      for (let n = 0; n < 4; n++) box(p, at, tail + (tail > 50 ? n * 2 : 0), y + h + n * 2, 8 - n * 2, 2.1, tone, ramp)
+    }
+    bubble(8, 16, 62, 22, 16, 1, GREYS)
+    words(p, at, 39.5, 24, 0.9, at.zoom < 1.1 ? 'you?' : 'is it you?', 0, GREYS, true)
+    const says = ease((k - 0.4) / 0.12)
+    if (!says) { for (let n = 0; n < 3; n++) box(p, at, 62 + n * 7, 58 + (sin(now * 5 - n) > 0 ? -1.6 : 0), 4, 4, 0.8); return }
+    const y = mix(84, 49, says)
+    bubble(28, y, 64, 22, 76, 0.92, FOUND)
+    words(p, at, 60.5, y + 8, 0.9, at.zoom < 1.1 ? 'yes' : 'yes it is', 0, FOUND, true)
+  },
+]
+
+export const drawContact = onePerStep(scenes)
+// When a picture turns into the next, and when each card row fills.
+export const times = { first: [0.1, 0.18, 0.24, 0.34], next: [0.21, 0.32, 0.42, 0.52] }
+export const weak = { text: 'In a breach', at: [50, 53] }

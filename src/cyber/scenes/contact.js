@@ -1,10 +1,8 @@
 import { hash } from '../../components/dither.js'
-import { drawOnWater } from '../../components/night.js'
-import { box, corners, ease, FOUND, inside, mix, names, picture, stageAt, tick, windowFrame, words } from './draw.js'
+import { box, corners, ease, FOUND, inside, letter, mix, names, onePerStep, picture, tick, windowFrame, words } from '../../components/blockArt.js'
 
 // "Did we contact you?" in blocks, standing in still water. Each picture sinks and the next one comes up.
-const { floor, max, min, round, sin } = Math
-const GROUND = 80 // of the 100 units the stage is high
+const { floor, min, sin } = Math
 const row = (p, at, l, t, wide, seed, tone = 0.35) => {
   let x = l
   for (let n = 0; n < 5 && x < l + wide - 4; n++) {
@@ -35,36 +33,7 @@ const scenes = [
     const [x, y] = tile(BAD)
     if (close) corners(p, at, mix(30, x - 2.5, close), mix(27, y - 2.5, close), mix(58, 20, close), mix(50, 23, close) + 0.6 * sin(now * 4))
   },
-  // A letter that goes into its envelope, and a lock on it.
-  (p, at, k) => {
-    const into = ease((k - 0.42) / 0.22)
-    const shut = ease((k - 0.62) / 0.12)
-    const flap = (down) => {
-      for (let n = 0; n < 24; n++) {
-        const half = 35 * (1 - n / 24)
-        const y = down ? 38 + n : 38 - n
-        box(p, at, 50 - half, y, half * 2, 1.05, down ? 0.96 : 0.35)
-        if (down && n < 23) { box(p, at, 50 - half - 1, y, 2.6, 1.05, 0); box(p, at, 50 + half - 1.6, y, 2.6, 1.05, 0) }
-      }
-    }
-    box(p, at, 14, 37, 72, 43.5, 0.3)
-    if (!shut) flap(false)
-    const y = mix(8, 40, into)
-    box(p, at, 22, y, 56, 44, 1)
-    words(p, at, 27, y + 5, 0.5, 'we found', 0)
-    words(p, at, 27, y + 10.5, 0.5, 'a problem', 0)
-    box(p, at, 27, y + 18, 30, 3, 0.85, FOUND)
-    for (let n = 0; n < 3; n++) box(p, at, 27, y + 24 + n * 4, 44 - n * 8, 1.8, 0.45)
-    // The front of the envelope, higher at its sides.
-    for (let n = 0; n < 36; n++) { const top = 38 + 22 * (1 - Math.abs(n - 17.5) / 17.5) ** 0.9; box(p, at, 14 + n * 2, top, 2.05, 80.5 - top, 0.86); box(p, at, 14 + n * 2, top - 0.6, 2.05, 1.3, 0) }
-    if (shut) flap(true)
-    const seal = ease((k - 0.72) / 0.08)
-    if (seal) {
-      box(p, at, 50 - 9 * seal, 58 - 9 * seal, 18 * seal, 18 * seal, 0)
-      box(p, at, 50 - 7.6 * seal, 58 - 7.6 * seal, 15.2 * seal, 15.2 * seal, 0.9, FOUND)
-      if (seal === 1) picture(p, at, 'lock', 45.2, 53.2, 1.2, 0, FOUND)
-    }
-  },
+  (p, at, k) => letter(p, at, k, ['we found', 'a problem']),
   // The report, and the line in it that says where.
   (p, at, k, now) => {
     box(p, at, 11, 12, 78, 69, 1)
@@ -112,17 +81,7 @@ const scenes = [
   },
 ]
 
-export function drawContact(ctx, w, h, step, k, now) {
-  const at = stageAt(w, h, 100, 100)
-  const ground = round(at.y + GROUND * at.zoom)
-  const under = (n) => ({ ...at, y: at.y + n * 76 * at.zoom })
-  drawOnWater(ctx, w, h, now, ground, (p) => {
-    p.clip = [0, 0, w, ground]
-    // The last picture is still going under while this one comes up in front of it.
-    if (step && k < 0.28) scenes[step - 1](p, under(ease(k / 0.28)), 1, now)
-    scenes[step](p, under(1 - ease(step ? (k - 0.02) / 0.3 : k / 0.12)), max(0, k), now)
-  })
-}
+export const drawContact = onePerStep(scenes)
 // When a picture turns into the next, and when each card row fills.
 export const times = { first: [0.1, 0.18, 0.24, 0.34], next: [0.21, 0.32, 0.42, 0.52] }
 export const weak = { text: 'Problem found', at: [58, 51] }

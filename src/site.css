@@ -146,6 +146,15 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero.is-offer .check-problem { margin: 0; font-size: .9375rem; }
 .hero.is-offer .check-note { margin: 1rem 0 0; color: var(--grey); font-size: 1rem; }
 
+/* The card over the front page's picture (night.js) */
+.hero.is-offer .site-card { --wide: min(23rem, 100vw - 2.5rem); position: absolute; z-index: 1; left: clamp(1.25rem, calc(var(--at) - var(--wide) / 2), calc(100% - var(--wide) - 1.25rem)); width: var(--wide); max-width: none; margin: 0; padding: 1rem 1.25rem 1.1rem; border: 3px solid var(--paper); background: var(--ink); line-height: 1.3; transition: left .8s cubic-bezier(.3, .9, .3, 1); }
+.site-card span { display: grid; gap: .5rem; animation: tour-words .3s steps(4) both; }
+.site-card b { font: 700 1.1875rem/1.25 var(--font-mono); letter-spacing: -.04em; text-wrap: balance; }
+.site-card small { font: 400 1rem/1.3 var(--font-mono); }
+.site-card em { padding-inline: .25em; background: linear-gradient(var(--accent), var(--accent)) no-repeat; color: var(--ink); font-style: normal; animation: mark-wipe .5s cubic-bezier(.3, 0, .1, 1) .8s backwards; }
+@keyframes tour-words { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero.is-offer .site-card { transition: none; } .site-card :is(span, em) { animation: none; } }
+
 /* Pinned features */
 .features { position: relative; }
 .features-scene { position: sticky; top: 0; height: 100svh; pointer-events: none; }

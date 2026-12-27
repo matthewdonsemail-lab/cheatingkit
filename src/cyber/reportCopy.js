@@ -1,3 +1,5 @@
+import { funds } from '../components/funds/logos.js'
+
 // Every word on the report page.
 export const page = {
   title: ['Find your security holes', 'before hackers do.'],
@@ -9,7 +11,7 @@ export const page = {
   also: { text: 'Free breach report on your team via BreachKit', more: 'Click to find out more', href: 'https://breach.cheatingkit.com/' },
   // From the database on 27 December 2026: 817 companies with a problem. By fund: Menlo Ventures 94, Accel 79, IVP 71,
   // USV 66, Greylock 58, Y Combinator 16. It says who backs the companies, not that a fund works with us.
-  proof: { label: 'We found problems in companies backed by', funds: [['Accel'], ['Greylock', 'Greylock'], ['IVP'], ['USV'], ['Y Combinator', 'Y Combinator'], ['Menlo Ventures', 'Menlo Ventures']] },
+  proof: { label: 'We found problems in companies backed by', funds },
 }
 
 // The prices are Stripe's. These words have to say the same.

@@ -124,7 +124,7 @@ function painter(value, ramp, wide) {
     clip: null,
     rect(left, top, right, bottom, tone, from = GREYS) {
       const [l, t, r, b] = p.clip ?? [0, 0, wide, high]
-      const [x0, y0, x1, y1] = [max(l, round(left)), max(t, round(top)), min(r, round(right)), min(b, round(bottom))]
+      const [x0, y0, x1, y1] = [max(0, l, round(left)), max(0, t, round(top)), min(wide, r, round(right)), min(high, b, round(bottom))]
       for (let y = y0; y < y1; y++) for (let at = y * wide + x0, end = y * wide + x1; at < end; at++) { value[at] = tone * 255; ramp[at] = from }
     },
     disc(x, y, r, tone, from) {

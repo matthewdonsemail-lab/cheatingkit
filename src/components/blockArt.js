@@ -1,8 +1,8 @@
-import { FOUND, GREYS } from '../../components/night.js'
-import { LETTER, textDots } from '../../components/pixelText.js'
+import { drawOnWater, FOUND, GREYS } from './night.js'
+import { LETTER, textDots } from './pixelText.js'
 
-// What the pictures in blocks have in common. Everything is placed in units on a stage: at = { x, y, zoom } turns
-// units into blocks. The hero has its own (siteTour.js).
+// What the pictures in blocks of CyberKit and BreachKit have in common. Everything is placed in units on a stage: at = { x, y, zoom } turns
+// units into blocks. CyberKit's hero has its own (siteTour.js).
 const { floor, max, min, round } = Math
 export { FOUND, GREYS }
 export const ease = (n) => { const k = min(1, max(0, n)); return k * k * (3 - 2 * k) }
@@ -64,3 +64,51 @@ export function inside(p, { x, y, zoom }, l, t, w, h, paint) {
   if (p.clip[2] > p.clip[0] && p.clip[3] > p.clip[1]) paint()
   p.clip = all
 }
+// A letter with two lines that goes into its envelope, and a lock on it.
+export function letter(p, at, k, lines) {
+  const into = ease((k - 0.42) / 0.22)
+  const shut = ease((k - 0.62) / 0.12)
+  const flap = (down) => {
+    for (let n = 0; n < 24; n++) {
+      const half = 35 * (1 - n / 24)
+      const y = down ? 38 + n : 38 - n
+      box(p, at, 50 - half, y, half * 2, 1.05, down ? 0.96 : 0.35)
+      if (down && n < 23) { box(p, at, 50 - half - 1, y, 2.6, 1.05, 0); box(p, at, 50 + half - 1.6, y, 2.6, 1.05, 0) }
+    }
+  }
+  box(p, at, 14, 37, 72, 43.5, 0.3)
+  if (!shut) flap(false)
+  const y = mix(8, 40, into)
+  box(p, at, 22, y, 56, 44, 1)
+  words(p, at, 27, y + 5, 0.5, lines[0], 0)
+  words(p, at, 27, y + 10.5, 0.5, lines[1], 0)
+  box(p, at, 27, y + 18, 30, 3, 0.85, FOUND)
+  for (let n = 0; n < 3; n++) box(p, at, 27, y + 24 + n * 4, 44 - n * 8, 1.8, 0.45)
+  // The front of the envelope, higher at its sides.
+  for (let n = 0; n < 36; n++) { const top = 38 + 22 * (1 - Math.abs(n - 17.5) / 17.5) ** 0.9; box(p, at, 14 + n * 2, top, 2.05, 80.5 - top, 0.86); box(p, at, 14 + n * 2, top - 0.6, 2.05, 1.3, 0) }
+  if (shut) flap(true)
+  const seal = ease((k - 0.72) / 0.08)
+  if (seal) {
+    box(p, at, 50 - 9 * seal, 58 - 9 * seal, 18 * seal, 18 * seal, 0)
+    box(p, at, 50 - 7.6 * seal, 58 - 7.6 * seal, 15.2 * seal, 15.2 * seal, 0.9, FOUND)
+    if (seal === 1) picture(p, at, 'lock', 45.2, 53.2, 1.2, 0, FOUND)
+  }
+}
+
+// The stage under a section that scrolls is 100 by 100, and the water starts here.
+export const GROUND = 80
+function onStage(ctx, w, h, now, paint) {
+  const at = stageAt(w, h, 100, 100)
+  const ground = round(at.y + GROUND * at.zoom)
+  drawOnWater(ctx, w, h, now, ground, (p) => { p.clip = [0, 0, w, ground]; paint(p, (down) => ({ ...at, y: at.y + down * at.zoom })) })
+}
+// One picture for each step of "Did we contact you?": scene(p, at, k, now). It sinks, and the next one comes up in front of it.
+export const onePerStep = (scenes) => (ctx, w, h, step, k, now) => onStage(ctx, w, h, now, (p, at) => {
+  if (step && k < 0.28) scenes[step - 1](p, at(76 * ease(k / 0.28)), 1, now)
+  scenes[step](p, at(76 * (1 - ease(step ? (k - 0.02) / 0.3 : k / 0.12))), max(0, k), now)
+})
+// Stories of four steps each: story(p, at, step, k, now). m: how far one is under and the next is up.
+export const inTurn = (stories) => (ctx, w, h, story, step, k, m, now) => onStage(ctx, w, h, now, (p, at) => {
+  if (m < 0.75) stories[story](p, at(84 * ease(m / 0.75)), step, k, now)
+  if (m > 0.1) stories[story + 1](p, at(84 * (1 - ease((m - 0.1) / 0.75))), 0, 0, now)
+})

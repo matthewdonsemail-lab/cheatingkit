@@ -1,18 +1,30 @@
-import Button from '../../components/Button.jsx'
-import Hero from '../../components/Hero.jsx'
 import OpenSource from '../../components/OpenSource.jsx'
-import Unlock from '../Unlock.jsx'
-import { report } from '../data/art.js'
+import Picture from '../../components/visuals/Picture.jsx'
+import BreachSearch from '../BreachSearch.jsx'
 import { data } from '../data/site.js'
 import Ending from '../Ending.jsx'
-import PeopleScene from '../PeopleScene.jsx'
+import { drawContact } from '../scenes/contact.js'
+import { drawTeam } from '../scenes/stories.js'
+import { drawCrowd, drawMask, drawYears } from '../scenes/tiles.js'
+
+// The front page's pictures again, each playing one step on its own.
+const EACH = 5
+const through = (now) => Math.min(0.99, (now % EACH) / 3.2)
+const pictures = {
+  who: drawCrowd,
+  where: drawYears,
+  what: drawMask,
+  reach: (ctx, w, h, now) => drawTeam(ctx, w, h, 2, 3, through(now), 0, now),
+  fix: (ctx, w, h, now) => drawTeam(ctx, w, h, 2, 1 + (Math.floor(now / EACH) % 2), through(now), 0, now),
+  private: (ctx, w, h, now) => drawContact(ctx, w, h, 2, through(now), now),
+}
+const tells = { ...data.tells, reasons: data.tells.reasons.map((one) => ({ ...one, picture: <Picture draw={pictures[one.id]} scale={1 / 3} /> })) }
 
 export default function OurDataPage() {
   return (
     <>
-      <Hero {...data.hero} scene={<PeopleScene tall={0.3} />}><Button href="#report">See a sample report</Button></Hero>
-      <Unlock {...report} />
-      <OpenSource id="tells" content={data.tells} />
+      <BreachSearch words={data.search} />
+      <OpenSource id="tells" content={tells} />
       <Ending />
     </>
   )

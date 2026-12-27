@@ -2,14 +2,14 @@
 import { contact } from '../../data/links.js'
 
 // ---- Did we contact you? ----
-// A staff badge, a message, a report, a padlock and a speech bubble: scenes/contact.js.
+// Your team, a letter, a report, a padlock and two speech bubbles: scenes/contact.js.
 export const contacted = {
   title: 'Did we contact you?',
   body: 'Then we’d like to check your team against known data breaches. ==Don’t worry, this isn’t an attack.== If an old password is out there, you can shut it off before anyone tries it.',
   steps: [
     { name: 'We check your team', text: 'We look for the work emails and usernames your team has published in ==known breaches==.' },
     { name: 'We write to you privately', text: 'Our message says what we do. It ==never says who was found==, or where.' },
-    { name: 'You open your report', text: 'Your website and the ==one-time code== from our message open it. It shows who, where and what leaked.' },
+    { name: 'You open your report', text: 'Your website and the ==code== from our message open it. It shows who, where and what leaked.' },
     { name: 'You shut it off', text: '==Change the password==, turn on a second sign-in step and check who still needs access.' },
     { name: 'Ask us anything', text: 'We can go through it with your team. We’ll ==never ask for a password==.' },
   ],
@@ -37,7 +37,7 @@ export const contactCards = [
   [{ title: 'What we ask for', rows: [['Your questions', 'Yes', 'ok'], ['Your password', 'Never']] }],
 ]
 
-// ---- The three scroll stories (teamScene.js) ----
+// ---- The three scroll stories (scenes/stories.js) ----
 export const features = [
   {
     id: 'who', tag: 'Your team', title: 'See who is in a breach.',
@@ -166,7 +166,6 @@ export const partners = {
 export const ending = {
   title: ['Check your', 'team.'],
   body: 'See who on your team is exposed, how serious it is, and what to do about it.',
-  ticker: ['Your own team only', 'Most serious first', 'Passwords never shown', 'Private details masked', 'A fix for each person', 'We tell you first'],
 }
 
 // ---- Product: one leak, start to finish ----
