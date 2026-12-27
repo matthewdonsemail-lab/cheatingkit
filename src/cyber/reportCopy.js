@@ -1,11 +1,11 @@
 // Every word on the report page.
 export const page = {
-  title: ['We find security', 'holes in your app.'],
-  body: 'CyberKit takes apart the app your customers install and looks for known security problems. Your report gives your engineers ==the exact place and the fix==.',
+  title: ['Find the security', 'holes you ship.'],
+  body: 'CyberKit opens the app your customers install and reads the code your website serves. Your report gives your engineers ==the exact place and the fix==.',
   open: 'Open your report',
   resume: 'Back to your report',
   ask: 'Did we contact you?',
-  check: 'Check your app',
+  check: 'Check what you ship',
 }
 
 // The prices are Stripe's. These words have to say the same.
@@ -18,7 +18,7 @@ export const plans = [
 export const tour = {
   steps: [
     { id: 'report', title: 'Your report.', text: 'The reading is done. This is what’s waiting for you.' },
-    { id: 'places', title: 'Every place.', text: 'The exact file each problem is in, so nobody has to go looking.' },
+    { id: 'places', title: 'Every place.', text: 'The exact file or address each problem is in, so nobody has to go looking.' },
     { id: 'fixes', title: 'Every fix.', text: 'The version to move to, or the key to replace.' },
     { id: 'again', title: 'A new one every two weeks.', text: 'We look again and tell you what’s new, what’s fixed and what’s still open.' },
     { id: 'team', title: 'Who does the work.', text: 'You talk to us, not to a sales team.' },
@@ -58,7 +58,7 @@ const count = (n, one, more = `${one}s`) => `${n.toLocaleString('en')} ${n === 1
 export const steps = [
   { id: 'company', name: 'Your company', done: () => 'Results found' },
   { id: 'app', name: 'Your app', done: (n) => `${count(n, 'component')} inside`, skipped: 'We haven’t looked at an app' },
-  { id: 'vulnerabilities', name: 'Known problems', done: (n) => (n ? count(n, 'known vulnerability', 'known vulnerabilities') : 'None found'), skipped: 'Only checked for apps' },
+  { id: 'vulnerabilities', name: 'Known problems', done: (n) => (n ? count(n, 'known vulnerability', 'known vulnerabilities') : 'None found'), skipped: 'None to show' },
   { id: 'site', name: 'Your website', done: (n) => `${count(n, 'endpoint')} in its code`, skipped: 'We haven’t looked at your website' },
   { id: 'keys', name: 'Keys', done: (n) => (n ? `${count(n, 'key')} to rotate` : 'None to rotate') },
   { id: 'picture', name: 'Your front page', done: () => 'Picture taken', skipped: 'We couldn’t open it' },

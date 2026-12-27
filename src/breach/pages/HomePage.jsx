@@ -31,7 +31,7 @@ export default function HomePage() {
         <Button href="/check">Check your exposure</Button>
         <Button href="#contacted" tone="outline">Did we contact you?</Button>
       </Hero>
-      <FundLogos label="Backers of companies we’ve found issues in" />
+      <FundLogos label="Backers of companies CyberKit has found issues in" />
       <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawHalftone} times={contactTimes} weak={weak} />
       <TeamGlobe id="why" content={partners} scene={drawLeaks} />
       <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawTeam} times={times} at={points} />

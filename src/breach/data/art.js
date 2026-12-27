@@ -7,7 +7,7 @@ export const contacted = {
   title: 'Did we contact you?',
   body: 'Then we’d like to check your team against known data breaches. ==Don’t worry, this isn’t an attack.== If an old password is out there, you can shut it off before anyone tries it.',
   steps: [
-    { name: 'We check your team', text: 'We look for the names and emails your company has published in ==known breaches==.' },
+    { name: 'We check your team', text: 'We look for the work emails and usernames your team has published in ==known breaches==.' },
     { name: 'We write to you privately', text: 'Our message says what we do. It ==never says who was found==, or where.' },
     { name: 'You open your report', text: 'Your website and the ==one-time code== from our message open it. It shows who, where and what leaked.' },
     { name: 'You shut it off', text: '==Change the password==, turn on a second sign-in step and check who still needs access.' },
@@ -41,7 +41,7 @@ export const contactCards = [
 export const features = [
   {
     id: 'who', tag: 'Your team', title: 'See who is in a breach.',
-    body: 'Most companies don’t know which of their people are in a breach. We check everyone you’ve published and put the ones who matter most ==at the top==.',
+    body: 'Most companies don’t know which of their people are in a breach. We check the people you’ve published an email or username for, and put the ones who matter most ==at the top==.',
     steps: [
       { name: 'We find your team', text: 'From ==your own public pages==: names, roles, emails.' },
       { name: 'We check each one', text: 'Blue means they’re ==in a known breach==.', note: { at: 'exposed', text: 'In a breach' } },
@@ -55,9 +55,9 @@ export const features = [
     body: 'We show which breach it was, what kind of detail leaked and how we matched it. ==The private parts stay covered.==',
     steps: [
       { name: 'These are leaked records', text: 'Taken from ==other companies== over the years.' },
-      { name: 'One matches your team', text: 'We look only for the emails and handles ==you’ve published==.' },
+      { name: 'One matches your team', text: 'We look only for the emails and usernames ==you’ve published==.' },
       { name: 'We pull out that one', text: '==Which breach, when==, and what was in it.', note: { at: 'record', text: 'Your engineer' } },
-      { name: 'We cover it', text: 'We keep the fact that it leaked, ==never the password==.', note: { at: 'record', text: 'Masked' } },
+      { name: 'We cover it', text: 'We keep the fact that it leaked, and ==never show the password==.', note: { at: 'record', text: 'Masked' } },
     ],
     cta: 'See what a report shows', href: '/our-data',
   },
@@ -84,7 +84,7 @@ export const workCards = [
     [{ title: 'Leaked records', rows: [['From', 'Old breaches'], ['Yours?', 'Not known yet']] }],
     [{ title: 'The search', rows: [['Looking for', 'Your team only'], ['Match', 'One found', 'bad']] }],
     [{ title: 'The record', rows: [['Matched on', 'Work email'], ['Leaked', 'A password', 'bad'], ['When', 'March']] }],
-    [{ title: 'What we keep', rows: [['Email', 'j•••@acme.example'], ['Password', 'Never kept', 'ok']] }],
+    [{ title: 'What we keep', rows: [['Email', 'j•••@acme.example'], ['Password', 'Never shown', 'ok']] }],
   ],
   [
     [{ title: 'Sign-in', rows: [['Leaked password', 'Works', 'bad'], ['Second step', 'Off', 'bad']] }],
@@ -101,9 +101,9 @@ export const bento = {
   text: [
     ['mails', 'Match the address.', 'Thousands go past. We stop on yours.'],
     ['route', 'Follow the password.', 'A reused password opens every account that shares it.'],
-    ['crowd', 'Check everyone.', 'Everyone whose name or email your company has published.'],
+    ['crowd', 'Check everyone.', 'Everyone with a work email or username you’ve published.'],
     ['years', 'Weigh how recent it is.', 'A new leak matters more than an old one.'],
-    ['mask', 'Cover the private parts.', 'We record that a password leaked and never store it.'],
+    ['mask', 'Cover the private parts.', 'We record that a password leaked and never show it.'],
   ],
 }
 
@@ -147,9 +147,9 @@ export const compare = {
 export const outcomes = {
   title: ['What your', 'team gets.'],
   items: [
-    { icon: 'find', name: 'Who', line: 'Everyone on your team who’s in a ==known breach==, most serious first.', points: [['Their role', 'And whether they likely reach production.'], ['The breach', 'Which one, and when.'], ['The match', 'The masked email or handle we found.']] },
+    { icon: 'find', name: 'Who', line: 'Everyone on your team who’s in a ==known breach==, most serious first.', points: [['Their role', 'And whether they likely reach production.'], ['The breach', 'Which one, and when.'], ['The match', 'The masked email or username we found.']] },
     { icon: 'fix', name: 'Fixes', line: 'The next step for each person, in the order to do them.', points: [['Change', 'The passwords that leaked.'], ['Add', 'A second sign-in step.'], ['Review', 'What each person can still reach.']] },
-    { icon: 'teach', name: 'Report', line: 'A private page for your team, with the sensitive parts masked.', points: [['Opens with your code', 'Your website and the code we send you.'], ['Plain language', 'No security background needed.'], ['No passwords', 'We don’t keep them, so we can’t leak them.']] },
+    { icon: 'teach', name: 'Report', line: 'A private page for your team, with the sensitive parts masked.', points: [['Opens with your code', 'Your website and the code we send you.'], ['Plain language', 'No security background needed.'], ['No readable passwords', 'We never show one or keep one in plain text.'], ['Nothing glossed over', 'If we couldn’t check, the report says so.']] },
   ],
 }
 export const partners = {
@@ -166,7 +166,7 @@ export const partners = {
 export const ending = {
   title: ['Check your', 'team.'],
   body: 'See who on your team is exposed, how serious it is, and what to do about it.',
-  ticker: ['Your own team only', 'Most serious first', 'Passwords never kept', 'Private details masked', 'A fix for each person', 'We tell you first'],
+  ticker: ['Your own team only', 'Most serious first', 'Passwords never shown', 'Private details masked', 'A fix for each person', 'We tell you first'],
 }
 
 // ---- Product: one leak, start to finish ----
@@ -174,8 +174,8 @@ export const steps = {
   title: 'One leak, start to finish.',
   body: 'A sample engineer used the same password on an old forum and at work. This is how we’d find it and ==help shut it off==.',
   items: [
-    { scene: [0, 1], rows: [0.06, 0.15, 0.49, 0.61], name: 'Find', heading: 'Find your team.', text: 'We start from your own public pages: the people you name, with the emails and handles you’ve published.', facts: [['Where we look', 'Your public pages'], ['Who we check', 'Your team only']], card: { title: 'Example team', rows: [['People named', '12'], ['Clear', '9 people', 'ok'], ['In a breach', '3 people', 'bad']] } },
-    { scene: [1, 2], name: 'Match', heading: 'Match the leak.', text: 'Each one is checked against known breaches. A match tells us which breach, when, and what kind of detail leaked.', facts: [['What we keep', 'The fact that it leaked'], ['What we don’t', 'The password']], card: { title: 'The match', rows: [['Matched on', 'Work email'], ['Leaked', 'A password', 'bad'], ['Shown', 'Masked', 'ok']] } },
+    { scene: [0, 1], rows: [0.06, 0.15, 0.49, 0.61], name: 'Find', heading: 'Find your team.', text: 'We start from your own public pages: the people you name, with the emails and usernames you’ve published.', facts: [['Where we look', 'Your public pages'], ['Who we check', 'Your team only']], card: { title: 'Example team', rows: [['People named', '12'], ['Clear', '9 people', 'ok'], ['In a breach', '3 people', 'bad']] } },
+    { scene: [1, 2], name: 'Match', heading: 'Match the leak.', text: 'Each one is checked against known breaches. A match tells us which breach, when, and what kind of detail leaked.', facts: [['What we keep', 'The fact that it leaked'], ['What we never show', 'The password']], card: { title: 'The match', rows: [['Matched on', 'Work email'], ['Leaked', 'A password', 'bad'], ['Shown', 'Masked', 'ok']] } },
     { scene: [0, 2], name: 'Rank', heading: 'Rank it.', text: 'Likely production access, how recent the breach is, whether a password leaked and whether it was reused all push someone up the list.', facts: [['First', 'Whoever can do the most damage'], ['Last', 'A name with nothing else']], card: { title: 'Engineer', rows: [['Reaches production', 'Likely', 'bad'], ['Password leaked', 'Yes', 'bad'], ['Severity', 'Critical', 'bad']] } },
     { scene: [2, 2], rows: [0.06, 0.2, 0.62, 0.8], name: 'Shut it off', heading: 'Shut it off.', text: 'Your report gives the exact move for each person: change the password, add a second sign-in step, review what they can reach.', facts: [['The old password', 'Opens nothing'], ['The new sign-in', 'Takes two steps']], card: { title: 'The fix', rows: [['Password', 'Changed', 'ok'], ['Second step', 'On', 'ok'], ['Access', 'Reviewed', 'ok']] } },
   ],
