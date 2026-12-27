@@ -1,0 +1,88 @@
+name: pages
+
+# A merge to main that passed its checks puts the pages live. cheatingkit.com goes to Cloudflare from here. The CyberKit and
+# BreachKit pages go into the "pages" release, and the server that shows them fetches them from there (deploy/README.md).
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npx vite build -c vite.cyber.config.js
+      - run: npx vite build -c vite.breach.config.js
+      - name: Pack the pages for the server
+        run: |
+          mkdir pages
+          mv dist-cyber pages/cyberkit
+          mv dist-breach pages/breachkit
+          git rev-parse HEAD > pages/commit
+          tar -czf pages.tar.gz -C pages .
+          sha256sum pages.tar.gz > pages.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages
+          path: |
+            dist
+            pages.tar.gz
+            pages.sha256
+
+  server:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages
+      - name: Put them in the "pages" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view pages > /dev/null 2>&1 || gh release create pages --prerelease --latest=false --title "The pages that are live" --notes "The built CyberKit and BreachKit pages. Every merge to main replaces them."
+          gh release upload pages pages.tar.gz --clobber
+          gh release upload pages pages.sha256 --clobber
+
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages
+      - name: Publish cheatingkit.com
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The secret CLOUDFLARE_API_TOKEN is missing, so cheatingkit.com was not updated"; exit 1; }
+          npx --yes wrangler@4 pages deploy dist --project-name cheatingkit-frontend --branch main
+      - name: Look whether it is live
+        run: |
+          want=$(grep -oE 'assets/index-[^"]*js' dist/index.html)
+          for _ in $(seq 12); do curl -fsS https://cheatingkit.com/ | grep -qF "$want" && exit 0; sleep 5; done
+          echo "::error::cheatingkit.com does not show $want"; exit 1

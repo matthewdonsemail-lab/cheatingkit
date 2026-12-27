@@ -1,0 +1,8 @@
+[Unit]
+Description=Put the newest CyberKit and BreachKit pages live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /data/pages/pages.sh
+TimeoutStartSec=5min
+Nice=10
