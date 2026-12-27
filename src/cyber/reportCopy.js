@@ -1,6 +1,7 @@
 // Every word on the report page.
 export const page = {
   title: ['Find your security holes', 'before hackers do.'],
+  words: ['hackers', 'AI agents'], // the first one stands in the title
   body: 'You get [[each problem]] and ==the fix==.',
   open: 'Open your report',
   resume: 'Back to your report',
