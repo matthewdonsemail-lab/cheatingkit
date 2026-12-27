@@ -29,7 +29,7 @@ function CodeForm({ form, setForm, problem, busy, onSubmit, onDns }) {
       <label className="wizard-field">
         <span>Access code</span>
         <input name="access-code" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} placeholder="32 letters and numbers" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required />
-        <small>It’s in our message, or with your results. It works for 30 days.</small>
+        <small>It’s in our message, or with your results. It works once, for 30 days.</small>
       </label>
       {(form.email !== undefined || problem === 'emailNeeded') && (
         <label className="wizard-field">

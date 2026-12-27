@@ -8,9 +8,9 @@ export const contacted = {
   title: 'Did we contact you?',
   body: 'Then we’d like to check your team against known data breaches. ==Don’t worry, this isn’t an attack.== If an old password is out there, you can shut it off before anyone tries it.',
   steps: [
-    { name: 'We check your team', text: 'We look for the work emails and usernames your team has published in ==known breaches==.' },
+    { name: 'We check your team', text: 'We look for the work emails and usernames your team has published, and for people sent to us on your company’s behalf, in ==known breaches==.' },
     { name: 'We write to you privately', text: 'Our message says what we do. It ==never says who was found==, or where.' },
-    { name: 'You open your report', text: 'Your website and the ==code== from our message open it. It shows who, where and what leaked.' },
+    { name: 'You open your report', text: 'Your website and the ==code== from our message open it, once one of us has confirmed who’s asking and who at your company allowed it. It shows who, where and what leaked.' },
     { name: 'You shut it off', text: '==Change the password==, turn on a second sign-in step and check who still needs access.' },
     { name: 'Ask us anything', text: 'We can go through it with your team. We’ll ==never ask for a password==.' },
   ],
@@ -56,7 +56,7 @@ export const features = [
     body: 'We show which breach it was, what kind of detail leaked and how we matched it. ==The private parts stay covered.==',
     steps: [
       { name: 'These are leaked records', text: 'Taken from ==other companies== over the years.' },
-      { name: 'One matches your team', text: 'We look only for the emails and usernames ==you’ve published==.' },
+      { name: 'One matches your team', text: 'We look for the emails and usernames ==you’ve published==, and for people sent to us on your company’s behalf.' },
       { name: 'We pull out that one', text: '==Which breach, when==, and what was in it.', note: { at: 'record', text: 'Your engineer' } },
       { name: 'We cover it', text: 'We keep the fact that it leaked, and ==never show the password==.', note: { at: 'record', text: 'Masked' } },
     ],
@@ -126,7 +126,7 @@ export const ranking = {
 // ---- Who sees what ----
 export const report = {
   id: 'report', title: 'Who sees what.',
-  body: 'This is a sample report. Your code opens it, and your team sees who was found and what to do. Everyone else sees nothing.',
+  body: 'This is a sample report. Once one of us has confirmed who’s asking and who at your company allowed it, your code opens it and your team sees who was found and what to do. Everyone else sees nothing.',
   options: ['Without the code', 'Your team'], held: 'Covered',
   rows: [
     ['Company', 'Acme', true],
@@ -135,7 +135,7 @@ export const report = {
     ['The password', 'Hidden, even from your team'],
     ['What to do', 'Change it, then add a second sign-in step', true],
   ],
-  now: ['Without your code, everything about your company stays covered.', 'Your team sees who, where and what to do about it.'],
+  now: ['Without your code, everything about your company stays covered.', 'Once we’ve confirmed who’s asking and who at your company allowed it, your team sees who, where and what to do about it.'],
 }
 
 // ---- Compare, what you get, partners, the end ----
@@ -150,7 +150,7 @@ export const outcomes = {
   items: [
     { icon: 'find', name: 'Who', line: 'Everyone on your team who’s in a ==known breach==, most serious first.', points: [['Their role', 'And whether they likely reach production.'], ['The breach', 'Which one, and when.'], ['The match', 'The masked email or username we found.']] },
     { icon: 'fix', name: 'Fixes', line: 'The next step for each person, in the order to do them.', points: [['Change', 'The passwords that leaked.'], ['Add', 'A second sign-in step.'], ['Review', 'What each person can still reach.']] },
-    { icon: 'teach', name: 'Report', line: 'A private page for your team, with the sensitive parts masked.', points: [['Opens with your code', 'Your website and the code we send you.'], ['Plain language', 'No security background needed.'], ['No readable passwords', 'We never show one or keep one in plain text.'], ['Nothing glossed over', 'If we couldn’t check, the report says so.']] },
+    { icon: 'teach', name: 'Report', line: 'A private page for your team, with the sensitive parts masked.', points: [['Opens with your code', 'Your website and the code we send you, once one of us has confirmed who’s asking and who at your company allowed it.'], ['Plain language', 'No security background needed.'], ['No readable passwords', 'We never show one or keep one in plain text.'], ['Nothing glossed over', 'If we couldn’t check, the report says so.']] },
   ],
 }
 export const partners = {

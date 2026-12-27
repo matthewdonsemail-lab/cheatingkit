@@ -64,7 +64,7 @@ export const ask = {
   placeholder: 'example.com',
   send: 'Check my website',
   upload: 'Or upload your app',
-  note: '==Limited time only==: first month [[$24.97]]. Then $150 a month. It’s free to check.',
+  note: 'It’s free to check. First month [[$24.97]] while our limited-time offer is on, then $150 a month.',
   problems: {
     notASite: 'Enter your website’s address, like example.com.',
     personal: 'Enter your company’s website, or use your work email.',
@@ -75,7 +75,7 @@ export const ask = {
 // What happens after it (CyberKit issue 108). Where the server can't do this, the wizard only shows the steps.
 export const outline = {
   title: 'How your check works.',
-  team: ['Your team’s breach report', 'Included free'], // for somebody who comes from BreachKit
+  team: ['Your team’s breach report', 'Included free for a limited time'], // for somebody who comes from BreachKit
   steps: [
     { short: 'Your check', name: 'Tell us what to check' },
     { short: 'Your email', name: 'Confirm your work email' },
@@ -117,7 +117,7 @@ export const checkStep = {
   titleReady: 'Your results are ready.',
   titleNotRead: 'We couldn’t read it.',
   going: 'Most checks take less than five minutes. You can close this page. To come back, enter your website and confirm your email again.',
-  ready: 'You see how much we found first. The exact places and fixes open when you pay.',
+  ready: 'You see how much we found first. Your most urgent problem is open to read, with its fix; the exact places and fixes for the rest open when you pay.',
   late: 'This is taking longer than it should. It still goes on, and you can close this page.',
   notRead: 'We tried three times and could not read your website. It may be down, or it does not let us in. You pay nothing.',
   parts: [
@@ -170,7 +170,7 @@ export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
 export const errors = {
   noMatch: 'That website and code don’t match. Check both against our message and try again.',
   used: 'That didn’t open it. The code has run out, or the email isn’t the one you signed up with. Reply to our message for a new code.',
-  expired: 'This code is more than 30 days old. Reply to our message for a new one, or use a DNS record instead.',
+  expired: 'This code is more than 30 days old. Reply to our message for a new one, or use a DNS record if we’ve contacted you.',
   tooMany: 'That’s too many tries. Wait a while, then try again.',
   notASite: 'Enter your website’s address, like example.com.',
   emailWrong: 'That doesn’t look like an email address. Check it and try again.',
@@ -187,8 +187,8 @@ export const errors = {
   confirmFirst: 'Your confirmation ran out after 30 minutes. Confirm your email again.',
   notReady: 'Your results aren’t ready yet. Wait a moment, then try again.',
   askUs: 'We can’t check this website from here. Talk to us and we’ll look at it together.',
-  signInAgain: 'You were signed out after 30 minutes. Get back in with your code, or confirm your email again on the front page.',
-  signIn: 'You were signed out after 30 minutes. Use your code again to get back in.',
+  signInAgain: 'You were signed out after 30 minutes. Get back in with your code and the email you signed up with, or confirm your email again on the front page.',
+  signIn: 'You were signed out after 30 minutes. Use your code and the email you signed up with to get back in.',
   emailNeeded: 'To get back in, add the email you signed up with too.',
   readerNeeded: 'Add your name and an email address that works.',
   payFirst: 'This opens when the report is paid for.',
