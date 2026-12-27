@@ -2,7 +2,9 @@ import { expect, test } from 'bun:test'
 import { readFile, readText, sizeOf } from './checkInput.js'
 
 test('a website is read from an address, a bare name or a work email', () => {
-  for (const text of ['example.com', ' https://www.Example.com/pricing?a=1 ', 'you@example.com', 'example.com.']) expect(readText(text)).toEqual({ site: 'example.com' })
+  for (const text of ['example.com', ' https://www.Example.com/pricing?a=1 ', 'example.com.']) expect(readText(text)).toEqual({ site: 'example.com' })
+  expect(readText(' you@mail.example.com ')).toEqual({ site: 'mail.example.com', email: 'you@mail.example.com' })
+  expect(readText('https://you@example.com/')).toEqual({ site: 'example.com' })
   expect(readText('app.example.co.uk')).toEqual({ site: 'app.example.co.uk' })
 })
 

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
 import CheckOutline from '../components/CheckOutline.jsx'
+import EmailStep from '../components/EmailStep.jsx'
 import { contact } from '../data/links.js'
 import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
-import { billing, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE } from './reportApi.js'
-import { errors, outline, steps } from './reportCopy.js'
+import { billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE, startEmail } from './reportApi.js'
+import { emailStep, errors, outline, steps } from './reportCopy.js'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
 import ShapeScene from './ShapeScene.jsx'
@@ -19,7 +20,7 @@ const beat = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matche
 
 // view: enter, checking, reading, stopped, summary, pay, paying or full. Without a paywall the server says nothing about paying,
 // and pay and paying never come up.
-const STAGE = { plan: 0, enter: 0, checking: 0, reading: 1, stopped: 1, summary: 2, pay: 2, paying: 2, full: 3 }
+const STAGE = { plan: 0, email: 1, enter: 0, checking: 0, reading: 1, stopped: 1, summary: 2, pay: 2, paying: 2, full: 3 }
 
 // came: 'yes' or 'no' when the visitor just came back from Stripe's page.
 // asked: { site } or { file } from the front page's input. It opens on the outline of the steps, and is sent nowhere.
@@ -36,7 +37,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const pay = session.pay
   const locked = Boolean(pay && !pay.paid)
 
-  const back = (why) => { setProblem(why); setSummary(null); setReport(''); onSession({}); setView('enter') }
+  const back = (why) => { setProblem(why); setSummary(null); setReport(''); onSession({ inbound: session.inbound, confirmed: session.confirmed }); setView('enter') }
   const showSummary = async () => {
     setSummary(await getSummary())
     onSession(await getSession())
@@ -120,7 +121,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
     if (!open) { if (element.open) element.close(); return }
     if (!element.open) element.showModal()
     if (asked) { setView('plan'); return }
-    if (view === 'plan') setView('enter')
+    if (view === 'plan' || view === 'email') setView('enter')
     else if (view !== 'enter') return
     if (came === 'yes' && session.signedIn) paid()
     else if (session.ready) showSummary().catch((error) => back(error.message))
@@ -134,6 +135,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const ready = progress.at.all?.state === 'done'
   const scene = {
     plan: { shape: 'app', card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
+    email: { shape: 'message', card: { title: 'Your work email', rows: [['Your domain', session.confirmed ? 'Confirmed' : 'Next', session.confirmed && 'ok'], ['Results', 'Last']] } },
     enter: { shape: 'open', card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: { shape: ready ? 'report' : 'app' },
@@ -142,13 +144,13 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
     summary: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Exact places', 'Next']] } },
   }[view]
   const title = {
-    plan: outline.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
+    plan: outline.title, email: emailStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
     summary: summary?.name, pay: 'Open the whole report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
   }[view]
 
   return (
     <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={onClose}>
-      <WizardBar names={view === 'plan' ? outline.steps.map(({ short }) => short) : undefined} stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
+      <WizardBar names={view === 'plan' || view === 'email' ? outline.steps.map(({ short }) => short) : undefined} stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
         {view === 'full' && (
           <>
             <button type="button" className="button button-outline" onClick={() => setView('summary')}>Back<span>to summary</span></button>
@@ -163,7 +165,8 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
         {scene && <ShapeScene {...scene} />}
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
-          {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} />}
+          {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} onEmail={session.inbound ? () => setView('email') : undefined} />}
+          {view === 'email' && asked && <EmailStep asked={asked} confirmed={session.confirmed} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(confirmed) => onSession({ ...session, confirmed })} contact={contact} />}
           {(view === 'enter' || busy) && (
             <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} />
           )}
