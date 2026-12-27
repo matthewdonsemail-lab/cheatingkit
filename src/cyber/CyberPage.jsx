@@ -11,6 +11,7 @@ import PinnedSteps from '../components/PinnedSteps.jsx'
 import StackCards from '../components/StackCards.jsx'
 import StoryLoop from '../components/StoryLoop.jsx'
 import TeamGlobe from '../components/TeamGlobe.jsx'
+import CheckForm from '../components/CheckForm.jsx'
 import Bento from '../components/visuals/Bento.jsx'
 import Picture from '../components/visuals/Picture.jsx'
 import WorkFeatures from '../components/WorkFeatures.jsx'
@@ -20,7 +21,7 @@ import { bento, contactCards, contacted, engagement, features, workCards } from 
 import Dive from './Dive.jsx'
 import Radar from './Radar.jsx'
 import { getSession } from './reportApi.js'
-import { page } from './reportCopy.js'
+import { ask, page } from './reportCopy.js'
 import ReportWizard from './ReportWizard.jsx'
 import { drawSlices, times as contactTimes, weak } from './scenes/contact.js'
 import { drawPrintout, drawTicks, drawTiles, drawWall, stairs } from './scenes/fields.js'
@@ -36,6 +37,7 @@ const steps = engagement.steps.map(({ card, ...step }, n) => ({ ...step, visual:
 export default function CyberPage() {
   const [open, setOpen] = useState(false)
   const [session, setSession] = useState({})
+  const [asked, setAsked] = useState(null) // from the input, until the wizard closes
   useLayoutEffect(() => installReveal(), [])
   const [came, setCame] = useState(null)
   useEffect(() => {
@@ -55,12 +57,12 @@ export default function CyberPage() {
         <div className="header-bar">
           <a href="/" className="wordmark" aria-label="CyberKit home">cyberkit</a>
           <nav className="header-nav" aria-label="Primary"><a href="#work">What we do</a><a href="#binary">How we read a file</a><a href="#faq">Questions</a></nav>
-          <div className="header-actions"><button type="button" className="button button-solid" onClick={() => setOpen(true)}>{session.signedIn ? page.resume : page.check}</button></div>
+          <div className="header-actions"><button type="button" className="button button-solid" onClick={() => (session.signedIn ? setOpen(true) : document.getElementById('check').focus())}>{session.signedIn ? page.resume : page.check}</button></div>
         </div>
       </header>
       <main id="content">
-        <Hero title={page.title} body={page.body} scene={<AppScene />}>
-          <button type="button" className="button button-solid" onClick={() => setOpen(true)}>{label}<Arrow /></button>
+        <Hero title={page.title} body={page.body} scene={<AppScene />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }} />}>
+          <button type="button" className="button button-outline" onClick={() => setOpen(true)}>{label}</button>
           <Button href="#contacted" tone="outline">{page.ask}</Button>
         </Hero>
         <FundLogos label="Backers of companies we’ve found issues in" />
@@ -79,7 +81,7 @@ export default function CyberPage() {
           <Button href={contact} tone="clear" arrow>Talk to us</Button>
         </GreenEnding>
       </main>
-      <ReportWizard open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null) }} />
+      <ReportWizard asked={asked} open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null); setAsked(null) }} />
     </div>
   )
 }

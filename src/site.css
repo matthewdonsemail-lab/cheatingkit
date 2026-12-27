@@ -79,6 +79,26 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: max(100svh, 42rem); overflow: hidden; }
 .hero-scene { position: absolute; z-index: -1; inset: 0; }
 .hero-scene::after { position: absolute; inset: 0; background: linear-gradient(#0c0c0c99, #0c0c0c00 22%, #0c0c0c00 45%, #0c0c0ccc 72%, var(--ink)); content: ""; }
+/* The front page's input (components/CheckForm.jsx) and the wizard's list of steps (components/CheckOutline.jsx). */
+.check-form { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.check-form > label:first-child { color: var(--paper); font-size: .875rem; font-weight: 500; }
+.check-line { display: flex; }
+.check-line input { flex: 1; min-width: 0; min-height: 3rem; padding: .5rem .9rem; border: 1px solid #6b6b6b; border-right: 0; border-radius: 0; background: var(--ink); color: var(--paper); font: 400 1rem/1.4 var(--font-mono); }
+.check-line input::placeholder { color: var(--muted); }
+.check-line input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.check-line .button { flex: none; min-height: 3rem; }
+.check-file { position: relative; justify-self: start; padding-block: .35rem; color: var(--soft); font-size: .875rem; cursor: pointer; }
+.check-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.check-file span { border-bottom: 1px solid #6b6b6b; }
+.check-file:hover span { color: var(--paper); border-color: var(--paper); }
+.check-file:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hero .check-problem { margin: 0; color: var(--paper); font-size: .875rem; }
+.check-steps { display: grid; margin: 0; padding: 0; border-bottom: 1px solid #303030; list-style: none; counter-reset: step; }
+.check-steps li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .15rem .25rem; padding: .45rem 0; border-top: 1px solid #303030; counter-increment: step; }
+.check-steps li::before { grid-row: span 2; color: var(--muted); font: 400 .875rem/1.6 var(--font-mono); content: counter(step); }
+.check-steps b { font-weight: 500; }
+.check-steps span { color: var(--soft); font-size: .875rem; line-height: 1.45; }
+.check-steps [aria-current]::before, .check-steps [aria-current] b { color: var(--accent); }
 .hero-scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .hero-brackets { position: absolute; top: 43%; left: 50%; width: min(38rem, 74vw); transform: translate(-50%, -50%); color: var(--paper); opacity: .13; }
 /* The picture runs behind this text, so it gets a backing dark enough for any dot. */

@@ -29,6 +29,9 @@
 /* No room under it either, once the headline is there. */
 @container (max-width: 68rem) and ((min-aspect-ratio: 1/1) or (max-height: 48rem)) { .hero-scene .app-card.is-critical { display: none; } }
 
+/* On a phone the input needs the room under the window. */
+@media (max-width: 40rem) { .cyber .hero-scene .app-card { display: none; } }
+
 /* The picture is the point here, so the hero's fade starts below it. */
 .cyber .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 64%, #0c0c0ce6 80%, var(--ink)); }
 @media (max-width: 60rem) { .cyber .hero-scene::after { background: linear-gradient(#0c0c0c99, #0c0c0c00 14%, #0c0c0c00 54%, #0c0c0ce6 66%, var(--ink)); } }

@@ -1,6 +1,6 @@
 import { rich } from './rich.jsx'
 
-export default function Hero({ title, body, scene, children }) {
+export default function Hero({ title, body, scene, form, children }) {
   return (
     <section className="hero" id="top">
       <div className="hero-scene">{scene}</div>
@@ -8,6 +8,7 @@ export default function Hero({ title, body, scene, children }) {
         <h1>{title[0]}<br />{title[1]}</h1>
         <div>
           <p>{rich(body)}</p>
+          {form}
           <div className="button-row">{children}</div>
         </div>
       </div>

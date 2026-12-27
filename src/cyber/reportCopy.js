@@ -26,6 +26,33 @@ export const tour = {
   funds: 'Backers of companies we’ve found issues in',
 }
 
+// The input on the front page.
+export const ask = {
+  label: 'Your website',
+  placeholder: 'example.com',
+  send: 'Check it',
+  upload: 'Or upload your app',
+  problems: {
+    notASite: 'Enter your website’s address, like example.com.',
+    personal: 'Enter your company’s website, or use your work email.',
+    notAnApp: 'We can open .exe, .msi, .dmg, .pkg, .deb, .rpm, .AppImage and .zip files.',
+  },
+}
+
+// What happens after it (CyberKit issue 108). Until the server can do this, the wizard only shows the steps.
+export const outline = {
+  title: 'How your check works.',
+  steps: [
+    { short: 'Your check', name: 'Tell us what to check', text: 'A website, or the app your customers install.' },
+    { short: 'It’s yours', name: 'Show it’s yours', text: 'With a DNS record, or a code we sent you.' },
+    { short: 'Reading', name: 'We read it', text: 'You see each step. You can close the page and come back.' },
+    { short: 'Payment', name: 'Pay', text: 'You see how much we found first. Stripe takes the payment.' },
+    { short: 'Results', name: 'Read your report', text: 'Each problem, the exact place and the fix.' },
+  ],
+  notYet: 'You can’t start a check here yet. Nothing was sent or kept.',
+  code: 'I have a code',
+}
+
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
 
 export const errors = {
