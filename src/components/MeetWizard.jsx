@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { both, calendar, siteFrom, words } from '../data/meeting.js'
+import { both, calendar, heard, windowOf, words } from '../data/meeting.js'
 import Backers from './Backers.jsx'
 import { Arrow } from './Button.jsx'
-import { book, openTimes } from './calendarApi.js'
 import { proof } from './funds/logos.js'
 import { rich } from './rich.jsx'
 import { faces } from './team/photos.js'
@@ -10,29 +9,20 @@ import WizardBar from './WizardBar.jsx'
 import WizardScene from './WizardScene.jsx'
 import { calendar as month, talk } from './wizardScenes.js'
 
-// Booking a call with us, in three steps: about you, pick a time, booked. Every link to #meet opens it (contact in data/links.js),
-// also from inside another wizard. brand: whose page it is on. site: their website, when the page already knows it.
+// Booking a call with us, in three steps: your call, pick a time, booked. Every link to #meet opens it (contact in data/links.js),
+// also from inside another wizard. The time is picked in Calendly's own window. brand: whose page it is on.
 const HASH = '#meet'
-const BLANK = { name: '', email: '', site: '' }
+const SLOW = 12000 // ms without a word from the calendar before we offer it on its own page
 const scenes = { about: talk(['can we talk', 'talk?'], ['yes we can', 'yes']), pick: month(false), booked: month(true) }
 const stages = ['about', 'pick', 'booked']
-const show = (when, options) => new Intl.DateTimeFormat('en', options).format(when)
-const dayOf = (on) => new Date(`${on}T12:00:00Z`)
 
-export default function MeetWizard({ brand, site }) {
+export default function MeetWizard({ brand }) {
   const dialog = useRef(null)
   const heading = useRef(null)
+  const frame = useRef(null)
   const [open, setOpen] = useState(false)
   const [view, setView] = useState('about')
-  const [form, setForm] = useState(BLANK)
-  const [days, setDays] = useState(null) // the open times, by day
-  const [on, setOn] = useState(null)
-  const [start, setStart] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState(null)
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  const at = (when, options) => show(new Date(when), { ...options, timeZone: zone })
-  const time = (when) => at(when, { hour: 'numeric', minute: '2-digit' })
+  const [state, setState] = useState('loading') // of the calendar: loading, open or slow
 
   useEffect(() => {
     const look = () => { if (window.location.hash === HASH) setOpen(true) }
@@ -40,104 +30,70 @@ export default function MeetWizard({ brand, site }) {
     window.addEventListener('hashchange', look)
     return () => window.removeEventListener('hashchange', look)
   }, [])
-
-  const load = async () => {
-    setDays(null)
-    setStart(null)
-    try {
-      const found = await openTimes(calendar, zone)
-      setDays(found)
-      setOn((old) => (found.some(([one]) => one === old) ? old : found[0]?.[0] ?? null))
-    } catch (error) { setDays([]); setProblem(error.message) }
-  }
-  useEffect(() => {
-    if (!open) return
-    dialog.current.showModal()
-    setForm((old) => ({ ...old, site: old.site || site || '' }))
-    if (view !== 'booked') { setProblem(null); load() }
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) dialog.current.showModal() }, [open])
   useEffect(() => { if (open) heading.current?.focus() }, [open, view])
+  useEffect(() => {
+    if (!open || view !== 'pick') return
+    setState('loading')
+    const late = setTimeout(() => setState('slow'), SLOW)
+    const listen = (event) => {
+      const said = heard(event, frame.current?.contentWindow)
+      if (!said) return
+      clearTimeout(late)
+      if (said === 'booked') setView('booked')
+      else setState('open')
+    }
+    window.addEventListener('message', listen)
+    return () => { clearTimeout(late); window.removeEventListener('message', listen) }
+  }, [open, view])
 
   const close = () => {
     if (window.location.hash === HASH) window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setOpen(false)
-    if (view === 'booked') { setView('about'); setForm(BLANK); setStart(null) }
+    setView('about')
   }
-  const change = (name) => (event) => setForm({ ...form, [name]: event.target.value })
-  const send = async () => {
-    if (busy || !start) return
-    setBusy(true)
-    setProblem(null)
-    try {
-      await book(calendar, { ...form, site: form.site || siteFrom(form.email), start, zone, from: brand })
-      setView('booked')
-    } catch (error) {
-      if (error.message === 'taken') await load()
-      if (error.message === 'email') setView('about')
-      setProblem(error.message)
-    }
-    setBusy(false)
-  }
-
   const stage = stages.indexOf(view)
-  const times = days?.find(([one]) => one === on)?.[1] ?? []
   const card = {
     about: { title: 'Your call', rows: [['How long', `${calendar.minutes} minutes`], ['Where', calendar.place], ['With', both]] },
-    pick: { title: 'Your call', rows: [['Day', start ? at(start, { weekday: 'short', day: 'numeric', month: 'short' }) : 'Pick one', start && 'ok'], ['Time', start ? time(start) : 'Pick one', start && 'ok']] },
     booked: { title: 'Your call', rows: [['Booked', 'Yes', 'ok'], ['Invitation', 'Sent', 'ok']] },
   }[view]
-  const trouble = problem && <p className="wizard-problem" role="alert">{words.problems[problem]}</p>
-  const outside = ['noTimes', 'failed'].includes(problem) && <a className="button button-outline" href={calendar.page} target="_blank" rel="noreferrer">{words.outside}</a>
 
   return (
-    <dialog ref={dialog} className="wizard meet" aria-labelledby="meet-title" onClose={close} data-lenis-prevent>
+    <dialog ref={dialog} className={`wizard meet${view === 'pick' ? ' is-picking' : ''}`} aria-labelledby="meet-title" onClose={close} data-lenis-prevent>
       {open && (
         <>
           <WizardBar brand={brand} names={words.stages} stage={stage} through={stage + 1} onClose={() => dialog.current.close()} />
           <div className="wizard-body">
             <WizardScene key={view} scene={scenes[view]} again={view === 'booked' ? undefined : 7} card={card} />
             <div className="wizard-text is-offer">
-              <h2 id="meet-title" ref={heading} tabIndex={-1}>{{ about: words.about, pick: words.pick, booked: words.booked }[view]}</h2>
+              <h2 id="meet-title" ref={heading} tabIndex={-1} className={view === 'pick' ? 'sr-only' : undefined}>{words[view]}</h2>
               {view === 'about' && (
-                <form onSubmit={(event) => { event.preventDefault(); if (problem === 'email') setProblem(null); setView('pick') }}>
+                <>
                   <div className="meet-host"><div className="meet-photos">{calendar.hosts.map((name) => <img key={name} src={faces[name]} alt="" />)}</div><p>{rich(words.why)}</p></div>
-                  <label className="wizard-field"><span>{words.name}</span><input name="name" value={form.name} onChange={change('name')} autoComplete="name" maxLength={100} required /></label>
-                  <label className="wizard-field"><span>{words.email}</span><input name="email" type="email" value={form.email} onChange={change('email')} placeholder="you@example.com" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required /><small>{words.kept}</small></label>
-                  {problem === 'email' && trouble}
-                  <div className="button-row"><button type="submit" className="button button-solid">{words.next}<Arrow /></button></div>
+                  <dl className="wizard-facts meet-facts">
+                    <div><dt>How long</dt><dd>{calendar.minutes} minutes</dd></div>
+                    <div><dt>Where</dt><dd>{calendar.place}</dd></div>
+                  </dl>
+                  <div className="button-row"><button type="button" className="button button-solid" onClick={() => setView('pick')}>{words.next}<Arrow /></button></div>
+                  <small className="meet-kept">{words.kept}</small>
                   <Backers proof={proof} />
-                </form>
+                </>
               )}
               {view === 'pick' && (
                 <>
-                  {!days && <p role="status">{words.loading}</p>}
-                  {days?.length > 0 && (
-                    <>
-                      <p>{words.zone(zone)}</p>
-                      <div className="meet-days" role="group" aria-label="Day">
-                        {days.map(([one]) => <button key={one} type="button" aria-pressed={one === on} onClick={() => { setOn(one); setStart(null) }}><small>{show(dayOf(one), { weekday: 'short', timeZone: 'UTC' })}</small><b>{show(dayOf(one), { day: 'numeric', timeZone: 'UTC' })}</b><small>{show(dayOf(one), { month: 'short', timeZone: 'UTC' })}</small></button>)}
-                      </div>
-                      <div className="meet-times" role="group" aria-label="Time">
-                        {times.map((one) => <button key={one} type="button" aria-pressed={one === start} onClick={() => setStart(one)}>{time(one)}</button>)}
-                      </div>
-                    </>
+                  {state !== 'open' && (
+                    <div className="meet-wait">
+                      <p role="status">{state === 'slow' ? words.slow : words.loading}</p>
+                      {state === 'slow' && <a className="button button-solid" href={calendar.page} target="_blank" rel="noreferrer">{words.outside}<Arrow /></a>}
+                    </div>
                   )}
-                  {days?.length === 0 && !problem && <p className="wizard-problem" role="status">{words.none}</p>}
-                  {trouble}
-                  <div className="button-row">
-                    {days?.length === 0 && problem === 'noTimes'
-                      ? <button type="button" className="button button-solid" onClick={() => { setProblem(null); load() }}>Try again<Arrow /></button>
-                      : <button type="button" className="button button-solid" disabled={!start || busy} onClick={send}>{busy ? words.busy : words.book}<Arrow /></button>}
-                    {outside}
-                    <button type="button" className="button button-outline" disabled={busy} onClick={() => { setProblem(null); setView('about') }}>{words.back}</button>
-                  </div>
+                  <iframe ref={frame} className={state === 'open' ? 'is-open' : undefined} src={windowOf(window.location.hostname)} title={words.pick} />
                 </>
               )}
               {view === 'booked' && (
                 <>
-                  <p role="status">{words.invite(form.email)}</p>
+                  <p role="status">{words.invite}</p>
                   <dl className="wizard-facts">
-                    <div><dt>When</dt><dd><mark>{at(start, { weekday: 'long', day: 'numeric', month: 'long' })}, {time(start)}</mark></dd></div>
                     <div><dt>How long</dt><dd>{calendar.minutes} minutes</dd></div>
                     <div><dt>Where</dt><dd>{calendar.place}</dd></div>
                     <div><dt>With</dt><dd>{calendar.hosts.join(' and ')}</dd></div>
