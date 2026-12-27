@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Compare from '../../components/Compare.jsx'
 import Contacted from '../../components/Contacted.jsx'
@@ -6,6 +7,7 @@ import FundLogos from '../../components/FundLogos.jsx'
 import Hero from '../../components/Hero.jsx'
 import StackCards from '../../components/StackCards.jsx'
 import TeamGlobe from '../../components/TeamGlobe.jsx'
+import CheckForm from '../../components/CheckForm.jsx'
 import Bento from '../../components/visuals/Bento.jsx'
 import Picture from '../../components/visuals/Picture.jsx'
 import WorkFeatures from '../../components/WorkFeatures.jsx'
@@ -14,6 +16,8 @@ import { faq, hero } from '../data/site.js'
 import Ending from '../Ending.jsx'
 import PeopleScene from '../PeopleScene.jsx'
 import Ranking from '../Ranking.jsx'
+import { ask, page } from '../reportCopy.js'
+import ReportWizard from '../ReportWizard.jsx'
 import Unlock from '../Unlock.jsx'
 import { drawHalftone, times as contactTimes, weak } from '../scenes/contact.js'
 import { drawPour, drawRows, ripple } from '../scenes/fields.js'
@@ -25,10 +29,12 @@ const pictures = { mails: drawMails, route: drawDoors, crowd: drawCrowd, years: 
 const check = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: <Picture draw={pictures[id]} /> })) }
 
 export default function HomePage() {
+  const [asked, setAsked] = useState(null) // from the input, until the wizard closes
+  const [session, setSession] = useState({})
   return (
     <>
-      <Hero {...hero} scene={<PeopleScene tall={0.3} />}>
-        <Button href="/check">Check your exposure</Button>
+      <Hero {...hero} scene={<PeopleScene tall={0.3} />} form={<CheckForm words={ask} onSend={setAsked} />}>
+        <Button href="/check" tone="outline">{page.open}</Button>
         <Button href="#contacted" tone="outline">Did we contact you?</Button>
       </Hero>
       <FundLogos label="Backers of companies CyberKit has found issues in" />
@@ -42,6 +48,7 @@ export default function HomePage() {
       <StackCards id="outcomes" {...outcomes} pattern={ripple} />
       <Faq items={faq} />
       <Ending />
+      <ReportWizard asked={asked} open={Boolean(asked)} session={session} onSession={setSession} onClose={() => setAsked(null)} />
     </>
   )
 }

@@ -8,6 +8,31 @@ export const page = {
   check: 'Check your exposure',
 }
 
+// The input on the front page.
+export const ask = {
+  label: 'Your website or work email',
+  placeholder: 'example.com',
+  send: 'Send',
+  problems: {
+    notASite: 'Enter your company’s website or your work email, like you@example.com.',
+    personal: 'That’s a personal address. Use your work email or your company’s website.',
+  },
+}
+
+// What happens after it (BreachKit issue 72). Until the server can do this, the wizard only shows the steps.
+export const outline = {
+  title: 'How your check works.',
+  steps: [
+    { short: 'Your company', name: 'Tell us your company', text: 'We only check the company you work for, never one person.' },
+    { short: 'It’s yours', name: 'Show it’s yours', text: 'And tell us who allowed the check. One of us confirms it.' },
+    { short: 'Checking', name: 'We check your team', text: 'The work emails and usernames your team has published.' },
+    { short: 'Payment', name: 'Pay', text: 'Only when the check is finished. Stripe takes the payment.' },
+    { short: 'Results', name: 'Read your results', text: 'Who was found, where it leaked and what to do first.' },
+  ],
+  notYet: 'You can’t start a check here yet. Nothing was sent or kept.',
+  code: 'I have a code',
+}
+
 // Two steps: give your details, then read your report. The check has already run, so there is no
 // live "run" step as the cyber report has.
 export const stages = ['Your details', 'Your report']
