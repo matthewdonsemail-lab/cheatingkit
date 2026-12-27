@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Button from '../../components/Button.jsx'
 import Compare from '../../components/Compare.jsx'
 import Contacted from '../../components/Contacted.jsx'
 import Faq from '../../components/Faq.jsx'
@@ -16,7 +15,7 @@ import { faq, hero } from '../data/site.js'
 import Ending from '../Ending.jsx'
 import PeopleScene from '../PeopleScene.jsx'
 import Ranking from '../Ranking.jsx'
-import { ask, page } from '../reportCopy.js'
+import { ask } from '../reportCopy.js'
 import ReportWizard from '../ReportWizard.jsx'
 import Unlock from '../Unlock.jsx'
 import { drawHalftone, times as contactTimes, weak } from '../scenes/contact.js'
@@ -33,10 +32,7 @@ export default function HomePage() {
   const [session, setSession] = useState({})
   return (
     <>
-      <Hero {...hero} scene={<PeopleScene tall={0.3} />} form={<CheckForm words={ask} onSend={setAsked} />}>
-        <Button href="/check" tone="outline">{page.open}</Button>
-        <Button href="#contacted" tone="outline">Did we contact you?</Button>
-      </Hero>
+      <Hero {...hero} scene={<PeopleScene mid={0.46} tall={0.5} />} form={<CheckForm words={ask} onSend={setAsked}><a href="#contacted">Did we contact you?</a></CheckForm>} />
       <FundLogos label="Backers of companies CyberKit has found issues in" />
       <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawHalftone} times={contactTimes} weak={weak} />
       <TeamGlobe id="why" content={partners} scene={drawLeaks} />

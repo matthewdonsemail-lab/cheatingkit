@@ -12,7 +12,8 @@ export const page = {
 export const ask = {
   label: 'Your website or work email',
   placeholder: 'example.com',
-  send: 'Send',
+  send: 'Check my team',
+  note: 'You pay only when the check is finished.',
   problems: {
     notASite: 'Enter your company’s website or your work email, like you@example.com.',
     personal: 'That’s a personal address. Use your work email or your company’s website.',
