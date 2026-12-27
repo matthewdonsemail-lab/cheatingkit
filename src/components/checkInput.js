@@ -1,5 +1,6 @@
 // What somebody typed or picked on the front page, made into something we can check. It stays in the page:
 // nothing here goes into an address, a log or a request.
+// Anybody can have an address there, so it confirms no company, also when typed as a website.
 const PERSONAL = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com', 'gmx.com'])
 export const APP_FILES = ['.exe', '.msi', '.dmg', '.pkg', '.deb', '.rpm', '.appimage', '.zip']
 
@@ -19,7 +20,7 @@ export function siteOf(text) {
 export function readText(text) {
   const site = siteOf(text)
   if (!site) return { problem: 'notASite' }
-  return text.includes('@') && PERSONAL.has(site) ? { problem: 'personal' } : { site }
+  return PERSONAL.has(site) ? { problem: 'personal' } : { site }
 }
 
 export function readFile(file) {

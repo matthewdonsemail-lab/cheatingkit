@@ -44,13 +44,13 @@ export const outline = {
   title: 'How your check works.',
   steps: [
     { short: 'Your check', name: 'Tell us what to check', text: 'A website, or the app your customers install.' },
-    { short: 'It’s yours', name: 'Show it’s yours', text: 'With a DNS record, or a code we sent you.' },
+    { short: 'Your email', name: 'Confirm your work email', text: 'We send a code to an address on your website’s domain.' },
     { short: 'Reading', name: 'We read it', text: 'You see each step. You can close the page and come back.' },
     { short: 'Payment', name: 'Pay', text: 'You see how much we found first. Stripe takes the payment.' },
     { short: 'Results', name: 'Read your report', text: 'Each problem, the exact place and the fix.' },
   ],
   notYet: 'You can’t start a check here yet. Nothing was sent or kept.',
-  code: 'I have a code',
+  code: 'We wrote to you?',
 }
 
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']

@@ -8,7 +8,7 @@ test('a website is read from an address, a bare name or a work email', () => {
 
 test('text that is no website is refused, and a personal address is told apart', () => {
   for (const text of ['', 'acme', 'who is exposed', '127.0.0.1', 'localhost', 'javascript:alert(1)', 'a..b.com']) expect(readText(text)).toEqual({ problem: 'notASite' })
-  expect(readText('someone@gmail.com')).toEqual({ problem: 'personal' })
+  for (const text of ['someone@gmail.com', 'gmail.com', 'https://www.outlook.com']) expect(readText(text)).toEqual({ problem: 'personal' })
 })
 
 test('only an app file with something in it is taken', () => {

@@ -133,7 +133,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const now = steps.find(({ id }) => progress.at[id]?.state === 'running')
   const ready = progress.at.all?.state === 'done'
   const scene = {
-    plan: { shape: 'app', card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['It’s yours', 'Next'], ['Results', 'Last']] } },
+    plan: { shape: 'app', card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
     enter: { shape: 'open', card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { shape: 'open', card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: { shape: ready ? 'report' : 'app' },
