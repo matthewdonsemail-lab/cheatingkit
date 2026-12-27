@@ -5,6 +5,7 @@ import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
 import { billing, checkPayment, enter, getReport, getSession, getSummary, leave, run, SAVE } from './reportApi.js'
 import { errors, steps } from './reportCopy.js'
+import issueCards from './issueCards.js'
 import ReportFrame, { framed } from './ReportFrame.jsx'
 import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
@@ -133,7 +134,7 @@ export default function ReportWizard({ open, session, came, onClose, onSession }
     reading: { shape: ready ? 'report' : 'app' },
     stopped: { shape: 'app' },
     paying: { shape: 'report', card: { title: 'Your payment', rows: [['Stripe', problem ? 'Not yet' : 'Checking']] } },
-    summary: { shape: 'report', card: { title: 'Your report', rows: [['Summary', 'Open', 'ok'], ['Exact places', 'Next']] } },
+    summary: { shape: 'report', cards: view === 'summary' ? issueCards(summary) : undefined },
   }[view]
   const title = {
     enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
