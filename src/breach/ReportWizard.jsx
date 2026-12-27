@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import CheckOutline from '../components/CheckOutline.jsx'
+import { contact } from '../data/links.js'
 import { enter, getReport, leave, SAVE } from './reportApi.js'
-import { errors } from './reportCopy.js'
+import { errors, outline } from './reportCopy.js'
 import EnterStep from './EnterStep.jsx'
 import Scene from './Scene.jsx'
 import WizardBar from './WizardBar.jsx'
@@ -11,9 +13,10 @@ const beat = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matche
 
 // view: enter, checking or full. The exposure is already computed, so there is no live run: a matching
 // (website, code) pair opens straight into the full report.
-const STAGE = { enter: 0, checking: 0, full: 1 }
+const STAGE = { plan: 0, enter: 0, checking: 0, full: 1 }
 
-export default function ReportWizard({ open, session, onClose, onSession }) {
+// asked: { site } or { file } from the front page's input. It opens on the outline of the steps, and is sent nowhere.
+export default function ReportWizard({ asked, open, session, onClose, onSession }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const [view, setView] = useState('enter')
@@ -57,17 +60,19 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
     const element = dialog.current
     if (!open) { if (element.open) element.close(); return }
     if (!element.open) element.showModal()
-    if (view === 'enter' && session.signedIn) showReport()
+    if (asked) { setView('plan'); return }
+    if (view === 'plan') setView('enter')
+    if ((view === 'enter' || view === 'plan') && session.signedIn) showReport()
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const busy = view === 'checking'
   useEffect(() => { if (open && !busy) heading.current?.focus() }, [open, view, busy])
 
-  const title = { enter: 'Open your report.', checking: 'Open your report.', full: 'Your exposure report.' }[view]
+  const title = { plan: outline.title, enter: 'Open your report.', checking: 'Open your report.', full: 'Your exposure report.' }[view]
 
   return (
     <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={onClose}>
-      <WizardBar stage={STAGE[view]} through={STAGE[view] + 1} onClose={onClose}>
+      <WizardBar names={view === 'plan' ? outline.steps.map(({ short }) => short) : undefined} stage={STAGE[view]} through={STAGE[view] + 1} onClose={onClose}>
         {view === 'full' && (
           <>
             <a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a>
@@ -79,6 +84,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
         {view !== 'full' && <Scene />}
         <div className="wizard-text">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
+          {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} />}
           {(view === 'enter' || busy) && (
             <EnterStep form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} />
           )}

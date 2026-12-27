@@ -31,7 +31,7 @@ export const footer = [
 // ---- Home ----
 export const hero = {
   title: ['Is your team in', 'a data breach?'],
-  body: 'We check the work emails and usernames your team has published against known data breaches. You get a list of who was found, ==most serious first==, with the fix for each person.',
+  body: 'We check the work emails and usernames your team has published against known breaches. You get a list of who was found and what each person should do.',
 }
 
 export const faq = [
