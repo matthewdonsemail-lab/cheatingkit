@@ -37,6 +37,8 @@ export const lookAtCheck = () => json('check')
 export const openCheck = () => json('check/open', {})
 export const leave = () => json('leave', {})
 // Paying. checkout and billing answer with an address at Stripe; checkPayment asks Stripe, not this browser.
+// The payment step is open. Our server can't see that by itself. An older one doesn't know it, and nothing waits for it.
+export const atPayment = () => ask('step', { step: 'pay' }).catch(() => {})
 export const saveReader = (reader) => json('reader', reader)
 export const checkout = (plan) => json('checkout', { plan })
 export const checkPayment = () => json('checkout/check', {})

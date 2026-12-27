@@ -15,7 +15,7 @@ import { checkFlow } from './checkFlow.js'
 import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
-import { billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
+import { atPayment, billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
 import { cheapest, checkStep, comeBack, emailStep, errors, outline, stages, steps } from './reportCopy.js'
 import issueCards from './issueCards.js'
 import PayGate from './PayGate.jsx'
@@ -24,6 +24,8 @@ import RunChecklist from './RunChecklist.jsx'
 import SendToAgent from './SendToAgent.jsx'
 import { scenes } from './scenes/contact.js'
 import SummaryStep from './SummaryStep.jsx'
+import { track } from '../components/track.js'
+import { worth } from './worth.js'
 
 // The pictures beside the steps. again: seconds until one plays once more.
 const app = { scene: scenes[0], again: 6 }
@@ -55,6 +57,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const [report, setReport] = useState('')
   const [own, setOwn] = useState(false) // they came by themselves, so there is no message of ours to answer
   const [keep, setKeep] = useState(null) // the code they come back with, and its last day
+  const [part, setPart] = useState(null) // the locked part of the report they are at
   const [live, setLive] = useState(null) // what our server does for their check at this moment
   const isRead = checkAt === 'ready'
   const pay = session.pay
@@ -69,7 +72,14 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   // The server forgets that a report was put together when it starts again, so then it is put together again.
   const wrong = ({ message }) => { if (message === 'signIn') back('signIn'); else if (message === 'runFirst') read(); else setProblem(message) }
   const toSummary = () => { setProblem(null); return showSummary().catch(wrong) }
-  const toPay = () => { setProblem(null); go('PAY') }
+  const toPay = (from, at) => { track('pay_box_click', { from, part: at }); setProblem(null); go('PAY') }
+  // What they do, for Tag Manager (track.js). The payment step is told to our own server too, for its reminders.
+  useEffect(() => {
+    if (!open) return
+    track('step_view', { step: view, kind: asked ? (asked.file ? 'app' : 'site') : undefined })
+    if (view === 'pay') atPayment()
+  }, [open, view]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (view === 'check' && ['ready', 'unfinished', 'late', 'notRead'].includes(checkAt)) track('check_result', { result: checkAt }) }, [view, checkAt])
   const showReport = async () => {
     setProblem(null)
     try {
@@ -92,11 +102,13 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const paid = async () => {
     setProblem(null)
     go('PAID')
+    track('checkout_return')
     try {
       for (let tries = 0; tries < 4; tries += 1) {
         if (tries) await pause(2000)
         const { pay: now } = await checkPayment()
         onSession({ ...session, pay: now })
+        if (now.paid) track('purchase', worth(now.plan, session.pay?.first))
         if (now.paid) return session.ready ? await toSummary() : await read()
       }
       setProblem('notPaidYet')
@@ -133,7 +145,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
       go('REFUSED')
     }
   }
-  const finish = () => { leave().catch(() => {}); setKeep(null); back(null); onClose() }
+  const finish = () => { track('sign_out'); leave().catch(() => {}); setKeep(null); back(null); onClose() }
 
   // What this server can do. The page asks when it loads; when that went wrong, or isn't back yet, the window asks again.
   const known = 'signedIn' in session
@@ -198,7 +210,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           <>
             <button type="button" className="button button-outline" onClick={() => go('SUMMARY')}>Back<span>to summary</span></button>
             {locked
-              ? <button type="button" className="button button-solid" onClick={toPay}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Get the full report'}</button>
+              ? <button type="button" className="button button-solid" onClick={() => toPay('header')}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Get the full report'}</button>
               : <><a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a><SendToAgent /></>}
           </>
         )}
@@ -250,8 +262,8 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
               </>
             )
             : <p role="status">One moment. We’re asking Stripe.</p>)}
-          {view === 'full' && <ReportFrame report={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} />}
-          {view === 'full' && locked && summary && <PayGate summary={summary} price={pay.state !== 'pastDue' && cheapest(pay.first)} action={pay.state === 'pastDue' ? 'Pay to open it' : 'Get the full report'} onPay={toPay} />}
+          {view === 'full' && <ReportFrame report={report} title={`${locked ? 'Locked' : 'Full'} security report for ${summary?.name}`} onPart={setPart} onLocked={locked ? (at) => toPay('locked', at) : undefined} />}
+          {view === 'full' && locked && summary && <PayGate summary={summary} part={part} price={pay.state !== 'pastDue' && cheapest(pay.first)} action={pay.state === 'pastDue' ? 'Pay to open it' : 'Get the full report'} onPay={() => toPay('box', part?.id)} />}
         </div>
       </div>
     </dialog>

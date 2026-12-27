@@ -137,6 +137,9 @@
 .pay-gate-card > canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .pay-gate-card h3 { font: 700 clamp(1.5rem, 2.6vw, 2.125rem)/1.05 var(--font-mono); letter-spacing: -.06em; }
 .home .wizard-text .pay-gate-card p { max-width: none; color: var(--paper); font-size: 1.0625rem; }
+.home .wizard-text .pay-gate-card .pay-gate-part { padding-left: .75rem; border-left: 3px solid var(--accent); color: var(--soft); font-size: .9375rem; }
+.pay-gate-part b { color: var(--paper); font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) { .pay-gate-part { animation: run-line .3s ease-out; } }
 .pay-gate-card div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
 .pay-gate-card button { pointer-events: auto; }
 .pay-gate-card small { color: var(--soft); font-size: .875rem; }

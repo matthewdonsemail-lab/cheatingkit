@@ -1,3 +1,4 @@
+import { track } from './track.js'
 import { useEffect, useState } from 'react'
 import { install } from '../data/product.js'
 import Button from './Button.jsx'
@@ -21,6 +22,7 @@ export default function Install() {
   async function copy() {
     try {
       await navigator.clipboard.writeText(command)
+      track('install_copied')
       setStatus('Copied')
     } catch {
       setStatus('Select it')
