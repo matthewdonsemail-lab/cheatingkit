@@ -1,13 +1,16 @@
 import { siteOf } from '../components/checkInput.js'
 
 // Every "Check with us", "Talk to us" and "Get in touch" opens the steps to book a call (components/MeetWizard.jsx).
-// Whose calendar it is, is set here and nowhere else.
-export const calendar = { username: 'mandeep-singh-wwnnyw', slug: 'intro-call', minutes: 30, host: 'Mandeep Singh', place: 'Google Meet', page: 'https://cal.com/mandeep-singh-wwnnyw/intro-call' }
+// Whose calendar it is, and who is on the call, is set here and nowhere else.
+export const calendar = { username: 'mandeep-singh-wwnnyw', slug: 'intro-call', minutes: 30, hosts: ['Matthew Don', 'Mandeep Singh'], place: 'Google Meet', page: 'https://cal.com/mandeep-singh-wwnnyw/intro-call' }
+
+const first = calendar.hosts.map((name) => name.split(' ')[0])
+export const both = first.join(' and ')
 
 export const words = {
   stages: ['About you', 'Pick a time', 'Booked'],
   about: 'Book a call with us.',
-  why: `Talk to ==${calendar.host}==, one of the two people who do the work.`,
+  why: `You’ll talk to both ==${first.join('== and ==')}==.`,
   name: 'Your name',
   email: 'Work email',
   kept: 'Your details go to cal.com, which keeps our calendar.',

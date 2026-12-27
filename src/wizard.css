@@ -129,8 +129,10 @@
 .wizard-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
 .wizard-bar .wizard-count { display: none; margin: 0; color: var(--soft); font: 400 .8125rem/1 var(--font-mono); white-space: nowrap; }
 .meet-host { display: flex; align-items: center; gap: 1rem; }
-.meet-photo { flex: none; width: 4.5rem; height: 4.5rem; overflow: hidden; border: 1px solid var(--grey); }
-.meet-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Two squares, the second over a corner of the first. */
+.meet-photos { display: flex; flex: none; }
+.meet-photos img { width: 4rem; height: 4rem; border: 1px solid var(--paper); object-fit: cover; }
+.meet-photos img + img { margin: .9rem 0 0 -1.25rem; box-shadow: 0 0 0 3px var(--ink); }
 .meet-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; }
 .home .meet-days button, .home .meet-times button { border: 1px solid #484848; background: var(--panel); color: var(--paper); cursor: pointer; }
 .meet-days button { display: grid; justify-items: center; gap: .3rem; padding: .55rem .25rem; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { calendar, siteFrom, words } from '../data/meeting.js'
+import { both, calendar, siteFrom, words } from '../data/meeting.js'
 import Backers from './Backers.jsx'
 import { Arrow } from './Button.jsx'
 import { book, openTimes } from './calendarApi.js'
@@ -84,7 +84,7 @@ export default function MeetWizard({ brand, site }) {
   const stage = stages.indexOf(view)
   const times = days?.find(([one]) => one === on)?.[1] ?? []
   const card = {
-    about: { title: 'Your call', rows: [['How long', `${calendar.minutes} minutes`], ['Where', calendar.place], ['With', calendar.host]] },
+    about: { title: 'Your call', rows: [['How long', `${calendar.minutes} minutes`], ['Where', calendar.place], ['With', both]] },
     pick: { title: 'Your call', rows: [['Day', start ? at(start, { weekday: 'short', day: 'numeric', month: 'short' }) : 'Pick one', start && 'ok'], ['Time', start ? time(start) : 'Pick one', start && 'ok']] },
     booked: { title: 'Your call', rows: [['Booked', 'Yes', 'ok'], ['Invitation', 'Sent', 'ok']] },
   }[view]
@@ -102,7 +102,7 @@ export default function MeetWizard({ brand, site }) {
               <h2 id="meet-title" ref={heading} tabIndex={-1}>{{ about: words.about, pick: words.pick, booked: words.booked }[view]}</h2>
               {view === 'about' && (
                 <form onSubmit={(event) => { event.preventDefault(); if (problem === 'email') setProblem(null); go('NEXT') }}>
-                  <div className="meet-host">{faces[calendar.host] && <span className="meet-photo"><img src={faces[calendar.host]} alt="" /></span>}<p>{rich(words.why)}</p></div>
+                  <div className="meet-host"><div className="meet-photos">{calendar.hosts.map((name) => <img key={name} src={faces[name]} alt="" />)}</div><p>{rich(words.why)}</p></div>
                   <label className="wizard-field"><span>{words.name}</span><input name="name" value={form.name} onChange={change('name')} autoComplete="name" maxLength={100} required /></label>
                   <label className="wizard-field"><span>{words.email}</span><input name="email" type="email" value={form.email} onChange={change('email')} placeholder="you@example.com" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required /><small>{words.kept}</small></label>
                   {problem === 'email' && trouble}
@@ -142,7 +142,7 @@ export default function MeetWizard({ brand, site }) {
                     <div><dt>When</dt><dd><mark>{at(start, { weekday: 'long', day: 'numeric', month: 'long' })}, {time(start)}</mark></dd></div>
                     <div><dt>How long</dt><dd>{calendar.minutes} minutes</dd></div>
                     <div><dt>Where</dt><dd>{calendar.place}</dd></div>
-                    <div><dt>With</dt><dd>{calendar.host}</dd></div>
+                    <div><dt>With</dt><dd>{calendar.hosts.join(' and ')}</dd></div>
                   </dl>
                   <div className="button-row"><button type="button" className="button button-solid" onClick={() => dialog.current.close()}>{words.done}</button></div>
                 </>
