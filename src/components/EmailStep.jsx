@@ -2,8 +2,8 @@ import { useState } from 'react'
 import Button, { Arrow } from './Button.jsx'
 
 // Somebody who came by themselves confirms their work email: they give it, and type the code we send there.
-// start(site, email) and check(code) ask the server. A failed one throws an Error whose message is the name of the text to show.
-export default function EmailStep({ asked, confirmed, words, errors, start, check, onConfirmed, contact }) {
+// onGo: set when their check can start. start(site, email) and check(code) ask the server. A failed one throws an Error whose message is the name of the text to show.
+export default function EmailStep({ asked, confirmed, words, errors, start, check, onConfirmed, onGo, contact }) {
   const [email, setEmail] = useState(asked.email || '')
   const [sent, setSent] = useState(null) // the server's answer: { email, minutes }
   const [code, setCode] = useState('')
@@ -27,8 +27,8 @@ export default function EmailStep({ asked, confirmed, words, errors, start, chec
     return (
       <>
         <dl className="wizard-facts"><div><dt>{words.confirmed}</dt><dd className="is-open">{confirmed}</dd></div></dl>
-        <p className="wizard-problem" role="status">{words.notYet}</p>
-        <div className="button-row"><Button href={contact}>Talk to us</Button></div>
+        <p className={onGo ? undefined : 'wizard-problem'} role="status">{onGo ? words.goOn : words.notYet}</p>
+        <div className="button-row">{onGo ? <button type="button" className="button button-solid" onClick={onGo} autoFocus>{words.go}<Arrow /></button> : <Button href={contact}>Talk to us</Button>}</div>
       </>
     )
   }
