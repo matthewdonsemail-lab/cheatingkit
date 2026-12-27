@@ -16,7 +16,7 @@ export default function Unlock({ id, title, body, options, rows, now }) {
     <Visual id={id} title={title} body={body}>
       <div className={`unlock${open ? ' is-open' : ''}`} ref={ref}>
         <div className="unlock-code" aria-hidden="true">
-          <small>One-time code</small>
+          <small>Your code</small>
           <div>{[...CODE].map((letter, n) => <b key={n} className={n < typed ? 'is-in' : n === typed ? 'is-next' : undefined}>{n < typed ? letter : ''}</b>)}</div>
           <p><i />{open ? options[1] : options[0]}</p>
         </div>

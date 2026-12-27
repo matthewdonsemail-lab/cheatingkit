@@ -28,6 +28,13 @@ export const getSummary = async () => unknownApart(await json('summary'))
 export const enter = (website, code, email) => json('enter', { website, code, ...(email && { email }) })
 export const startDns = (website) => json('dns/start', { website })
 export const checkDns = () => json('dns/check', {})
+// Somebody who comes by themselves: a code to their work email, and back.
+export const startEmail = (website, email) => json('email/start', { website, email })
+export const checkEmail = (code) => json('email/check', { code })
+// Their check on our server: ask for it, see how far it is, open it when it is ready.
+export const startCheck = (website) => json('check', { website })
+export const lookAtCheck = () => json('check')
+export const openCheck = () => json('check/open', {})
 export const leave = () => json('leave', {})
 // Paying. checkout and billing answer with an address at Stripe; checkPayment asks Stripe, not this browser.
 export const saveReader = (reader) => json('reader', reader)

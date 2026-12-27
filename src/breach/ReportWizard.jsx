@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { enter, getReport, leave, SAVE } from './reportApi.js'
-import { errors } from './reportCopy.js'
+import { errors, stages } from './reportCopy.js'
 import EnterStep from './EnterStep.jsx'
-import Scene from './Scene.jsx'
-import WizardBar from './WizardBar.jsx'
+import WizardBar from '../components/WizardBar.jsx'
+import WizardScene from '../components/WizardScene.jsx'
+import { breachFlow } from '../components/flows.js'
+import { useFlow } from '../components/useFlow.js'
+import { locked } from '../components/wizardScenes.js'
 
+const closed = locked('your team')
 const BLANK = { website: '', code: '' }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 const beat = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650)
@@ -16,12 +20,12 @@ const STAGE = { enter: 0, checking: 0, full: 1 }
 export default function ReportWizard({ open, session, onClose, onSession }) {
   const dialog = useRef(null)
   const heading = useRef(null)
-  const [view, setView] = useState('enter')
+  const [{ view }, go] = useFlow(breachFlow)
   const [form, setForm] = useState(BLANK)
   const [problem, setProblem] = useState(null)
   const [report, setReport] = useState('')
 
-  const back = (why) => { setProblem(why); setReport(''); onSession({}); setView('enter') }
+  const back = (why) => { setProblem(why); setReport(''); onSession({}); go('SIGNED_OUT') }
 
   const showReport = async () => {
     setProblem(null)
@@ -29,16 +33,16 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
       // the report scrolls under the header, so the report's own header isn't needed
       setReport((await getReport()).replace('</head>', '<style>.top{display:none}</style></head>'))
       onSession({ signedIn: true })
-      setView('full')
+      go('OPENED')
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
-      else { setProblem(error.message); setView('enter') }
+      else { setProblem(error.message); go('REFUSED') }
     }
   }
 
   const submit = async () => {
     setProblem(null)
-    setView('checking')
+    go('SEND')
     try {
       const [answer] = await Promise.allSettled([enter(form.website, form.code), pause(beat() * 2)])
       if (answer.status === 'rejected') throw answer.reason
@@ -46,7 +50,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
       await showReport()
     } catch (error) {
       setProblem(error.message)
-      setView('enter')
+      go('REFUSED')
     }
   }
 
@@ -67,7 +71,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
 
   return (
     <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={onClose}>
-      <WizardBar stage={STAGE[view]} through={STAGE[view] + 1} onClose={onClose}>
+      <WizardBar brand="breachkit" names={stages} stage={STAGE[view]} through={STAGE[view] + 1} onClose={onClose}>
         {view === 'full' && (
           <>
             <a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a>
@@ -76,8 +80,8 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
         )}
       </WizardBar>
       <div className="wizard-body">
-        {view !== 'full' && <Scene />}
-        <div className="wizard-text">
+        {view !== 'full' && <WizardScene scene={closed} again={7} card={{ title: 'Your report', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] }} />}
+        <div className="wizard-text is-offer">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
           {(view === 'enter' || busy) && (
             <EnterStep form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} />

@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
+import Backers from '../components/Backers.jsx'
+import CopyLine from '../components/CopyLine.jsx'
+import { proof } from '../components/funds/logos.js'
 import { checkDns, startDns } from './reportApi.js'
 import { errors } from './reportCopy.js'
 
@@ -7,17 +10,6 @@ const say = (error) => errors[error.message] || errors.failed
 
 function Problem({ children }) {
   return <p className="wizard-problem" role="alert">{children}</p>
-}
-
-function CopyLine({ label, value }) {
-  const [status, setStatus] = useState('Copy')
-  const copy = () => navigator.clipboard.writeText(value).then(() => setStatus('Copied'), () => setStatus('Select it'))
-  return (
-    <div className="wizard-copy">
-      <span>{label}</span>
-      <div className="install-command"><code tabIndex={0}>{value}</code><button type="button" onClick={copy} aria-label={`Copy the ${label.toLowerCase()}`}>{status}</button></div>
-    </div>
-  )
 }
 
 function Website({ value, onChange }) {
@@ -32,12 +24,12 @@ function Website({ value, onChange }) {
 function CodeForm({ form, setForm, problem, busy, onSubmit, onDns }) {
   return (
     <form onSubmit={(event) => { event.preventDefault(); onSubmit() }}>
-      <p>Use your website and the code from our message. Nothing opens without both.</p>
+      <p>Use <span className="slab">your website</span> and <mark>your code</mark>.</p>
       <Website value={form.website} onChange={(website) => setForm({ ...form, website })} />
       <label className="wizard-field">
         <span>Access code</span>
         <input name="access-code" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} placeholder="32 letters and numbers" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required />
-        <small>It’s in the message we sent you. It works once.</small>
+        <small>It’s in our message, or with your results. It works for 30 days.</small>
       </label>
       {(form.email !== undefined || problem === 'emailNeeded') && (
         <label className="wizard-field">
@@ -50,6 +42,7 @@ function CodeForm({ form, setForm, problem, busy, onSubmit, onDns }) {
         <button type="submit" className="button button-solid" disabled={busy}>{busy ? 'Checking' : 'Open my report'}<Arrow /></button>
         <button type="button" className="button button-outline" onClick={onDns}>Use a DNS record instead</button>
       </div>
+      {!problem && <Backers proof={proof} />}
     </form>
   )
 }

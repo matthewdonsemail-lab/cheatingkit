@@ -1,0 +1,44 @@
+import { siteOf } from '../components/checkInput.js'
+
+// Every "Check with us", "Talk to us" and "Get in touch" opens the steps to book a call (components/MeetWizard.jsx).
+// Whose calendar it is, and who is on the call, is set here and nowhere else.
+export const calendar = { username: 'mandeep-singh-wwnnyw', slug: 'intro-call', minutes: 30, hosts: ['Matthew Don', 'Mandeep Singh'], place: 'Google Meet', page: 'https://cal.com/mandeep-singh-wwnnyw/intro-call' }
+
+const first = calendar.hosts.map((name) => name.split(' ')[0])
+export const both = first.join(' and ')
+
+export const words = {
+  stages: ['About you', 'Pick a time', 'Booked'],
+  about: 'Book a call with us.',
+  why: `You’ll talk to both ==${first.join('== and ==')}==.`,
+  name: 'Your name',
+  email: 'Work email',
+  kept: 'Your details go to cal.com, which keeps our calendar.',
+  next: 'Pick a time',
+  pick: 'Pick a time.',
+  zone: (zone) => `Times are in your time zone, ${zone.replaceAll('_', ' ')}.`,
+  loading: 'Looking for open times.',
+  none: 'There’s no open time in the next two weeks.',
+  book: 'Book the call',
+  busy: 'Booking',
+  back: 'Back',
+  booked: 'You’re booked.',
+  invite: (email) => `The invitation is on its way to ${email}. It has the link to join, and one to move or cancel the call.`,
+  done: 'Done',
+  outside: 'Open the calendar on cal.com',
+  problems: {
+    noTimes: 'We couldn’t load the open times.',
+    taken: 'Somebody just took that time. Pick another one.',
+    unsure: 'We lost the connection, so we can’t tell if your call was booked. Look for an invitation in your email before you try again.',
+    tooMany: 'That’s too many tries. Wait a minute, then try again.',
+    failed: 'The call wasn’t booked. Try again, or use the calendar on cal.com.',
+    email: 'Check your email address.',
+  },
+}
+
+// A work email says the website. A personal one says nothing.
+const PERSONAL = /^(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|me|aol|proton|protonmail|gmx)\./
+export const siteFrom = (email) => {
+  const site = email.includes('@') ? siteOf(email.trim().split('@').pop()) : null
+  return site && !PERSONAL.test(site) ? site : ''
+}

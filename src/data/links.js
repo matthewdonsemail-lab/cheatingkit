@@ -1,6 +1,6 @@
 // Navigation shared by every page.
 export const repo = 'https://github.com/matthewdonsemail-lab/cheatingkit'
-export const contact = 'https://matthew.listeningkit.com'
+export const contact = '#meet' // the steps to book a call (components/MeetWizard.jsx)
 export const log = 'https://log.listeningkit.com'
 
 export const menus = [
@@ -25,8 +25,8 @@ export const menus = [
     blurb: 'Tools we built for our own work.',
     links: [
       { label: 'CheatingKit', note: 'Get agents past refusals on legitimate work.', href: '/product/' },
-      { label: 'CyberKit', note: 'Find the security problems in the app you ship.', href: 'https://cyber.cheatingkit.com/' },
-      { label: 'BreachKit', note: 'See who on your team is in a data breach.', href: 'https://breach.cheatingkit.com/' },
+      { label: 'CyberKit', note: 'Find the security problems in what you ship.', href: 'https://cyber.cheatingkit.com/' },
+      { label: 'BreachKit', note: 'Check your team against known data breaches.', href: 'https://breach.cheatingkit.com/' },
       { label: 'Log', note: 'Run your social accounts through your agent.', href: log },
     ],
   },

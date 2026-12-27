@@ -9,8 +9,8 @@ export default function OpenSource({ id, content = openSource }) {
   return (
     <Visual id={id} title={title} body={body}>
       <ul className="reasons">
-        {reasons.map(({ shape, name, text }) => (
-          <li key={name}><span className="tile"><Solid id={shape} /></span><h3>{name}</h3><p>{rich(text)}</p></li>
+        {reasons.map(({ shape, picture, name, text }) => (
+          <li key={name}><span className="tile">{picture ?? <Solid id={shape} />}</span><h3>{name}</h3><p>{rich(text)}</p></li>
         ))}
       </ul>
       {cta && <Button href={href} arrow>{cta}</Button>}

@@ -6,20 +6,25 @@
 
 - Who is exposed: the people on its team found in a known breach, most serious first.
 - Where it leaked: which breach, and when.
-- What leaked: an email, a password or something else. Passwords are never shown or kept.
+- What leaked: an email, a password or something else. Passwords are never shown, and never kept in readable form.
 - What they can reach: whether that person likely has production access.
+- How sure the match is: a work email belongs to one person, but someone else can use the same username.
+- What could not be checked: the report says the check is not finished, never that somebody is clear.
 - How to fix it: change the password, add a second sign-in step and review access.
+
+Being listed in a breach is not proof that an account was broken into, and the report says so.
 
 ## How a check works
 
 1. Find the team from the company's own public pages.
-2. Check the emails and handles it has published against known breaches.
+2. Check the work emails and usernames it has published against known breaches, as one-way hashes.
 3. Rank each match by access, how recent the breach is and whether a password leaked.
 4. Give the fix for each person, in the order to do them.
 
 ## If BreachKit contacted you
 
 - The message offers your company a check. It is not an attack, and it never says who was found.
+- Before any result is shown, a person at BreachKit confirms who is asking and who at the company allowed it.
 - Reports open with the company's website and the one-time code from the message.
 - Not sure the message is real? Ask at https://matthew.listeningkit.com before you reply. BreachKit never asks for a password.
 

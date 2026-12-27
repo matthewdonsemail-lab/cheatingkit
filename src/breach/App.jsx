@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { installReveal, startLenis } from '../components/enhance.js'
+import MeetWizard from '../components/MeetWizard.jsx'
 import BreachPage from './BreachPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import OurDataPage from './pages/OurDataPage.jsx'
@@ -24,6 +25,7 @@ export default function App() {
       <SiteHeader />
       <main id="content" tabIndex={-1}><Page /></main>
       <Footer />
+      <MeetWizard brand="breachkit" />
     </div>
   )
 }

@@ -1,18 +1,25 @@
 # CyberKit
 
-> CyberKit takes apart the app a company ships, finds the security problems inside and gives its engineers the exact place and the fix. It is part of CheatingKit, an open-source cybersecurity team. Companies are told privately, and only they can open their report.
+> CyberKit opens the app a company ships and reads the code its website serves, finds the security problems inside and gives its engineers the exact place and the fix. It is part of CheatingKit, an open-source cybersecurity team. Companies are told privately, and only they can open their report.
 
 ## What CyberKit looks for
 
-- Old packages: parts written by others, with known problems that already have a fix.
-- Keys left inside: passwords for services, readable by anyone who opens the file.
-- Every address the app calls: the servers it talks to, including forgotten ones.
+- Old packages: parts written by others, in the app or on the website, with known problems. Most already have a fix.
+- Keys left inside: passwords for services, readable by anyone who opens the app or the site.
+- Addresses in the code: the servers the app and the website name, including forgotten ones.
+- Source code left readable: a website that publishes source maps shows its original files to anyone.
+- Older versions: earlier builds of the app that anyone can still download.
 
 ## What a report has
 
-- Problems: each known problem, the package and version, and the path inside the app. The most serious come first.
+- Problems: each known problem, the package and version, and the path in the app or the address on the website. The most serious come first.
+- A checklist: every issue with points for how urgent it is and, where a job title on the team page fits, who it may be for.
 - Fixes: usually an update or a new key. The report can be sent to a coding agent.
-- The map: the components found and the servers the app calls. Keys are masked.
+- The map: the components found, the servers named in the code, and the company’s own files and folders as a stranger could piece them together. Keys are masked.
+
+## What CyberKit does with a key it finds
+
+- It may send the key to its provider once, in a read-only request, to see whether it still works. It changes nothing and downloads nothing with it.
 
 ## If CyberKit contacted you
 

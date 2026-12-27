@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
 import { billing, checkout, saveReader } from './reportApi.js'
-import { errors, plans } from './reportCopy.js'
+import PixelMark from '../components/PixelMark.jsx'
+import { rich } from '../components/rich.jsx'
+import { errors, gets, plans } from './reportCopy.js'
 
 const LATER = { pastDue: 'Open my billing page', refunded: null }
 
 // Who is reading, and which plan. Stripe's own page takes the card. pay: what the server says about this company's subscription.
 // onStale: the server says it is not as we thought, for example paid in another tab.
 export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
-  const [reader, setReader] = useState({ name: '', email: '', note: '' })
+  const [reader, setReader] = useState({ name: '', email: '' })
   const [plan, setPlan] = useState('year')
   const [busy, setBusy] = useState(false)
   // Coming back with the browser's own button can show this page as it was left.
@@ -55,21 +57,22 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
   if (!pay.open) return <><p>{errors.noPayments}</p><div className="button-row">{back}</div></>
   return (
     <form onSubmit={submit}>
-      <p>Paying opens every place and every fix. Every two weeks we look again and tell you what’s new, what’s fixed and what’s still open.</p>
       <fieldset className="wizard-plans">
         <legend className="sr-only">Plan</legend>
-        {plans.map(({ id, name, price, per, about }) => (
+        {plans.map(({ first, ...plan }) => ({ ...plan, ...(pay.first && first) })).map(({ id, name, tag, was, price, per, about }) => (
           <label key={id}>
             <input type="radio" name="plan" value={id} checked={plan === id} onChange={() => setPlan(id)} />
-            <span>{name}</span><b>{price}<small>{per}</small></b><em>{about}</em>
+            <span>{name}{tag && <mark>{tag}</mark>}</span><b>{was && <s><span className="sr-only">Normally </span>{was}</s>}{price}<small>{per}</small></b><em>{about}</em>
           </label>
         ))}
       </fieldset>
+      <ul className="wizard-gets" aria-label="What you get">
+        {gets.map(({ text, later }) => <li key={text} className={later && 'is-later'}><i>{!later && <PixelMark shape="tick" />}</i><span>{rich(text)}{later && <mark>{later}</mark>}</span></li>)}
+      </ul>
       {!pay.reader && (
         <div className="wizard-reader">
           <label className="wizard-field"><span>Your name</span>{field('name', { autoComplete: 'name', maxLength: 120, required: true })}</label>
-          <label className="wizard-field"><span>Your email</span>{field('email', { type: 'email', autoComplete: 'email', maxLength: 250, required: true })}<small>The receipt goes here. With your code, it also lets you back in.</small></label>
-          <label className="wizard-field"><span>What worries you most? (optional)</span>{field('note', { maxLength: 500 })}</label>
+          <label className="wizard-field"><span>Your email</span>{field('email', { type: 'email', autoComplete: 'email', maxLength: 250, required: true })}<small>For the receipt, and to get back in.</small></label>
         </div>
       )}
       {problem}
