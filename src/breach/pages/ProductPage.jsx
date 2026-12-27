@@ -1,4 +1,5 @@
 import Button from '../../components/Button.jsx'
+import { toCyberKit } from '../../components/handOver.js'
 import Hero from '../../components/Hero.jsx'
 import NightPicture from '../../components/NightPicture.jsx'
 import PinnedSteps from '../../components/PinnedSteps.jsx'
@@ -17,7 +18,7 @@ const items = steps.items.map(({ scene, rows, card, ...step }) => ({ ...step, vi
 export default function ProductPage() {
   return (
     <>
-      <Hero {...product.hero} scene={<NightPicture art={teamWall} />} form={<div className="button-row"><Button href="/check">Check your exposure</Button></div>} />
+      <Hero {...product.hero} scene={<NightPicture art={teamWall} />} form={<div className="button-row"><Button href={toCyberKit()} arrow>Get it with CyberKit</Button></div>} />
       <PinnedSteps id="steps" title={steps.title} body={steps.body} steps={items} />
       <Unlock {...report} />
       <StackCards id="what-you-get" {...outcomes} pattern={ripple} />

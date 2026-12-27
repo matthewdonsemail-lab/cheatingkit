@@ -50,6 +50,7 @@ export const ask = {
 // What happens after it (CyberKit issue 108). Where the server can't do this, the wizard only shows the steps.
 export const outline = {
   title: 'How your check works.',
+  team: ['Your team’s breach report', 'Included free'], // for somebody who comes from BreachKit
   steps: [
     { short: 'Your check', name: 'Tell us what to check', text: 'A website, or the app your customers install.' },
     { short: 'Your email', name: 'Confirm your work email', text: 'We send a code to an address on your website’s domain.' },

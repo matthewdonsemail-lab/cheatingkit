@@ -2,6 +2,7 @@
 // Plain and serious, like the landing. Original copy — we mirror competitors' page
 // structure, never their words. rich() renders **bold** and ==highlight==.
 import { funds } from '../../components/funds/logos.js'
+import { toCyberKit } from '../../components/handOver.js'
 import { contact } from '../../data/links.js'
 
 export const site = { contact, cheatingkit: 'https://cheatingkit.com/' }
@@ -17,7 +18,8 @@ export const footer = [
     links: [
       { label: 'How it works', to: '/product' },
       { label: 'Our data', to: '/our-data' },
-      { label: 'Check your exposure', to: '/check' },
+      { label: 'Get it with CyberKit', href: toCyberKit() },
+      { label: 'I have a code', to: '/check' },
     ],
   },
   {
@@ -38,6 +40,7 @@ export const hero = {
 
 export const faq = [
   { q: 'Who is this for?', a: 'Companies that want to know which of their people are in a known breach, starting with whoever has production access.' },
+  { q: 'What does it cost?', a: 'Nothing extra. For a limited time, the breach report on your team is ==included free== in your CyberKit report. CyberKit checks your website and app too.' },
   { q: 'Did you contact us?', a: 'If we wrote to you, it’s to offer your company a check against known breaches. We don’t say who was found in a message. Your report opens with your website and the code we give you.' },
   { q: 'Do you store our passwords?', a: 'Never in a form anyone can read. We keep ==the fact that one leaked==. If a password is ever stored, it’s only as a one-way hash, and we never show it.' },
   { q: 'Where does the data come from?', a: 'Our list of breaches comes from posts on ==deep web forums== and from public lists. For your report, we look only for the work emails and usernames your team has published.' },

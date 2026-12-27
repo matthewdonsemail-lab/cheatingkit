@@ -1,4 +1,5 @@
 // Copy for the sections with artwork. Every person, breach and result here is an example.
+import { toCyberKit } from '../../components/handOver.js'
 import { contact } from '../../data/links.js'
 
 // ---- Did we contact you? ----
@@ -70,7 +71,7 @@ export const features = [
       { name: 'Add a second step', text: 'A password on its own is ==no longer enough==.', note: { at: 'phone', text: 'Second step' } },
       { name: 'Review access', text: 'Take away what each person ==no longer needs==.' },
     ],
-    cta: 'Check your exposure', href: '/check',
+    cta: 'Get it with CyberKit', href: toCyberKit(),
   },
 ]
 export const workCards = [
@@ -161,11 +162,11 @@ export const partners = {
     ['You may not know', 'The breached site rarely tells your company.'],
     ['You can shut it off', 'Once you know who, the fix takes minutes per person.'],
   ],
-  cta: 'Check your exposure', href: '/check',
+  cta: 'Get it with CyberKit', href: toCyberKit(),
 }
 export const ending = {
   title: ['Check your', 'team.'],
-  body: 'See who on your team is exposed, how serious it is, and what to do about it.',
+  body: 'See who is exposed and what to do about it. It’s included free in your CyberKit report, for a limited time only.',
 }
 
 // ---- Product: one leak, start to finish ----

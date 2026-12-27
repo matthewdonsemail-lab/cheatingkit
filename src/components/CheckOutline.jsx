@@ -8,6 +8,7 @@ export default function CheckOutline({ asked, words, contact, onCode, onEmail, c
     <>
       <dl className="wizard-facts">
         <div><dt>{asked.file ? 'Your app' : 'Your website'}</dt><dd className="is-open">{asked.file ? `${asked.file.name}, ${sizeOf(asked.file.size)}` : asked.site}</dd></div>
+        {asked.team && <div><dt>{words.team[0]}</dt><dd className="is-open">{words.team[1]}</dd></div>}
       </dl>
       <ol className="check-steps">
         {words.steps.map(({ name, text }, n) => <li key={name} aria-current={n === 0 ? 'step' : undefined}><b>{name}</b><span>{text}</span></li>)}

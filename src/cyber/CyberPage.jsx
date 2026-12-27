@@ -5,6 +5,7 @@ import Compare from '../components/Compare.jsx'
 import Contacted from '../components/Contacted.jsx'
 import { installReveal } from '../components/enhance.js'
 import Faq from '../components/Faq.jsx'
+import { fromBreachKit } from '../components/handOver.js'
 import Hero from '../components/Hero.jsx'
 import NightEnding from '../components/NightEnding.jsx'
 import PinnedSteps from '../components/PinnedSteps.jsx'
@@ -50,6 +51,13 @@ export default function CyberPage() {
       setSession(now)
       if (said && now.signedIn) { setCame(said); setOpen(true) }
     }, () => {})
+  }, [])
+  // From BreachKit: the website typed there opens the steps here. Without one, the input is ready to type in.
+  useEffect(() => {
+    const team = fromBreachKit(window.location.hash)
+    if (!team) return
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    if (team.site) { setAsked({ site: team.site, team: true }); setOpen(true) } else document.getElementById('check').focus()
   }, [])
   const label = session.signedIn ? page.resume : page.open
 

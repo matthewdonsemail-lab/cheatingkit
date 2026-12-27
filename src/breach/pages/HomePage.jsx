@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
 import Compare from '../../components/Compare.jsx'
 import Contacted from '../../components/Contacted.jsx'
 import Faq from '../../components/Faq.jsx'
 import { logos } from '../../components/funds/logos.js'
+import { toCyberKit } from '../../components/handOver.js'
 import Hero from '../../components/Hero.jsx'
 import StackCards from '../../components/StackCards.jsx'
 import TeamGlobe from '../../components/TeamGlobe.jsx'
@@ -16,8 +16,6 @@ import Ending from '../Ending.jsx'
 import OldAccount from '../OldAccount.jsx'
 import Ranking from '../Ranking.jsx'
 import { ask } from '../reportCopy.js'
-import { getSession } from '../reportApi.js'
-import ReportWizard from '../ReportWizard.jsx'
 import Unlock from '../Unlock.jsx'
 import { drawContact, times as contactTimes, weak } from '../scenes/contact.js'
 import { drawPour, drawRows, ripple } from '../scenes/fields.js'
@@ -29,12 +27,9 @@ const pictures = { mails: drawMails, route: drawDoors, crowd: drawCrowd, years: 
 const check = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, title, text, picture: <Picture draw={pictures[id]} scale={1 / 3} /> })) }
 
 export default function HomePage() {
-  const [asked, setAsked] = useState(null) // from the input, until the wizard closes
-  const [session, setSession] = useState({})
-  useEffect(() => { getSession().then(setSession, () => {}) }, [])
   return (
     <>
-      <Hero {...hero} proof={{ ...hero.proof, logos }} scene={<OldAccount />} form={<CheckForm words={ask} onSend={setAsked}><a href="#contacted">Did we contact you?</a></CheckForm>} />
+      <Hero {...hero} proof={{ ...hero.proof, logos }} scene={<OldAccount />} form={<CheckForm words={ask} onSend={({ site }) => window.location.assign(toCyberKit(site))}><a href="#contacted">Did we contact you?</a></CheckForm>} />
       <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawContact} times={contactTimes} weak={weak} />
       <TeamGlobe id="why" content={partners} scene={drawLeaks} />
       <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawTeam} times={times} at={points} />
@@ -45,7 +40,6 @@ export default function HomePage() {
       <StackCards id="outcomes" {...outcomes} pattern={ripple} />
       <Faq items={faq} />
       <Ending />
-      <ReportWizard asked={asked} open={Boolean(asked)} session={session} onSession={setSession} onClose={() => setAsked(null)} />
     </>
   )
 }
