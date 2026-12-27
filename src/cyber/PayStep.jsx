@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
 import { billing, checkout, saveReader } from './reportApi.js'
-import { errors, plans } from './reportCopy.js'
+import PixelMark from '../components/PixelMark.jsx'
+import { rich } from '../components/rich.jsx'
+import { errors, gets, plans } from './reportCopy.js'
 
 const LATER = { pastDue: 'Open my billing page', refunded: null }
 
@@ -55,7 +57,6 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
   if (!pay.open) return <><p>{errors.noPayments}</p><div className="button-row">{back}</div></>
   return (
     <form onSubmit={submit}>
-      <p>You get <span className="slab">every place</span> and <mark>every fix</mark>, and a new report every two weeks.</p>
       <fieldset className="wizard-plans">
         <legend className="sr-only">Plan</legend>
         {plans.map(({ first, ...plan }) => ({ ...plan, ...(pay.first && first) })).map(({ id, name, tag, was, price, per, about }) => (
@@ -65,6 +66,9 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
           </label>
         ))}
       </fieldset>
+      <ul className="wizard-gets" aria-label="What you get">
+        {gets.map(({ text, later }) => <li key={text} className={later && 'is-later'}><i>{!later && <PixelMark shape="tick" />}</i><span>{rich(text)}{later && <mark>{later}</mark>}</span></li>)}
+      </ul>
       {!pay.reader && (
         <div className="wizard-reader">
           <label className="wizard-field"><span>Your name</span>{field('name', { autoComplete: 'name', maxLength: 120, required: true })}</label>
