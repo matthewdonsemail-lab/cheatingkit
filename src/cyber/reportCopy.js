@@ -14,8 +14,9 @@ export const page = {
 
 // The prices are Stripe's. These words have to say the same.
 export const plans = [
-  { id: 'year', name: 'Yearly', price: '$1,500', per: 'a year', about: '$125 a month, paid once a year' },
-  { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like' },
+  { id: 'year', name: 'Yearly', was: '$1,800', price: '$299', per: 'a year', about: 'Twelve months at $150 would be $1,800' },
+  // first: what a company that never paid sees, as long as the server says the offer is on
+  { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like', first: { tag: 'Limited time only', was: '$150', price: '$24.97', per: 'first month', about: 'Then $150 a month. Stop whenever you like' } },
 ]
 
 // The cards beside the payment form. The pictures in the middle three are examples; the first card is the company's own report.
@@ -36,7 +37,7 @@ export const ask = {
   placeholder: 'example.com',
   send: 'Check my website',
   upload: 'Or upload your app',
-  note: '==Free to check==. Full report from [[$150 a month]].',
+  note: '==Limited time only==: first month [[$24.97]]. Then $150 a month. It’s free to check.',
   problems: {
     notASite: 'Enter your website’s address, like example.com.',
     personal: 'Enter your company’s website, or use your work email.',
@@ -95,11 +96,17 @@ export const checkStep = {
   again: 'Try again',
 }
 
+// The code somebody who came by themselves gets with their results, to come back with.
+export const comeBack = {
+  label: 'Your code to come back',
+  text: ({ until }) => `Next time, use “Open your report” with your website and this code${until ? `. It works until ${until}` : ''}. We won’t need to read anything again.`,
+}
+
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
 
 export const errors = {
   noMatch: 'That website and code don’t match. Check both against our message and try again.',
-  used: 'This code has already been used. Reply to our message for a new one, or use a DNS record instead.',
+  used: 'That didn’t open it. The code has run out, or the email isn’t the one you signed up with. Reply to our message for a new code.',
   expired: 'This code is more than 30 days old. Reply to our message for a new one, or use a DNS record instead.',
   tooMany: 'That’s too many tries. Wait a while, then try again.',
   notASite: 'Enter your website’s address, like example.com.',
@@ -117,9 +124,9 @@ export const errors = {
   confirmFirst: 'Your confirmation ran out after 30 minutes. Enter your website and confirm your email again.',
   notReady: 'Your results aren’t ready yet. Wait a moment, then try again.',
   askUs: 'We can’t check this website from here. Talk to us and we’ll look at it together.',
-  signInAgain: 'You were signed out after 30 minutes. Enter your website on the front page and confirm your email again.',
-  signIn: 'You were signed out after 30 minutes. Reply to our message for a new code, or use a DNS record.',
-  emailNeeded: 'This code was used before. To get back in, add the email you gave us then.',
+  signInAgain: 'You were signed out after 30 minutes. Get back in with your code, or confirm your email again on the front page.',
+  signIn: 'You were signed out after 30 minutes. Use your code again to get back in.',
+  emailNeeded: 'To get back in, add the email you signed up with too.',
   readerNeeded: 'Add your name and an email address that works.',
   payFirst: 'This opens when the report is paid for.',
   notPaidYet: 'Stripe hasn’t told us about your payment yet. If you paid, wait a minute and check again. You won’t be charged twice.',

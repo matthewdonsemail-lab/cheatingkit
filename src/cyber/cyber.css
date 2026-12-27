@@ -117,8 +117,8 @@
 .wizard-field input::placeholder { color: var(--muted); }
 .wizard-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .wizard-field small { color: var(--muted); font-size: .8125rem; }
-.wizard-plans { display: grid; margin: 0; padding: 0; border: 1px solid #484848; }
-.wizard-plans label { display: grid; grid-template-columns: 1.25rem 1fr auto; align-items: center; gap: .15rem .9rem; padding: 1rem 1.1rem; background: var(--panel); cursor: pointer; }
+.wizard-plans { display: grid; min-width: 0; margin: 0; padding: 0; border: 1px solid #484848; }
+.wizard-plans label { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) auto; align-items: center; gap: .15rem .9rem; padding: 1rem 1.1rem; background: var(--panel); cursor: pointer; }
 .wizard-plans label + label { border-top: 1px solid #484848; }
 .wizard-plans input { grid-row: span 2; width: 1.1rem; height: 1.1rem; margin: 0; border: 2px solid #6b6b6b; border-radius: 0; background: var(--ink); appearance: none; }
 .wizard-plans input:checked { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--ink); }
@@ -128,6 +128,11 @@
 .wizard-plans b { font: 700 1.375rem/1 var(--font-mono); letter-spacing: -.05em; }
 .wizard-plans b small { margin-left: .4rem; color: var(--soft); font: 400 .8125rem/1 var(--font-sans, Inter, sans-serif); letter-spacing: 0; }
 .wizard-plans em { grid-column: 2 / -1; color: var(--soft); font-size: .875rem; font-style: normal; line-height: 1.4; }
+.wizard-plans s { margin-right: .6rem; color: var(--soft); font-size: 1rem; font-weight: 400; }
+.wizard-plans mark { margin-left: .6rem; padding: .15rem .4rem; background: var(--accent); color: var(--ink); font: 500 .75rem/1.2 var(--font-mono); white-space: nowrap; }
+@media (max-width: 480px) { .wizard-plans mark { display: table; margin: .3rem 0 0; } .wizard-plans b { text-align: right; } .wizard-plans b small { display: block; margin: .35rem 0 0; } }
+.wizard-keep { display: grid; gap: .5rem; min-width: 0; margin-top: 1.5rem; }
+.wizard-keep p { margin: 0; color: var(--soft); font-size: .875rem; }
 .wizard-reader { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
 .wizard-reader label { align-content: start; }
 .wizard-reader label:last-child { grid-column: 1 / -1; }

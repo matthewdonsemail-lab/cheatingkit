@@ -4,11 +4,11 @@ import CheckOutline from '../components/CheckOutline.jsx'
 import CheckStep from '../components/CheckStep.jsx'
 import EmailStep from '../components/EmailStep.jsx'
 import { contact } from '../data/links.js'
-import EnterStep from './EnterStep.jsx'
+import EnterStep, { CopyLine } from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
 import { billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
-import { checkStep, emailStep, errors, outline, steps } from './reportCopy.js'
+import { checkStep, comeBack, emailStep, errors, outline, steps } from './reportCopy.js'
 import issueCards from './issueCards.js'
 import ReportFrame, { framed } from './ReportFrame.jsx'
 import RunChecklist from './RunChecklist.jsx'
@@ -40,6 +40,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const [summary, setSummary] = useState(null)
   const [report, setReport] = useState('')
   const [own, setOwn] = useState(false) // they came by themselves, so there is no message of ours to answer
+  const [keep, setKeep] = useState(null) // the code they come back with, and its last day
   const [isRead, setIsRead] = useState(false) // their check is ready
   const pay = session.pay
   const locked = Boolean(pay && !pay.paid)
@@ -116,7 +117,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
       setView('enter')
     }
   }
-  const finish = () => { leave().catch(() => {}); back(null); onClose() }
+  const finish = () => { leave().catch(() => {}); setKeep(null); back(null); onClose() }
 
   // Opening carries on from a session the server still holds, for example after a refresh.
   useEffect(() => {
@@ -174,7 +175,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           {view === 'email' && asked && <EmailStep asked={asked} confirmed={session.confirmed} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(confirmed) => onSession({ ...session, confirmed })} onGo={canStart ? () => { setIsRead(false); setView('check') } : undefined} contact={contact} />}
           {view === 'check' && asked && (
             <CheckStep site={asked.site} words={checkStep} errors={errors} start={startCheck} contact={contact}
-              look={lookAtCheck} onReady={setIsRead} onOpen={async () => { await openCheck(); setOwn(true); await opened() }} />
+              look={lookAtCheck} onReady={setIsRead} onOpen={async () => { setKeep(await openCheck()); setOwn(true); await opened() }} />
           )}
           {(view === 'enter' || busy) && (
             <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} />
@@ -197,6 +198,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
             <>
               <p>We {summary.looked}. This is the outline. {locked ? 'If we found problems, the most urgent one is open to read. The rest of the report opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
               <SummaryStep summary={summary} />
+              {keep?.code && <div className="wizard-keep"><CopyLine label={comeBack.label} value={keep.code} /><p>{comeBack.text(keep)}</p></div>}
               {problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}
               <div className="button-row"><button type="button" className="button button-solid" onClick={showReport}>{locked ? 'See the report' : 'See the full report'}<Arrow /></button>{pay?.paid && <button type="button" className="button button-outline" onClick={toBilling}>Billing</button>}<button type="button" className="button button-outline" onClick={finish}>Finish and sign out</button></div>
             </>
