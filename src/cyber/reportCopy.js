@@ -63,6 +63,8 @@ export const outline = {
   // when the server can email a code
   emailOnly: 'You can confirm your email now. The check itself can’t start here yet.',
   next: 'Confirm my email',
+  wait: 'One moment.',
+  retry: 'Try again',
 }
 
 // Its second step.
@@ -86,9 +88,11 @@ export const emailStep = {
 export const checkStep = {
   title: 'We’re reading it.',
   titleReady: 'Your results are ready.',
+  titleNotRead: 'We couldn’t read it.',
   going: 'Most checks take less than five minutes. You can close this page. To come back, enter your website and confirm your email again.',
   ready: 'You see how much we found first. The exact places and fixes open when you pay.',
-  late: 'This is taking longer than it should. Your website may not let us read it.',
+  late: 'This is taking longer than it should. It still goes on, and you can close this page.',
+  notRead: 'We tried three times and could not read your website. It may be down, or it does not let us in. You pay nothing.',
   parts: [
     { name: 'Your app', text: 'We look for one your customers can install.' },
     { name: 'Your website', text: 'We read the code it serves.' },
@@ -124,7 +128,7 @@ export const errors = {
   dnsStartAgain: 'That record has run out. Start again to get a new one.',
   dnsUnavailable: 'We couldn’t look up your DNS just now. Try again in a minute.',
   noReport: 'Your record is right, but we don’t have a report for this website.',
-  confirmFirst: 'Your confirmation ran out after 30 minutes. Enter your website and confirm your email again.',
+  confirmFirst: 'Your confirmation ran out after 30 minutes. Confirm your email again.',
   notReady: 'Your results aren’t ready yet. Wait a moment, then try again.',
   askUs: 'We can’t check this website from here. Talk to us and we’ll look at it together.',
   signInAgain: 'You were signed out after 30 minutes. Get back in with your code, or confirm your email again on the front page.',

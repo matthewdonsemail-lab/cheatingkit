@@ -4,6 +4,8 @@ import { errors, stages } from './reportCopy.js'
 import EnterStep from './EnterStep.jsx'
 import WizardBar from '../components/WizardBar.jsx'
 import WizardScene from '../components/WizardScene.jsx'
+import { breachFlow } from '../components/flows.js'
+import { useFlow } from '../components/useFlow.js'
 import { locked } from '../components/wizardScenes.js'
 
 const closed = locked('your team')
@@ -18,12 +20,12 @@ const STAGE = { enter: 0, checking: 0, full: 1 }
 export default function ReportWizard({ open, session, onClose, onSession }) {
   const dialog = useRef(null)
   const heading = useRef(null)
-  const [view, setView] = useState('enter')
+  const [{ view }, go] = useFlow(breachFlow)
   const [form, setForm] = useState(BLANK)
   const [problem, setProblem] = useState(null)
   const [report, setReport] = useState('')
 
-  const back = (why) => { setProblem(why); setReport(''); onSession({}); setView('enter') }
+  const back = (why) => { setProblem(why); setReport(''); onSession({}); go('SIGNED_OUT') }
 
   const showReport = async () => {
     setProblem(null)
@@ -31,16 +33,16 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
       // the report scrolls under the header, so the report's own header isn't needed
       setReport((await getReport()).replace('</head>', '<style>.top{display:none}</style></head>'))
       onSession({ signedIn: true })
-      setView('full')
+      go('OPENED')
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
-      else { setProblem(error.message); setView('enter') }
+      else { setProblem(error.message); go('REFUSED') }
     }
   }
 
   const submit = async () => {
     setProblem(null)
-    setView('checking')
+    go('SEND')
     try {
       const [answer] = await Promise.allSettled([enter(form.website, form.code), pause(beat() * 2)])
       if (answer.status === 'rejected') throw answer.reason
@@ -48,7 +50,7 @@ export default function ReportWizard({ open, session, onClose, onSession }) {
       await showReport()
     } catch (error) {
       setProblem(error.message)
-      setView('enter')
+      go('REFUSED')
     }
   }
 

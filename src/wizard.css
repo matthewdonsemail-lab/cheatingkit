@@ -96,6 +96,9 @@
 .home .wizard-copy .install-command { min-width: 0; margin: 0; border: 1px solid #383838; background: var(--panel); }
 .home .wizard-text p.wizard-problem { padding: .85rem 1rem; border: 1px solid var(--paper); color: var(--paper); }
 
+/* Only on your own computer: what stands in for something real. */
+.home .wizard-text p.wizard-here { padding: .85rem 1rem; border: 1px dashed var(--accent); color: var(--paper); }
+
 .home .wizard .days { flex: none; }
 .home .wizard .days-bars { height: 8.5rem; }
 .day-hits { position: absolute; inset: 0; display: grid; gap: clamp(.25rem, .9vw, .8rem); padding-inline: 1rem; }

@@ -4,11 +4,14 @@ import CheckOutline from '../components/CheckOutline.jsx'
 import CheckStep from '../components/CheckStep.jsx'
 import EmailStep from '../components/EmailStep.jsx'
 import KeepCode from '../components/KeepCode.jsx'
+import { covers } from '../components/checkInput.js'
 import { letter } from '../components/blockArt.js'
 import WizardBar from '../components/WizardBar.jsx'
 import WizardScene from '../components/WizardScene.jsx'
 import { locked } from '../components/wizardScenes.js'
 import { contact } from '../data/links.js'
+import { useFlow } from '../components/useFlow.js'
+import { checkFlow } from './checkFlow.js'
 import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
@@ -31,8 +34,8 @@ const BLANK = { website: '', code: '' }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 const beat = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650)
 
-// view: enter, checking, reading, stopped, summary, pay, paying or full. Without a paywall the server says nothing about paying,
-// and pay and paying never come up.
+// view: which window is open. checkFlow.js has them all, and every way between them. Without a paywall the server says nothing about
+// paying, and pay and paying never come up.
 const STAGE = { plan: 0, email: 1, check: 2, enter: 0, checking: 0, reading: 1, stopped: 1, summary: 2, pay: 2, paying: 2, full: 3 }
 
 const AHEAD = ['plan', 'email', 'check'] // before there is anything to read
@@ -42,7 +45,7 @@ const AHEAD = ['plan', 'email', 'check'] // before there is anything to read
 export default function ReportWizard({ asked, open, session, came, onClose, onSession }) {
   const dialog = useRef(null)
   const heading = useRef(null)
-  const [view, setView] = useState('enter')
+  const [{ view, inside: checkAt }, go] = useFlow(checkFlow)
   const [form, setForm] = useState(BLANK)
   const [dns, setDns] = useState(false)
   const [problem, setProblem] = useState(null)
@@ -51,47 +54,47 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const [report, setReport] = useState('')
   const [own, setOwn] = useState(false) // they came by themselves, so there is no message of ours to answer
   const [keep, setKeep] = useState(null) // the code they come back with, and its last day
-  const [isRead, setIsRead] = useState(false) // their check is ready
+  const isRead = checkAt === 'ready'
   const pay = session.pay
   const locked = Boolean(pay && !pay.paid)
 
-  const back = (why) => { setProblem(why === 'signIn' && own ? 'signInAgain' : why); setSummary(null); setReport(''); onSession({ inbound: session.inbound, confirmed: session.confirmed, checks: session.checks }); setView('enter') }
+  const back = (why) => { setProblem(why === 'signIn' && own ? 'signInAgain' : why); setSummary(null); setReport(''); onSession({ signedIn: false, inbound: session.inbound, confirmed: session.confirmed, checks: session.checks }); go('SIGNED_OUT') }
   const showSummary = async () => {
     setSummary(await getSummary())
     onSession(await getSession())
-    setView('summary')
+    go('SUMMARY')
   }
+  // The server forgets that a report was put together when it starts again, so then it is put together again.
+  const wrong = ({ message }) => { if (message === 'signIn') back('signIn'); else if (message === 'runFirst') read(); else setProblem(message) }
+  const toSummary = () => { setProblem(null); return showSummary().catch(wrong) }
   const showReport = async () => {
     setProblem(null)
     try {
       setReport(framed(await getReport()))
-      setView('full')
-    } catch (error) {
-      if (error.message === 'signIn') back('signIn')
-      else setProblem(error.message)
-    }
+      go('REPORT')
+    } catch (error) { wrong(error) }
   }
   const read = async () => {
     setProgress({ at: {}, percent: 0 })
-    setView('reading')
+    go('READ')
     try {
       await run(({ step, percent, ...more }) => setProgress((old) => ({ at: { ...old.at, [step]: more }, percent })))
       onSession(await getSession())
     } catch (error) {
       if (error.message === 'signIn') back('signIn')
-      else setView((old) => { if (old === 'reading') { setProblem(error.message); return 'stopped' } return old }) // the picture can still be on its way when they read on
+      else { setProblem(error.message); go('FAILED') } // ignored when they read on while the picture was still on its way
     }
   }
   // Back from Stripe. Its message to our server can take a moment, so ask a few times.
   const paid = async () => {
     setProblem(null)
-    setView('paying')
+    go('PAID')
     try {
       for (let tries = 0; tries < 4; tries += 1) {
         if (tries) await pause(2000)
         const { pay: now } = await checkPayment()
         onSession({ ...session, pay: now })
-        if (now.paid) return session.ready ? await showSummary() : await read()
+        if (now.paid) return session.ready ? await toSummary() : await read()
       }
       setProblem('notPaidYet')
     } catch (error) {
@@ -104,7 +107,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
       const now = await getSession()
       onSession(now)
       if (!now.signedIn) back('signIn')
-      else if (now.pay?.paid) await showSummary()
+      else if (now.pay?.paid) await toSummary()
     } catch (error) { setProblem(error.message) }
   }
   const toBilling = () => billing().then(({ url }) => window.location.assign(url), (error) => setProblem(error.message))
@@ -116,7 +119,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   }
   const submit = async () => {
     setProblem(null)
-    setView('checking')
+    go('SEND')
     try {
       const [answer] = await Promise.allSettled([enter(form.website, form.code, form.email), pause(beat() * 2)])
       if (answer.status === 'rejected') throw answer.reason
@@ -124,23 +127,44 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
     } catch (error) {
       setProblem(error.message)
       if (error.message === 'emailNeeded') setForm((old) => ({ ...old, email: old.email || '' }))
-      setView('enter')
+      go('REFUSED')
     }
   }
   const finish = () => { leave().catch(() => {}); setKeep(null); back(null); onClose() }
+
+  // What this server can do. The page asks when it loads; when that went wrong, or isn't back yet, the window asks again.
+  const known = 'signedIn' in session
+  const askServer = async () => {
+    setProblem(null)
+    try { onSession(await getSession()) } catch (error) { setProblem(error.message) }
+  }
+  useEffect(() => { if (open && !known) askServer() }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Opening carries on from a session the server still holds, for example after a refresh.
   useEffect(() => {
     const element = dialog.current
     if (!open) { if (element.open) element.close(); return }
     if (!element.open) element.showModal()
-    if (asked) { setView('plan'); return }
-    if (AHEAD.includes(view)) setView('enter')
+    if (asked) { setProblem(null); go('ASKED'); return }
+    if (AHEAD.includes(view)) go('REOPENED')
     else if (view !== 'enter') return
     if (came === 'yes' && session.signedIn) paid()
-    else if (session.ready) showSummary().catch((error) => back(error.message))
+    else if (session.ready) toSummary()
     else if (session.signedIn) read()
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, known]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Their confirmation lasts 30 minutes and is for one company, so a check can ask for it again.
+  const confirmed = covers(session.confirmed, asked?.site) ? session.confirmed : ''
+  const sure = (work) => async (...more) => {
+    try { return await work(...more) } catch (error) {
+      if (['confirmFirst', 'emailElsewhere'].includes(error.message)) {
+        onSession((old) => ({ ...old, confirmed: '' }))
+        setProblem(error.message)
+        go('CONFIRM_AGAIN')
+      }
+      throw error
+    }
+  }
 
   const busy = view === 'checking'
   const canStart = Boolean(session.checks && asked?.site) // an uploaded file can't be sent yet
@@ -150,8 +174,8 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
   const ready = [progress.at.all, progress.at.report].some((step) => step?.state === 'done')
   const scene = {
     plan: { ...app, card: { title: 'Your check', rows: [[asked?.file ? 'Your app' : 'Your website', 'Added', 'ok'], ['Your work email', 'Next'], ['Results', 'Last']] } },
-    email: { ...mail, card: { title: 'Your work email', rows: [['Your domain', session.confirmed ? 'Confirmed' : 'Next', session.confirmed && 'ok'], ['Results', 'Last']] } },
-    check: { ...(isRead ? written : app), card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : 'Next', isRead && 'ok']] } },
+    email: { ...mail, card: { title: 'Your work email', rows: [['Your domain', confirmed ? 'Confirmed' : 'Next', confirmed && 'ok'], ['Results', 'Last']] } },
+    check: { ...(isRead ? written : app), card: { title: 'Your check', rows: [['Your website', isRead ? 'Read' : checkAt === 'notRead' ? 'Not read' : 'Reading', isRead && 'ok'], ['Results', isRead ? 'Ready' : checkAt === 'notRead' ? 'None' : 'Next', isRead && 'ok']] } },
     enter: { ...closed, card: { title: dns ? 'Your domain' : 'Our message to you', rows: [['Your website', form.website ? 'Added' : 'Needed', form.website && 'ok'], dns ? ['DNS record', 'Needed'] : ['Access code', form.code ? 'Added' : 'Needed', form.code && 'ok']] } },
     checking: { ...closed, card: { title: 'Checking', rows: [['Website and code', 'Checking']] } },
     reading: ready ? written : app,
@@ -160,7 +184,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
     summary: { ...written, cards: view === 'summary' ? issueCards(summary) : undefined },
   }[view]
   const title = {
-    plan: outline.title, email: emailStep.title, check: isRead ? checkStep.titleReady : checkStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
+    plan: outline.title, email: emailStep.title, check: isRead ? checkStep.titleReady : checkAt === 'notRead' ? checkStep.titleNotRead : checkStep.title, enter: 'Open your report.', checking: 'Open your report.', reading: 'What we found.', stopped: 'We had to stop.',
     summary: summary?.name, pay: 'Open the whole report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
   }[view]
 
@@ -169,9 +193,9 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
       <WizardBar brand="cyberkit" names={AHEAD.includes(view) ? outline.steps.map(({ short }) => short) : stages} stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
         {view === 'full' && (
           <>
-            <button type="button" className="button button-outline" onClick={() => setView('summary')}>Back<span>to summary</span></button>
+            <button type="button" className="button button-outline" onClick={() => go('SUMMARY')}>Back<span>to summary</span></button>
             {locked
-              ? <button type="button" className="button button-solid" onClick={() => { setProblem(null); setView('pay') }}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Open the whole report'}</button>
+              ? <button type="button" className="button button-solid" onClick={() => { setProblem(null); go('PAY') }}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Open the whole report'}</button>
               : <><a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a><SendToAgent /></>}
           </>
         )}
@@ -181,11 +205,11 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
         {scene && <WizardScene {...scene} />}
         <div className="wizard-text is-offer">
           <h2 id="wizard-title" className={view === 'full' ? 'sr-only' : undefined} ref={heading} tabIndex={-1}>{title}</h2>
-          {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); setView('enter') }} onEmail={session.inbound ? () => setView('email') : undefined} canStart={canStart} />}
-          {view === 'email' && asked && <EmailStep asked={asked} confirmed={session.confirmed} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(confirmed) => onSession({ ...session, confirmed })} onGo={canStart ? () => { setIsRead(false); setView('check') } : undefined} contact={contact} />}
+          {view === 'plan' && asked && <CheckOutline asked={asked} words={outline} contact={contact} onCode={() => { setForm({ ...BLANK, website: asked.site || '' }); setProblem(null); go('HAVE_CODE') }} onEmail={session.inbound ? () => go('EMAIL') : undefined} canStart={canStart} waiting={!known} problem={!known && problem && (errors[problem] || errors.failed)} onRetry={askServer} />}
+          {view === 'email' && asked && <EmailStep asked={asked} confirmed={confirmed} first={problem} words={emailStep} errors={errors} start={startEmail} check={checkEmail} onConfirmed={(domain) => { setProblem(null); onSession({ ...session, confirmed: domain }) }} onGo={canStart ? () => go('START') : undefined} contact={contact} />}
           {view === 'check' && asked && (
-            <CheckStep site={asked.site} words={checkStep} errors={errors} start={startCheck} contact={contact}
-              look={lookAtCheck} onReady={setIsRead} onOpen={async () => { setKeep(await openCheck()); setOwn(true); await opened() }} />
+            <CheckStep site={asked.site} words={checkStep} errors={errors} start={sure(startCheck)} contact={contact}
+              look={sure(lookAtCheck)} onLook={(state) => go({ type: 'LOOKED', state })} onOpen={async () => { setKeep(await sure(openCheck)()); setOwn(true); await opened() }} />
           )}
           {(view === 'enter' || busy) && (
             <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} />
@@ -195,7 +219,8 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
               <p>We already had these results. The only thing we open now is your front page, for the cover.</p>
               <RunChecklist at={progress.at} />
               <p className="sr-only" role="status">{now ? `Reading: ${now.name}` : ready ? 'Your report is ready.' : ''}</p>
-              {ready && <div className="button-row"><button type="button" className="button button-solid" onClick={() => showSummary().catch((error) => back(error.message))} autoFocus>See the summary<Arrow /></button></div>}
+              {ready && problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}
+              {ready && <div className="button-row"><button type="button" className="button button-solid" onClick={toSummary} autoFocus>See the summary<Arrow /></button></div>}
             </>
           )}
           {view === 'stopped' && (
@@ -218,7 +243,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
             ? (
               <>
                 <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>
-                <div className="button-row"><button type="button" className="button button-solid" onClick={paid}>Check again<Arrow /></button><button type="button" className="button button-outline" onClick={() => (session.ready ? showSummary() : read())}>Back to the report</button></div>
+                <div className="button-row"><button type="button" className="button button-solid" onClick={paid}>Check again<Arrow /></button><button type="button" className="button button-outline" onClick={() => (session.ready ? toSummary() : read())}>Back to the report</button></div>
               </>
             )
             : <p role="status">One moment. We’re asking Stripe.</p>)}
