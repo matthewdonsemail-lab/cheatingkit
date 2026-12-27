@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { prerender } from './scripts/maintenance/prerender-product.mjs'
+import { reportProxy } from './scripts/maintenance/report-proxy.mjs'
 
 // The report page for breach.cheatingkit.com. Its own small build, mirroring vite.cyber.config.js:
 // it uses the landing's components, fonts and styles. `npx vite build -c vite.breach.config.js`
@@ -25,7 +26,7 @@ export default defineConfig(({ command }) => ({
   // Only the fonts are needed from public/, not the landing's installers and robots.txt.
   publicDir: command === 'serve' ? resolve(here, 'public') : false,
   build: { outDir: resolve(here, 'dist-breach'), emptyOutDir: true },
-  server: { host: '127.0.0.1', fs: { allow: [here] }, proxy: { '/api': 'http://127.0.0.1:8791' } },
+  server: { host: '127.0.0.1', fs: { allow: [here] }, proxy: reportProxy('http://127.0.0.1:8791') },
   plugins: [
     react(),
     tailwindcss(),
