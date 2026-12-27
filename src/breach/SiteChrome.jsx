@@ -4,7 +4,7 @@ import { footer, nav } from './data/site.js'
 // Header + footer for the BreachKit marketing pages. Plain anchors: each route is
 // its own page served by the SPA's index.html, so a click is an ordinary navigation.
 // The check page passes its own button; elsewhere #open makes that page open its form straight away.
-export function SiteHeader({ action = <Button href="/check/#open">Check your exposure</Button> }) {
+export function SiteHeader({ action = <Button href="/check/#open" tone="outline">Open your report</Button> }) {
   return (
     <header className="site-header">
       <div className="header-bar">
