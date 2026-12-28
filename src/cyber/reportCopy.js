@@ -189,7 +189,7 @@ export const errors = {
   askUs: 'We can’t check this website from here. Talk to us and we’ll look at it together.',
   signInAgain: 'You were signed out after 30 minutes. Get back in with your code, or confirm your email again on the front page.',
   signIn: 'You were signed out after 30 minutes. Use your code again to get back in.',
-  emailNeeded: 'To get back in, add the email you signed up with too.',
+  emailNeeded: 'Add your email too. If you’ve signed up before, use the same one.',
   readerNeeded: 'Add your name and an email address that works.',
   payFirst: 'This opens when the report is paid for.',
   notPaidYet: 'Stripe hasn’t told us about your payment yet. If you paid, wait a minute and check again. You won’t be charged twice.',
