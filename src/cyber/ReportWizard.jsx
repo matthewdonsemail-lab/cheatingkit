@@ -231,7 +231,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           )}
           {view === 'reading' && (
             <>
-              <p>We already had these results. The only thing we open now is your front page, for the cover.</p>
+              <p>We already had these results. When there is a picture to take, it’s your front page, for the cover.</p>
               <RunChecklist at={progress.at} />
               <p className="sr-only" role="status">{now ? `Reading: ${now.name}` : ready ? 'Your report is ready.' : ''}</p>
               {ready && problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}
@@ -246,7 +246,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
           )}
           {view === 'summary' && (
             <>
-              <p>{locked ? 'The most urgent problem is open to read. The rest opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
+              <p>{locked ? 'Your most urgent problem is open to read, with its fix. The rest opens when you pay.' : 'The full report has the exact places and fixes.'}</p>
               <SummaryStep summary={summary} />
               {keep?.code && <KeepCode keep={keep} words={comeBack} />}
               {problem && <p className="wizard-problem" role="alert">{errors[problem] || errors.failed}</p>}

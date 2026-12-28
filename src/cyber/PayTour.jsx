@@ -17,9 +17,9 @@ function Locked({ summary }) {
   const worst = ['critical', 'high', 'medium', 'low', 'unknown'].find((level) => severity[level])
   const rows = [
     ['Summary', 'Open', 'is-open'],
-    worst && [count(severity[worst], ...(worst === 'unknown' ? ['problem without a level', 'problems without a level'] : [`${worst} problem`, `${worst} problems`])), 'Locked'],
+    worst && [count(severity[worst], ...(worst === 'unknown' ? ['problem without a level', 'problems without a level'] : [`${worst} problem`, `${worst} problems`])), 'Most urgent open', 'is-open'],
     keys > 0 && [count(keys, 'key anyone can read', 'keys anyone can read'), 'Locked'],
-    fixable > 0 && [count(fixable, 'fix ready', 'fixes ready'), 'Locked'],
+    fixable > 0 && [count(fixable, 'fix ready', 'fixes ready'), 'Most urgent fixed'],
   ].filter(Boolean)
   return <dl>{rows.map(([what, state, look]) => <div key={what} className={look}><dt>{what}</dt><dd>{state}</dd></div>)}</dl>
 }

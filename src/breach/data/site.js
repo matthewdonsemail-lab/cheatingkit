@@ -39,11 +39,11 @@ export const hero = {
 }
 
 export const faq = [
-  { q: 'Who is this for?', a: 'Companies that want to know which of their people are in a known breach, starting with whoever has production access.' },
+  { q: 'Who is this for?', a: 'Companies that want to know which of their people are in a known breach, starting with whoever is likely to have production access.' },
   { q: 'What does it cost?', a: 'Nothing extra. For a limited time, the breach report on your team is ==included free== in your CyberKit report. CyberKit checks your website and app too.' },
-  { q: 'Did you contact us?', a: 'If we wrote to you, it’s to offer your company a check against known breaches. We don’t say who was found in a message. Your report opens with your website and the code we give you.' },
+  { q: 'Did you contact us?', a: 'If we wrote to you, it’s to offer your company a check against known breaches. We don’t say who was found in a message. Your report opens with your website and the code we give you, once one of us has confirmed who’s asking and who at your company allowed it.' },
   { q: 'Do you store our passwords?', a: 'Never in a form anyone can read. We keep ==the fact that one leaked==. If a password is ever stored, it’s only as a one-way hash, and we never show it.' },
-  { q: 'Where does the data come from?', a: 'Our list of breaches comes from posts on ==deep web forums== and from public lists. For your report, we look only for the work emails and usernames your team has published.' },
+  { q: 'Where does the data come from?', a: 'Our list of breaches comes from posts on ==deep web forums== and from public lists. For your report, we look for the work emails and usernames your team has published, and for people sent to us on your company’s behalf.' },
   { q: 'Does a match mean someone was hacked?', a: 'No. It means their details were in a breach somewhere else. A username match is less certain than an email, because someone else can use the same name.' },
   { q: 'What if you can’t check someone?', a: 'Your report says the check ==isn’t finished==. It never counts that as clear.' },
   { q: 'Is this a people search?', a: 'No. Each report covers one company’s own team. Before we show a result, one of us confirms who’s asking and who at the company allowed it.' },
@@ -102,7 +102,7 @@ export const data = {
       { id: 'what', name: 'What leaked', text: 'An email, a password or something else. The password itself is never shown.' },
       { id: 'reach', name: 'What they can reach', text: 'Whether that person likely has production access, so you know what’s at risk.' },
       { id: 'fix', name: 'How to fix it', text: 'The next step for each person: change the password, add a second sign-in step, review access.' },
-      { id: 'private', name: 'Kept private', text: 'It opens with your website and the code we give you, and shows your company only.' },
+      { id: 'private', name: 'Kept private', text: 'It opens with your website and the code we give you, once one of us has confirmed who’s asking and who at your company allowed it, and shows your company only.' },
     ],
   },
 }
