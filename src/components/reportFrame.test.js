@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { framed, SANDBOX } from '../cyber/ReportFrame.jsx'
+import { bookHere, framed, SANDBOX } from '../cyber/ReportFrame.jsx'
 
 const page = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>x</title></head><body><a href="#keys">Keys</a><a href="https://cal.com/x">Call</a></body></html>'
 
@@ -16,4 +16,17 @@ test('the report can never run a script', () => {
 test('a link of the menu stays in the report', () => {
   expect(framed(page)).toContain('<a href="about:srcdoc#keys">')
   expect(framed(page)).toContain('<a href="https://cal.com/x">')
+})
+
+test('book a call in the report opens our own steps, and no other link does', () => {
+  const press = (inside) => {
+    let stopped = false
+    globalThis.window = { location: { hash: '' } }
+    bookHere({ target: { closest: (what) => (what === '.call a.button' ? inside : null) }, preventDefault: () => { stopped = true } })
+    const { hash } = globalThis.window.location
+    delete globalThis.window
+    return [stopped, hash]
+  }
+  expect(press({})).toEqual([true, '#meet'])
+  expect(press(null)).toEqual([false, ''])
 })
