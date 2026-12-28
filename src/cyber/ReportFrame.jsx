@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { contact } from '../data/links.js'
 
 // The report holds text from other people's software, so it runs no script, and it must stay that way: NEVER add allow-scripts.
 // allow-same-origin only lets this page reach in, to scroll it with Lenis and to place its cards. It also gives the report our own
@@ -115,6 +116,14 @@ async function enhance(frame, left) {
   left.addEventListener('abort', () => stop())
 }
 
+// The report's own "Book a call" opens our steps over the report (components/MeetWizard.jsx). In Safari, which hears nothing in there,
+// it is a link to the same steps in a new tab.
+export const bookHere = (event) => {
+  if (!event.target.closest('.call a.button')) return
+  event.preventDefault()
+  window.location.hash = contact
+}
+
 // onPart: which locked part they are at. onLocked: they pressed on one (not in Safari, which hears nothing in there).
 export default function ReportFrame({ report, title, onPart = () => {}, onLocked }) {
   const leaving = useRef(null)
@@ -124,6 +133,7 @@ export default function ReportFrame({ report, title, onPart = () => {}, onLocked
     leaving.current = new AbortController()
     follow(event.currentTarget, leaving.current.signal, onPart)
     if (onLocked) event.currentTarget.contentDocument?.addEventListener('click', ({ target }) => { const lock = target.closest('.locked'); if (lock) onLocked(lock.closest('section')?.id) }, { signal: leaving.current.signal })
+    event.currentTarget.contentDocument?.addEventListener('click', bookHere, { signal: leaving.current.signal })
     enhance(event.currentTarget, leaving.current.signal).catch(() => {}) // the report works without it
   }
   return <iframe srcDoc={report} title={title} sandbox={SANDBOX} onLoad={load} />
