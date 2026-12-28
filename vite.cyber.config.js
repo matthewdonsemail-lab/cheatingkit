@@ -29,7 +29,7 @@ export default defineConfig(({ command }) => ({
       closeBundle: async () => {
         const out = resolve(here, 'dist-cyber')
         cpSync(resolve(here, 'public', fonts), resolve(out, fonts), { recursive: true })
-        for (const name of ['og.png', 'llms.txt', 'robots.txt', 'sitemap.xml']) cpSync(resolve(here, 'cyber', name), resolve(out, name))
+        for (const name of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'logo', 'og.png', 'llms.txt', 'robots.txt', 'sitemap.xml']) cpSync(resolve(here, 'cyber', name), resolve(out, name), { recursive: true })
         await prerender(here, '/src/cyber/CyberPage.jsx', [{ file: resolve(out, 'index.html'), path: '/' }])
       },
     },

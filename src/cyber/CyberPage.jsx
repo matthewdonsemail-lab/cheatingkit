@@ -18,6 +18,7 @@ import Bento from '../components/visuals/Bento.jsx'
 import Picture from '../components/visuals/Picture.jsx'
 import WorkFeatures from '../components/WorkFeatures.jsx'
 import { contact } from '../data/links.js'
+import CyberMark from './CyberMark.jsx'
 import SiteTour from './SiteTour.jsx'
 import { logos } from '../components/funds/logos.js'
 import { bento, contactCards, contacted, engagement, features, workCards } from './artCopy.js'
@@ -67,7 +68,7 @@ export default function CyberPage() {
     <div className="home cyber">
       <header className="site-header">
         <div className="header-bar">
-          <a href="/" className="wordmark" aria-label="CyberKit home">cyberkit</a>
+          <a href="/" className="wordmark" aria-label="CyberKit home"><CyberMark />cyberkit</a>
           <nav className="header-nav" aria-label="Primary"><a href="#work">What we do</a><a href="#binary">How we read a file</a><a href="#faq">Questions</a></nav>
           <div className="header-actions"><button type="button" className="button button-outline" onClick={() => setOpen(true)}>{label}</button></div>
         </div>
