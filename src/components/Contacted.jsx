@@ -12,8 +12,9 @@ import { useSlowScroll } from './useSlowScroll.js'
 const LENGTH = 1 // screens of scrolling for each step
 
 // For people we've written to: what happened, why, and what comes next.
+// children: more buttons beside the last one.
 // times: when the scene's picture turns into the next one, and when each card row fills (SceneCards.jsx).
-export default function Contacted({ id, content = contacted, cards = contactCards, scene = drawContact, times = contactTimes, weak = { text: 'Updates', at: weakPoint } }) {
+export default function Contacted({ id, content = contacted, cards = contactCards, scene = drawContact, times = contactTimes, weak = { text: 'Updates', at: weakPoint }, children }) {
   const { title, body, steps, note, cta, href } = content
   const section = useRef(null)
   const canvas = useRef(null)
@@ -52,7 +53,7 @@ export default function Contacted({ id, content = contacted, cards = contactCard
                 </li>
               ))}
             </ol>
-            <div className="contacted-end"><p>{note}</p><Button href={href} arrow>{cta}</Button></div>
+            <div className="contacted-end"><p>{note}</p><div className="button-row">{children}<Button href={href} arrow>{cta}</Button></div></div>
           </div>
           <div className="work-scene" aria-hidden="true">
             <div className="work-view">

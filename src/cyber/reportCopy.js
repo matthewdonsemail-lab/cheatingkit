@@ -5,7 +5,7 @@ export const page = {
   title: ['Find your security holes', 'before hackers do.'],
   words: ['hackers', 'AI agents'], // the first one stands in the title
   body: 'You get [[each problem]] and ==the fix==.',
-  open: 'Open your report',
+  open: 'I have a code', // only for companies we wrote to, and whoever kept the code from their results
   resume: 'Back to your report',
   ask: 'Did we contact you?',
   also: { text: 'Free breach report on your team via BreachKit', more: 'Click to find out more', href: 'https://breach.cheatingkit.com/' },
@@ -62,7 +62,7 @@ export const tour = {
 export const ask = {
   label: 'Your website',
   placeholder: 'example.com',
-  send: 'Check my website',
+  send: 'Check my website', // the buttons at the top and at the bottom say it too, and lead to the input
   upload: 'Or upload your app',
   note: '==Limited time only==: first month [[$24.97]]. Then $150 a month. It’s free to check.',
   problems: {

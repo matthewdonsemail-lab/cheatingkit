@@ -21,7 +21,7 @@ function Website({ value, onChange }) {
   )
 }
 
-function CodeForm({ form, setForm, problem, busy, onSubmit, onDns }) {
+function CodeForm({ form, setForm, problem, busy, onSubmit, onDns, onNoCode }) {
   return (
     <form onSubmit={(event) => { event.preventDefault(); onSubmit() }}>
       <p>Use <span className="slab">your website</span> and <mark>your code</mark>.</p>
@@ -41,6 +41,7 @@ function CodeForm({ form, setForm, problem, busy, onSubmit, onDns }) {
       <div className="button-row">
         <button type="submit" className="button button-solid" disabled={busy}>{busy ? 'Checking' : 'Open my report'}<Arrow /></button>
         <button type="button" className="button button-outline" onClick={onDns}>Use a DNS record instead</button>
+        <button type="button" className="button button-outline" onClick={onNoCode}>I don’t have a code</button>
       </div>
       {!problem && <Backers proof={proof} />}
     </form>
@@ -93,8 +94,8 @@ function DnsForm({ form, setForm, onOpened, onBack }) {
   )
 }
 
-export default function EnterStep({ dns, setDns, form, setForm, problem, busy, onSubmit, onOpened }) {
+export default function EnterStep({ dns, setDns, form, setForm, problem, busy, onSubmit, onOpened, onNoCode }) {
   return dns
     ? <DnsForm form={form} setForm={setForm} onOpened={onOpened} onBack={() => setDns(false)} />
-    : <CodeForm form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={onSubmit} onDns={() => setDns(true)} />
+    : <CodeForm form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={onSubmit} onDns={() => setDns(true)} onNoCode={onNoCode} />
 }

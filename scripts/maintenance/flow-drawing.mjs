@@ -19,7 +19,7 @@ export const moves = {
   ASKED: 'website typed on the front page', EMAIL: 'confirm my email', HAVE_CODE: 'we wrote to you', START: 'email confirmed', CONFIRM_AGAIN: 'the confirmation ran out', READ: 'open it', SEND: 'send', REFUSED: 'no match', PAID: 'back from Stripe',
   SUMMARY: 'see the summary', FAILED: 'it broke', REPORT: 'see the report', PAY: 'open the whole report', OPENED: 'it opens', NEXT: 'next', BACK: 'back', EMAIL_WRONG: 'the address is wrong', BOOKED: 'book', DONE: 'done', LOOKED: '',
 }
-const EVERYWHERE = { SIGNED_OUT: 'Signed out, or “Finish and sign out”', REOPENED: 'Closed, then opened with the button at the top' } // said under the drawing: as lines they cross everything
+const EVERYWHERE = { SIGNED_OUT: 'Signed out, or “Finish and sign out”', REOPENED: 'Closed, then opened with “I have a code”' } // said under the drawing: as lines they cross everything
 
 const all = (node) => [node, ...node.children.flatMap(all)]
 export const nodesOf = (flow) => all(toDirectedGraph(flow)).filter(({ stateNode }) => stateNode.parent)
