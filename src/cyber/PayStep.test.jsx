@@ -15,14 +15,18 @@ test('the payment step has a promo code field and an Apply button', () => {
   expect(html).toContain('Go to payment')
 })
 
-test('a working code replaces the yearly price, and monthly only when the code sets one', () => {
+test('a working code replaces the yearly price, and monthly only when the code sets one, with the normal price slashed beside it', () => {
   const both = plansWith({ code: 'BLOOD', yearPrice: 14900, monthPrice: 1900 })
-  expect(both.find((p) => p.id === 'year').price).toBe('$149')
+  const year = both.find((p) => p.id === 'year')
+  expect(year.price).toBe('$149')
+  expect(year.was).toBe('$299')
   const month = both.find((p) => p.id === 'month')
   expect(month.price).toBe('$19')
+  expect(month.was).toBe('$150')
   expect(month.first).toBeNull()
   const yearOnly = plansWith({ code: 'HACKMAS', yearPrice: 12900, monthPrice: null })
   expect(yearOnly.find((p) => p.id === 'year').price).toBe('$129')
+  expect(yearOnly.find((p) => p.id === 'year').was).toBe('$299')
   expect(yearOnly.find((p) => p.id === 'month').price).toBe('$150')
   expect(yearOnly.find((p) => p.id === 'month').first).toBeTruthy()
   expect(plansWith(null)).toEqual(plans)

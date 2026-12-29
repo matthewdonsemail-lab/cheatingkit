@@ -12,9 +12,10 @@ const LATER = { pastDue: 'Open my billing page', refunded: null }
 // US cents as the page writes a price: $149, or $24.97 when it has cents.
 export const dollars = (cents) => cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`
 // The plans as the page shows them with a working code: yearly takes the code's price; monthly only when the code sets one.
+// The normal price stays beside it, slashed, so the new discount is plain to see.
 export const plansWith = (applied) => plans.map(({ id, ...plan }) => {
   const cents = applied && (id === 'year' ? applied.yearPrice : applied.monthPrice)
-  return { id, ...plan, ...(cents != null && { price: dollars(cents), was: null, first: null }) }
+  return { id, ...plan, ...(cents != null && { price: dollars(cents), was: plan.price, first: null }) }
 })
 
 // Who is reading, and which plan. Stripe's own page takes the card. pay: what the server says about this company's subscription.
