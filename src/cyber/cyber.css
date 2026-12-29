@@ -1,6 +1,6 @@
 /* CyberKit is orange. The same orange is in main.jsx for the canvases. */
 :root { --accent: #ff8a3d; --focus: #ff8a3d; --accent-deep: #43240f; --accent-dim: #2a1a10; --accent-ink: #110f0d; }
-.cyber .site-header .wordmark { display: flex; align-items: center; gap: .5rem; }
+.cyber .site-header a.wordmark { display: flex; align-items: center; gap: .5rem; }
 .cyber-mark { width: 1.125rem; height: 1.125rem; }
 
 /* The button beside the box says what goes in it. */
