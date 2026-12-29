@@ -167,6 +167,16 @@ export const comeBack = {
 
 export const stages = ['Your details', 'Reading', 'Summary', 'Full report']
 
+// The promo code field on the payment step.
+export const promoStep = {
+  label: 'Promo code',
+  placeholder: 'Enter a code',
+  apply: 'Apply',
+  checking: 'Checking',
+  applied: (code) => `${code} applied.`,
+  remove: 'Remove',
+}
+
 export const errors = {
   noMatch: 'That website and code don’t match. Check both against our message and try again.',
   used: 'That didn’t open it. The code has run out, or the email isn’t the one you signed up with. Reply to our message for a new code.',
@@ -198,6 +208,9 @@ export const errors = {
   refunded: 'Your payment was given back, so the report is locked. Reply to our message if you want it open again.',
   noPayments: 'You can’t pay here yet. Talk to us and we’ll sort it out.',
   stripeUnavailable: 'We couldn’t reach Stripe just now. Nothing was charged. Try again in a minute.',
+  promoEmpty: 'Enter a promo code first.',
+  promoWrong: 'That promo code isn’t right. Check it and try again.',
+  promoRevoked: 'That promo code is no longer active.',
   busy: 'Other reports are being read right now. Try again in a moment.',
   offline: 'We couldn’t reach the server. Check your connection and try again.',
   failed: 'Something went wrong on our side. Try again.',

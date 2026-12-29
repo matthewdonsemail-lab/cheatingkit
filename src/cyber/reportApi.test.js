@@ -55,3 +55,34 @@ test('a file name is read from the header, and falls back to the old one', () =>
   expect(copyName(null, 'pdf')).toBe('security-report.pdf')
   expect(copyName(null, 'html')).toBe('security-report.html')
 })
+
+test('promo checks a code, and checkout sends the applied code with the plan', async () => {
+  const { promo, checkout } = await import('./reportApi.js')
+  const calls = []
+  const real = globalThis.fetch
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) })
+    return new Response('{"code":"BLOOD","yearPrice":14900,"monthPrice":1900}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+  }
+  try {
+    expect(await promo(' blood ')).toEqual({ code: 'BLOOD', yearPrice: 14900, monthPrice: 1900 })
+    expect(calls.at(-1)).toEqual({ url: '/api/promo', body: { code: ' blood ' } })
+    await checkout('year', 'BLOOD')
+    expect(calls.at(-1)).toEqual({ url: '/api/checkout', body: { plan: 'year', promo: 'BLOOD' } })
+    await checkout('month')
+    expect(calls.at(-1).body).toEqual({ plan: 'month' })
+  } finally {
+    globalThis.fetch = real
+  }
+})
+
+test('a wrong or revoked promo code comes back as the server word, so the page can say it', async () => {
+  const { promo } = await import('./reportApi.js')
+  const real = globalThis.fetch
+  globalThis.fetch = async () => new Response('{"error":"promoWrong"}', { status: 403, headers: { 'Content-Type': 'application/json' } })
+  try {
+    await expect(promo('NOPE')).rejects.toThrow('promoWrong')
+  } finally {
+    globalThis.fetch = real
+  }
+})
