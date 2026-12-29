@@ -6,7 +6,7 @@ Every window a visitor can open runs on a state machine (XState). A move that is
 flowchart LR
   breach["BreachKit's page"] -->|website typed there| cyber["CyberKit's page"]
   cyber -->|website typed| check["The check"]
-  cyber -->|open your report| report["The report"]
+  cyber -->|I have a code| report["The report"]
   check -->|ready| report
   report -->|pay| stripe["Stripe's own page"]
   stripe -->|back| report
@@ -70,7 +70,7 @@ flowchart TD
   end
 ```
 
-Closed, then opened with the button at the top: goes to “Open your report: website and code”.
+Closed, then opened with “I have a code”: goes to “Open your report: website and code”.
 
 Signed out, or “Finish and sign out”: goes to “Open your report: website and code”.
 

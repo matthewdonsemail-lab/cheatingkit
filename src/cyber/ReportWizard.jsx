@@ -45,8 +45,9 @@ const STAGE = { plan: 0, email: 1, check: 2, enter: 0, checking: 0, reading: 1, 
 const AHEAD = ['plan', 'email', 'check'] // before there is anything to read
 
 // came: 'yes' or 'no' when the visitor just came back from Stripe's page.
+// onNoCode: they are at the code and have none, so they go to the front page's input.
 // asked: { site } or { file } from the front page's input. It opens on the outline of the steps, and is sent nowhere.
-export default function ReportWizard({ asked, open, session, came, onClose, onSession }) {
+export default function ReportWizard({ asked, open, session, came, onClose, onNoCode, onSession }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const [{ view, inside: checkAt }, go] = useFlow(checkFlow)
@@ -204,8 +205,9 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
     summary: summary?.name, pay: 'Get the full report.', paying: 'Checking your payment.', full: locked ? 'Your report, locked.' : 'Your full report.',
   }[view]
 
+  // The browser says "closed" a moment later. When it is open again by then, that is about the last time.
   return (
-    <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={onClose}>
+    <dialog ref={dialog} className={`wizard is-${view}`} aria-labelledby="wizard-title" onClose={() => { if (!dialog.current.open) onClose() }}>
       <WizardBar brand="cyberkit" names={AHEAD.includes(view) ? outline.steps.map(({ short }) => short) : stages} stage={STAGE[view]} through={STAGE[view] + (view === 'reading' ? progress.percent / 100 : 1)} onClose={onClose}>
         {view === 'full' && (
           <>
@@ -228,7 +230,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onSe
               look={sure(lookAtCheck)} onLook={(state, steps) => { setLive(state === 'going' || state === 'late' ? steps : null); go({ type: 'LOOKED', state }) }} onOpen={async () => { setKeep(await sure(openCheck)()); setOwn(true); await opened() }} />
           )}
           {(view === 'enter' || busy) && (
-            <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} />
+            <EnterStep dns={dns} setDns={setDns} form={form} setForm={setForm} problem={problem} busy={busy} onSubmit={submit} onOpened={opened} onNoCode={onNoCode} />
           )}
           {view === 'reading' && (
             <>

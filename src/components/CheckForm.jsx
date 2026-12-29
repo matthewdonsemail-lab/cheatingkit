@@ -5,7 +5,7 @@ import { APP_FILES, readFile, readText } from './checkInput.js'
 
 // The input on the front page: a line of text with a send button and, where words.upload is set, a file instead.
 // onSend gets { site } or { file: { name, size } }.
-// children: a small link beside the upload.
+// children: small links and buttons beside the upload.
 export default function CheckForm({ words, onSend, children }) {
   const [text, setText] = useState('')
   const [problem, setProblem] = useState(null)

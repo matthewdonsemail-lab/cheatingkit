@@ -35,11 +35,11 @@ export const faq = [
   { q: 'Is this an attack?', a: 'No. ==You don’t need to panic.== We look for problems like this so they can be fixed before someone uses them to cause harm.' },
   { q: 'What do you look at?', a: 'What you already give to everyone: the app your customers download and the code your website sends to a browser. We don’t sign in to your team’s accounts.' },
   { q: 'What do you do with a key you find?', a: 'We may send it to its provider once, in a ==read-only request==, to see if it still works. We don’t change or download anything with it. Your report shows only part of the key.' },
-  { q: 'How do I open my report?', a: 'With your website and the code we gave you. It works for 30 days, as often as you like. If it has run out, you can use a DNS record instead.' },
+  { q: 'How do I open my report?', a: 'With your website and the code we gave you. No code? Check your website at the top of this page, and you get one with your results. A code works for 30 days, as often as you like. If it has run out, you can use a DNS record instead.' },
   { q: 'How do I know the message is from you?', a: 'Ask us through the link on this page. Don’t send passwords or private details to anyone, including us, to prove who you are.' },
 ]
 
 export const ending = {
-  title: ['Open your', 'report.'],
-  body: 'Use your website and the code from our message. If you have questions, talk to us.',
+  title: ['Check your', 'website.'],
+  body: 'It’s free to check. You need your website and your work email. If you have questions, talk to us.',
 }
