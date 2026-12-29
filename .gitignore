@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-cyber/
+dist-breach/
 film/build/
 .release/
 .DS_Store

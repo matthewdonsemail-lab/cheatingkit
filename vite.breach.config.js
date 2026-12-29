@@ -26,7 +26,7 @@ export default defineConfig(({ command }) => ({
   // Only the fonts are needed from public/, not the landing's installers and robots.txt.
   publicDir: command === 'serve' ? resolve(here, 'public') : false,
   build: { outDir: resolve(here, 'dist-breach'), emptyOutDir: true },
-  server: { host: '127.0.0.1', fs: { allow: [here] }, proxy: reportProxy('http://127.0.0.1:8791') },
+  server: { host: '127.0.0.1', port: 5175, strictPort: true, fs: { allow: [here] }, proxy: reportProxy('http://127.0.0.1:8791') },
   plugins: [
     react(),
     tailwindcss(),
@@ -47,7 +47,13 @@ export default defineConfig(({ command }) => ({
             .replaceAll(homeText, text)
             .replace(/(rel="canonical" href="|og:url" content=")[^"]*/g, `$1https://breach.cheatingkit.com/${page}/`))
         }
-        await prerender(here, '/src/breach/App.jsx', ['', ...Object.keys(pages)].map((page) => ({ file: resolve(out, page, 'index.html'), path: `/${page}` })))
+        mkdirSync(resolve(out, 'pricing'), { recursive: true })
+        writeFileSync(resolve(out, 'pricing', 'index.html'), home
+          .replaceAll(homeTitle, 'CyberKit pricing | $150 a month or $299 a year')
+          .replaceAll(homeText, 'CyberKit finds the security problems in what you ship. See how much we found for free, then pay $150 a month or $299 a year to open the full report.')
+          .replace(/(rel="canonical" href="|og:url" content=")[^"]*/g, '$1https://cyber.cheatingkit.com/pricing/')
+          .replace('<head>', '<head>\n    <meta http-equiv="refresh" content="0; url=https://cyber.cheatingkit.com/pricing/" />'))
+        await prerender(here, '/src/breach/App.jsx', ['', ...Object.keys(pages), 'pricing'].map((page) => ({ file: resolve(out, page, 'index.html'), path: `/${page}` })))
       },
     },
   ],

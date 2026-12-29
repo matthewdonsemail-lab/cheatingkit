@@ -11,7 +11,7 @@ export function SiteHeader({ action = <Button href={toCyberKit()} tone="outline"
       <div className="header-bar">
         <a href="/" className="wordmark" aria-label="BreachKit home">breachkit</a>
         <nav className="header-nav" aria-label="Primary">
-          {nav.map(({ label, to }) => <a key={label} href={to}>{label}</a>)}
+          {nav.map(({ label, to, href }) => <a key={label} href={to || href}>{label}</a>)}
         </nav>
         <div className="header-actions">{action}</div>
       </div>

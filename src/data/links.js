@@ -1,4 +1,7 @@
 // Navigation shared by every page.
+import { toCyberKitPricing } from '../components/handOver.js'
+
+export const pricing = toCyberKitPricing()
 export const repo = 'https://github.com/matthewdonsemail-lab/cheatingkit'
 export const contact = '#meet' // the steps to book a call (components/MeetWizard.jsx)
 export const log = 'https://log.listeningkit.com'
@@ -55,6 +58,7 @@ export const footer = [
       { label: 'Source', href: repo },
       { label: 'Contributors', href: `${repo}/graphs/contributors` },
       { label: 'MIT license', href: 'https://opensource.org/license/mit' },
+      { label: 'Pricing', href: pricing },
       { label: 'Get in touch', href: contact },
     ],
   },

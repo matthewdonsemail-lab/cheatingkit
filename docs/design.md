@@ -50,3 +50,7 @@ The header is `--accent-dim`. The drifting squares are large and at full strengt
 
 - A card shows one row at a time and sits under the picture.
 - A short swipe has to move the steps. Nothing may pull the page back to where the swipe began.
+
+## Pricing hero & plan cards
+
+See [`pricing-design.md`](./pricing-design.md) for the two-column `/pricing/` hero layout, in-card animated `<mark>` tags, standalone price typography, centered card-pair fine print, and the `<Backers accent />` orange slab variant.

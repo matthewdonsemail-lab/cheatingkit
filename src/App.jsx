@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from 'react'
 import DocsPage from './components/docs/DocsPage.jsx'
 import { installReveal, restOffScreen, startLenis } from './components/enhance.js'
+import { toCyberKitPricing } from './components/handOver.js'
 import Footer from './components/Footer.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
 import MeetWizard from './components/MeetWizard.jsx'
@@ -13,7 +14,11 @@ export default function App() {
   useLayoutEffect(() => installReveal(), [])
   useEffect(() => startLenis(), [])
   useEffect(() => restOffScreen(), [])
+  // Pricing is CyberKit's, on CyberKit's site. An old cheatingkit.com/pricing link goes there.
+  const pricing = under('/pricing')
+  useEffect(() => { if (pricing) window.location.replace(toCyberKitPricing()) }, [pricing])
   if (under('/docs')) return <DocsPage />
+  if (pricing) return <div className="home" />
   const product = under('/product')
 
   return (

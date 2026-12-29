@@ -2,7 +2,7 @@
 // Plain and serious, like the landing. Original copy — we mirror competitors' page
 // structure, never their words. rich() renders **bold** and ==highlight==.
 import { funds } from '../../components/funds/logos.js'
-import { toCyberKit } from '../../components/handOver.js'
+import { toCyberKit, toCyberKitPricing } from '../../components/handOver.js'
 import { contact } from '../../data/links.js'
 
 export const site = { contact, cheatingkit: 'https://cheatingkit.com/' }
@@ -11,6 +11,7 @@ export const site = { contact, cheatingkit: 'https://cheatingkit.com/' }
 export const nav = [
   { label: 'How it works', to: '/product' },
   { label: 'Our data', to: '/our-data' },
+  { label: 'Pricing', href: toCyberKitPricing() },
 ]
 export const footer = [
   {
@@ -18,6 +19,7 @@ export const footer = [
     links: [
       { label: 'How it works', to: '/product' },
       { label: 'Our data', to: '/our-data' },
+      { label: 'Pricing', href: toCyberKitPricing() },
       { label: 'Get it with CyberKit', href: toCyberKit() },
       { label: 'I have a code', to: '/check' },
     ],

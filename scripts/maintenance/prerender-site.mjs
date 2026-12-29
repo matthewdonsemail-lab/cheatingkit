@@ -51,6 +51,11 @@ try {
   writePage('/', null, App)
   writePage('/product/', product, App)
   for (const page of pages) writePage(docsHref(page.slug), page, App)
+  writePage('/pricing/', { fullTitle: 'CyberKit pricing | $150 a month or $299 a year', description: 'CyberKit finds the security problems in what you ship. See how much we found for free, then pay $150 a month or $299 a year to open the full report.' }, App)
+  const pricingFile = join(dist, 'pricing', 'index.html')
+  writeFileSync(pricingFile, readFileSync(pricingFile, 'utf8')
+    .replaceAll('https://cheatingkit.com/pricing/', 'https://cyber.cheatingkit.com/pricing/')
+    .replace('<head>', '<head>\n    <meta http-equiv="refresh" content="0; url=https://cyber.cheatingkit.com/pricing/" />'))
   const urls = ['/', '/product/', ...pages.map((page) => docsHref(page.slug))]
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join('\n')}\n</urlset>\n`
   writeFileSync(join(dist, 'sitemap.xml'), sitemap)
