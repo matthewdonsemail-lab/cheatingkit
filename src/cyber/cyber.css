@@ -31,6 +31,14 @@
 .wizard-plans s { margin-right: .6rem; color: var(--soft); font-size: 1rem; font-weight: 400; }
 .wizard-plans mark { min-height: 1.4rem; margin-left: .6rem; padding: 0 .4rem; font-size: .75rem; white-space: nowrap; }
 @media (max-width: 480px) { .wizard-plans mark { display: table; margin: .3rem 0 0; } .wizard-plans b { text-align: right; } .wizard-plans b small { display: block; margin: .35rem 0 0; } }
+.wizard-promo { display: grid; gap: .5rem; }
+.wizard-promo > label { font-size: .875rem; font-weight: 500; }
+.wizard-promo.is-applied > label::after { display: inline-block; width: .3em; height: .6em; margin-left: .6em; border: solid var(--accent); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -.1em; content: ""; }
+.wizard-promo-row { display: grid; grid-template-columns: 1fr auto; gap: .6rem; align-items: stretch; }
+.wizard-promo-row input { width: 100%; min-height: 2.75rem; padding: .45rem .85rem; border: 1px solid var(--grey); border-radius: 0; background: var(--ink); color: var(--paper); font: 400 .9375rem/1.4 var(--font-mono); text-transform: uppercase; }
+.wizard-promo-row input::placeholder { color: var(--muted); text-transform: none; }
+.wizard-promo-row input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.wizard-promo-ok { color: var(--accent); font-size: .8125rem; }
 .wizard-gets { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
 .wizard-gets li { display: grid; grid-template-columns: .9rem 1fr; gap: .75rem; font-size: .9375rem; line-height: 1.45; }
 .wizard-gets i { padding-top: .3rem; color: var(--accent); }

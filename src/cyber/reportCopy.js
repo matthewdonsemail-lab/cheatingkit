@@ -21,6 +21,27 @@ export const plans = [
   { id: 'month', name: 'Monthly', price: '$150', per: 'a month', about: 'Stop whenever you like', first: { tag: 'Limited time only', was: '$150', price: '$24.97', per: 'first month', about: 'Then $150 a month. Stop whenever you like' } },
 ]
 
+// Format US cents as dollars, leaving off .00 on whole dollars.
+export const money = (cents) => `$${(cents / 100).toLocaleString('en', cents % 100 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {})}`
+
+// The plans shown on the payment step, with either the first-month offer or a working promo code from the server.
+export const shownPlans = (first, applied) => plans.map(({ first: intro, ...plan }) => {
+  const cents = applied?.[plan.id === 'year' ? 'yearPrice' : 'monthPrice']
+  if (typeof cents === 'number' && cents > 0) {
+    return { ...plan, tag: applied.code, was: plan.price, price: money(cents) }
+  }
+  return { ...plan, ...(first && intro) }
+})
+
+export const promo = {
+  label: 'Promo code',
+  placeholder: 'Enter a code',
+  apply: 'Apply',
+  checking: 'Checking',
+  remove: 'Remove',
+  applied: (code) => `${code} is on. Your discount is shown above.`,
+}
+
 // Over the locked report, as they scroll. It says no more than the counts do: it is urgent when something is critical or high, or a key is out.
 export const gate = ({ cves, severity, keys }) => {
   const urgent = severity.critical + severity.high + keys
@@ -197,6 +218,9 @@ export const errors = {
   pastDue: 'Your last payment didn’t go through, so the report is locked. Change your card on Stripe’s page and it opens again.',
   refunded: 'Your payment was given back, so the report is locked. Reply to our message if you want it open again.',
   noPayments: 'You can’t pay here yet. Talk to us and we’ll sort it out.',
+  promoEmpty: 'Type a promo code first.',
+  promoWrong: 'That promo code didn’t match. Check the spelling, or go on at the normal price.',
+  promoRevoked: 'That promo code is over. You can still go on at the normal price.',
   stripeUnavailable: 'We couldn’t reach Stripe just now. Nothing was charged. Try again in a minute.',
   busy: 'Other reports are being read right now. Try again in a moment.',
   offline: 'We couldn’t reach the server. Check your connection and try again.',
