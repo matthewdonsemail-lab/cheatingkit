@@ -40,6 +40,13 @@ const review = { ...bento, tiles: bento.text.map(([id, title, text]) => ({ id, t
 const steps = engagement.steps.map(({ card, ...step }, n) => ({ ...step, visual: <StoryLoop draw={drawStory} times={times[2][n]} at={[2, n]} card={card} /> }))
 const reportArt = standing([scenes[0], scenes[2]]) // the app with its bad part, and the report that says where
 
+// To the input. A new visitor has no code, so nothing on the page may ask them for one before they said they have it (CyberKit issue 177).
+const toCheck = () => {
+  const input = document.getElementById('check')
+  input.scrollIntoView({ block: 'center' })
+  input.focus({ preventScroll: true })
+}
+
 export default function CyberPage() {
   const [open, setOpen] = useState(false)
   const [session, setSession] = useState({})
@@ -62,7 +69,9 @@ export default function CyberPage() {
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
     if (team.site) { setAsked({ site: team.site, team: true }); setOpen(true) } else document.getElementById('check').focus()
   }, [])
-  const label = session.signedIn ? page.resume : page.open
+  const openReport = () => setOpen(true)
+  const close = () => { setOpen(false); setCame(null); setAsked(null) }
+  const [label, start] = session.signedIn ? [page.resume, openReport] : [ask.send, toCheck]
 
   return (
     <div className="home cyber">
@@ -70,12 +79,12 @@ export default function CyberPage() {
         <div className="header-bar">
           <a href="/" className="wordmark" aria-label="CyberKit home"><CyberMark />cyberkit</a>
           <nav className="header-nav" aria-label="Primary"><a href="#work">What we do</a><a href="#binary">How we read a file</a><a href="#faq">Questions</a></nav>
-          <div className="header-actions"><button type="button" className="button button-outline" onClick={() => setOpen(true)}>{label}</button></div>
+          <div className="header-actions"><button type="button" className="button button-outline" onClick={start}>{label}</button></div>
         </div>
       </header>
       <main id="content">
-        <Hero title={page.title} words={page.words} body={page.body} offer={page.also} proof={{ ...page.proof, logos }} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a></CheckForm>} />
-        <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawContact} times={contactTimes} weak={weak} />
+        <Hero title={page.title} words={page.words} body={page.body} offer={page.also} proof={{ ...page.proof, logos }} scene={<SiteTour />} form={<CheckForm words={ask} onSend={(what) => { setAsked(what); setOpen(true) }}><a href="#contacted">{page.ask}</a><button type="button" onClick={openReport}>{page.open}</button></CheckForm>} />
+        <Contacted id="contacted" content={contacted} cards={contactCards} scene={drawContact} times={contactTimes} weak={weak}><button type="button" className="button button-outline" onClick={openReport}>{page.open}</button></Contacted>
         <TeamGlobe id="why" content={partners} scene={drawShipped} />
         <WorkFeatures id="work" items={features} label="What we do" cards={workCards} scene={drawStory} times={times} at={points} />
         <Dive />
@@ -86,11 +95,11 @@ export default function CyberPage() {
         <StackCards id="outcomes" {...outcomes} pattern={stairs} />
         <Faq items={faq} />
         <NightEnding id="contact" {...ending} art={reportArt}>
-          <button type="button" className="button button-solid" onClick={() => setOpen(true)}>{label}<Arrow /></button>
+          <button type="button" className="button button-solid" onClick={start}>{label}<Arrow /></button>
           <Button href={contact} tone="outline" arrow>Talk to us</Button>
         </NightEnding>
       </main>
-      <ReportWizard asked={asked} open={open} session={session} came={came} onSession={setSession} onClose={() => { setOpen(false); setCame(null); setAsked(null) }} />
+      <ReportWizard asked={asked} open={open} session={session} came={came} onSession={setSession} onClose={close} onNoCode={() => { close(); requestAnimationFrame(toCheck) }} />
       <MeetWizard brand="cyberkit" />
     </div>
   )

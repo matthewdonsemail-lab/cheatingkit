@@ -88,9 +88,10 @@ a:hover > .arrow, a:hover .text-link .arrow, a:hover h3 .arrow { transform: tran
 .check-line input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .check-line .button { flex: none; min-height: 3rem; }
 .check-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
-.check-file, .check-more > a { position: relative; padding-block: .35rem; color: var(--grey); font-size: .9375rem; cursor: pointer; }
-.check-more > a { text-decoration: underline; text-decoration-color: #6b6b6b; text-underline-offset: .25rem; }
-.check-more > a:hover { color: var(--paper); text-decoration-color: var(--paper); }
+.check-file, .check-more > :is(a, button) { position: relative; padding-block: .35rem; color: var(--grey); font-size: .9375rem; cursor: pointer; }
+.check-more > button { padding-inline: 0; border: 0; background: none; font-family: inherit; line-height: inherit; }
+.check-more > :is(a, button) { text-decoration: underline; text-decoration-color: #6b6b6b; text-underline-offset: .25rem; }
+.check-more > :is(a, button):hover { color: var(--paper); text-decoration-color: var(--paper); }
 .check-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .check-file span { border-bottom: 1px solid #6b6b6b; }
 .check-file:hover span { color: var(--paper); border-color: var(--paper); }
@@ -570,11 +571,11 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
 .contacted li { position: relative; border-top: 1px solid #303030; }
 .contacted li:last-child { border-bottom: 1px solid #303030; }
 .contacted .is-on::after { position: absolute; z-index: 1; right: 0; bottom: -1px; left: 0; height: 1px; background: var(--accent); transform: scaleX(clamp(0, var(--through, 0) - var(--n), 1)); transform-origin: left; content: ""; }
-.home .contacted button { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; width: 100%; padding: .85rem 0; color: var(--muted); text-align: left; transition: color .25s; }
-.home .contacted button:hover, .home .contacted .is-on button { color: var(--paper); }
-.contacted button span { font: 400 .875rem/1 var(--font-mono); }
+.home .contacted li button { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; width: 100%; padding: .85rem 0; color: var(--muted); text-align: left; transition: color .25s; }
+.home .contacted li button:hover, .home .contacted .is-on button { color: var(--paper); }
+.contacted li button span { font: 400 .875rem/1 var(--font-mono); }
 .contacted .is-on button span { color: var(--accent); }
-.contacted button b { font: 700 1.1875rem/1.2 var(--font-mono); letter-spacing: -.05em; }
+.contacted li button b { font: 700 1.1875rem/1.2 var(--font-mono); letter-spacing: -.05em; }
 .contacted-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.3, 0, .1, 1); }
 .is-on .contacted-more { grid-template-rows: 1fr; }
 .contacted-more > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility .4s; }
@@ -831,6 +832,7 @@ mark { padding: 0 .22rem; background: var(--accent); color: var(--ink); font-wei
   .funds li { font-size: .9375rem; }
   .home .contacted-text > p { margin: .7rem 0 1.1rem; font-size: 1rem; line-height: 1.45; }
   .contacted-end { gap: 1rem; margin-top: 1rem; }
+  .contacted-end:has(button) p { display: none; } /* two buttons leave no room for it */
   .evidence-list { gap: 4rem; }
   .binary { grid-template-columns: 1fr; }
   /* The notes sit under the globe, side by side. */
