@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Arrow } from '../components/Button.jsx'
-import { billing, checkout, saveReader } from './reportApi.js'
+import { billing, checkout, checkPromo, saveReader } from './reportApi.js'
 import PixelMark from '../components/PixelMark.jsx'
 import { rich } from '../components/rich.jsx'
-import { errors, gets, plans } from './reportCopy.js'
+import { errors, gets, promo as promoCopy, shownPlans } from './reportCopy.js'
 import { track } from '../components/track.js'
 import { worth } from './worth.js'
 
@@ -15,12 +15,42 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
   const [reader, setReader] = useState({ name: '', email: '' })
   const [plan, setPlan] = useState('year')
   const [busy, setBusy] = useState(false)
+  const [promoInput, setPromoInput] = useState('')
+  const [applied, setApplied] = useState(null)
+  const [promoNote, setPromoNote] = useState(null)
+  const [checkingPromo, setCheckingPromo] = useState(false)
   // Coming back with the browser's own button can show this page as it was left.
   useEffect(() => {
     const again = (event) => { if (event.persisted) setBusy(false) }
     window.addEventListener('pageshow', again)
     return () => window.removeEventListener('pageshow', again)
   }, [])
+
+  const applyPromo = async () => {
+    const raw = promoInput.trim()
+    if (!raw) {
+      setPromoNote('promoEmpty')
+      return
+    }
+    setCheckingPromo(true)
+    setPromoNote(null)
+    onProblem(null)
+    try {
+      const got = await checkPromo(raw)
+      setApplied(got)
+      setPromoInput(got.code)
+    } catch (error) {
+      setApplied(null)
+      setPromoNote(error.message)
+    }
+    setCheckingPromo(false)
+  }
+
+  const clearPromo = () => {
+    setApplied(null)
+    setPromoInput('')
+    setPromoNote(null)
+  }
 
   const go = async (work) => {
     setBusy(true)
@@ -29,7 +59,10 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
       window.location.assign((await work()).url)
     } catch (error) {
       if (['alreadyPaid', 'pastDue', 'refunded'].includes(error.message)) await onStale()
-      else onProblem(error.message)
+      else if (['promoRevoked', 'promoWrong'].includes(error.message)) {
+        setApplied(null)
+        setPromoNote(error.message)
+      } else onProblem(error.message)
       setBusy(false)
     }
   }
@@ -37,8 +70,8 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
     event.preventDefault()
     go(async () => {
       if (!pay.reader || reader.email) await saveReader(reader)
-      const page = await checkout(plan)
-      track('begin_checkout', worth(plan, pay.first))
+      const page = await checkout(plan, applied?.code)
+      track('begin_checkout', worth(plan, pay.first, applied))
       return page
     })
   }
@@ -59,17 +92,55 @@ export default function PayStep({ pay, note, onProblem, onStale, onBack }) {
     )
   }
   if (!pay.open) return <><p>{errors.noPayments}</p><div className="button-row">{back}</div></>
+  const visiblePlans = shownPlans(pay.first, applied)
+  const promoActive = Boolean(applied && promoInput.trim().toUpperCase() === applied.code)
   return (
     <form onSubmit={submit}>
       <fieldset className="wizard-plans">
         <legend className="sr-only">Plan</legend>
-        {plans.map(({ first, ...plan }) => ({ ...plan, ...(pay.first && first) })).map(({ id, name, tag, was, price, per, about }) => (
+        {visiblePlans.map(({ id, name, tag, was, price, per, about }) => (
           <label key={id}>
-            <input type="radio" name="plan" value={id} checked={plan === id} onChange={() => { setPlan(id); track('plan_chosen', worth(id, pay.first)) }} />
+            <input type="radio" name="plan" value={id} checked={plan === id} onChange={() => { setPlan(id); track('plan_chosen', worth(id, pay.first, applied)) }} />
             <span>{name}{tag && <mark>{tag}</mark>}</span><b>{was && <s><span className="sr-only">Normally </span>{was}</s>}{price}<small>{per}</small></b><em>{about}</em>
           </label>
         ))}
       </fieldset>
+      <div className={promoActive ? 'wizard-promo is-applied' : 'wizard-promo'}>
+        <label htmlFor="wizard-promo-code">{promoCopy.label}</label>
+        <div className="wizard-promo-row">
+          <input
+            id="wizard-promo-code"
+            name="promo"
+            value={promoInput}
+            placeholder={promoCopy.placeholder}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={32}
+            onChange={(event) => {
+              const next = event.target.value
+              setPromoInput(next)
+              setPromoNote(null)
+              if (applied && next.trim().toUpperCase() !== applied.code) setApplied(null)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                applyPromo()
+              }
+            }}
+          />
+          {promoActive ? (
+            <button type="button" className="button button-outline" onClick={clearPromo} disabled={busy}>{promoCopy.remove}</button>
+          ) : (
+            <button type="button" className="button button-outline" onClick={applyPromo} disabled={busy || checkingPromo || !promoInput.trim()}>
+              {checkingPromo ? promoCopy.checking : promoCopy.apply}
+            </button>
+          )}
+        </div>
+        {promoActive && <small className="wizard-promo-ok" role="status">{promoCopy.applied(applied.code)}</small>}
+        {promoNote && <p className="wizard-problem" role="alert">{errors[promoNote] || errors.failed}</p>}
+      </div>
       <ul className="wizard-gets" aria-label="What you get">
         {gets.map(({ text, later }) => <li key={text} className={later && 'is-later'}><i>{!later && <PixelMark shape="tick" />}</i><span>{rich(text)}{later && <mark>{later}</mark>}</span></li>)}
       </ul>
