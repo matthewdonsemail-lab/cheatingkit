@@ -15,12 +15,13 @@ import { checkFlow } from './checkFlow.js'
 import EnterStep from './EnterStep.jsx'
 import PayStep from './PayStep.jsx'
 import PayTour from './PayTour.jsx'
-import { atPayment, billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, SAVE, startCheck, startEmail } from './reportApi.js'
+import { atPayment, billing, checkEmail, checkPayment, enter, getReport, getSession, getSummary, leave, lookAtCheck, openCheck, run, startCheck, startEmail } from './reportApi.js'
 import { cheapest, checkStep, comeBack, emailStep, errors, outline, stages, steps } from './reportCopy.js'
 import issueCards from './issueCards.js'
 import PayGate from './PayGate.jsx'
 import ReportFrame, { framed } from './ReportFrame.jsx'
 import RunChecklist from './RunChecklist.jsx'
+import SaveCopy from './SaveCopy.jsx'
 import SendToAgent from './SendToAgent.jsx'
 import { scenes } from './scenes/contact.js'
 import SummaryStep from './SummaryStep.jsx'
@@ -213,7 +214,7 @@ export default function ReportWizard({ asked, open, session, came, onClose, onNo
             <button type="button" className="button button-outline" onClick={() => go('SUMMARY')}>Back<span>to summary</span></button>
             {locked
               ? <button type="button" className="button button-solid" onClick={() => toPay('header')}>{pay.state === 'pastDue' ? 'Pay to open it' : 'Get the full report'}</button>
-              : <><a className="button button-outline" href={SAVE} download>Save<span>a copy</span></a><SendToAgent /></>}
+              : <><SaveCopy /><SendToAgent /></>}
           </>
         )}
       </WizardBar>

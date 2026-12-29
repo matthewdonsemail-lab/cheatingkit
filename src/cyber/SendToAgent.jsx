@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { getFixes } from './reportApi.js'
+import { useMenu } from './useMenu.js'
 
 // Windows browsers drop app links longer than about 2,000 characters.
 const LONGEST = 2000
@@ -18,8 +19,7 @@ const agents = [
 ]
 
 export default function SendToAgent() {
-  const root = useRef(null)
-  const [open, setOpen] = useState(false)
+  const { open, press, menu } = useMenu()
   const [fixes, setFixes] = useState('')
   const [note, setNote] = useState('')
   // Fetched ahead: a browser only lets a click copy straight away.
@@ -33,16 +33,9 @@ export default function SendToAgent() {
       setNote('Your browser blocked the copy. Use “Save a copy” and give your agent that file.')
     }
   }
-  const leave = (event) => { if (!root.current.contains(event.relatedTarget)) setOpen(false) }
-  const escape = (event) => {
-    if (event.key !== 'Escape' || !open) return
-    event.preventDefault() // close the menu, not the report
-    setOpen(false)
-  }
   return (
-    <div className={`send${open ? ' is-open' : ''}`} ref={root} onBlur={leave} onKeyDown={escape}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && setOpen(true)} onPointerLeave={(event) => event.pointerType === 'mouse' && setOpen(false)}>
-      <button type="button" className="button button-solid" aria-expanded={open} aria-controls="send-menu" onClick={() => setOpen(true)}>Send to Agent<Icon name="chevron" /></button>
+    <div {...menu}>
+      <button type="button" className="button button-solid" aria-expanded={open} aria-controls="send-menu" onClick={press}>Send to Agent<Icon name="chevron" /></button>
       <div className="send-menu" id="send-menu">
         <div className="send-card">
           <p>Your agent gets every fix in this report.</p>

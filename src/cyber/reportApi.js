@@ -45,7 +45,49 @@ export const checkPayment = () => json('checkout/check', {})
 export const billing = () => json('billing', {})
 export const getReport = async () => (await ask('report')).text()
 export const getFixes = async () => (await ask('fixes')).text()
-export const SAVE = '/api/report?save'
+// Save a copy: the report as a PDF or as the web page. The server makes the file and names it, and it comes down as a download.
+// Every failure is an Error whose message is plain words for the person. An older server that makes no PDFs answers with the web page
+// instead, and that is a failure too, so the menu says so and the web page can still be saved.
+const WORDS = {
+  busy: 'Another PDF is being made. Try again in a minute, or save the web page.',
+  noPdf: 'We couldn’t make the PDF just now. You can still save the web page.',
+  failed: 'We couldn’t save the report. Try again.',
+  offline: 'You’re offline. Try again when you’re connected.',
+}
+const fallbackName = (format) => `security-report.${format === 'pdf' ? 'pdf' : 'html'}`
+// The name the server gave, if it gave one: `filename="acme-security-report.pdf"`.
+export const copyName = (disposition, format) => /filename="([^"]+)"/.exec(disposition || '')?.[1] || fallbackName(format)
+
+// The file the server makes for one format, as { name, blob }. Throws an Error with the words to show.
+export async function fetchCopy(format, fetcher = fetch) {
+  let response
+  try {
+    response = await fetcher(`/api/report?save=${format}`)
+  } catch {
+    throw new Error(WORDS.offline)
+  }
+  if (!response.ok) {
+    const { error } = await response.json().catch(() => ({}))
+    throw new Error(error === 'busy' ? WORDS.busy : format === 'pdf' ? WORDS.noPdf : WORDS.failed)
+  }
+  if (format === 'pdf' && !(response.headers.get('Content-Type') || '').startsWith('application/pdf')) throw new Error(WORDS.noPdf)
+  try {
+    return { name: copyName(response.headers.get('Content-Disposition'), format), blob: await response.blob() }
+  } catch {
+    throw new Error(format === 'pdf' ? WORDS.noPdf : WORDS.failed)
+  }
+}
+
+// Gives the file to the browser as a download, then lets go of it.
+export async function saveCopy(format) {
+  const { name, blob } = await fetchCopy(format)
+  const url = URL.createObjectURL(blob)
+  const link = Object.assign(document.createElement('a'), { href: url, download: name })
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
 
 // Calls onEvent({ step, state, percent }) for each line as it arrives.
 export async function run(onEvent) {
