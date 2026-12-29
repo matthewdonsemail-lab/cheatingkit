@@ -20,6 +20,7 @@
 /* Send to Agent: a card of agents under the button, like the report's other cards. */
 .send { position: relative; }
 .send-menu { position: absolute; top: 100%; right: 0; width: 19rem; padding-top: .75rem; visibility: hidden; opacity: 0; }
+#save-menu { right: auto; left: 0; } /* on a phone its button is near the left edge */
 .send.is-open .send-menu { visibility: visible; opacity: 1; }
 .send-card { border: 1px solid #484848; background: var(--panel); }
 .send-card p { margin: 0; padding: .85rem 1.25rem; color: var(--soft); font-size: .8125rem; line-height: 1.45; }
@@ -203,6 +204,7 @@
   .wizard-pair { grid-template-columns: 1fr; }
   .wizard-bar .header-actions .button > span:not(.pixel-icon) { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
   .send-menu { right: -3.25rem; width: min(19rem, calc(100vw - 2.5rem)); }
+  #save-menu { left: -4rem; }
 }
 /* Low windows and small phones: closer together, and one row of backers, so nothing scrolls. */
 @media (max-height: 48rem) and (min-width: 60.01rem) { .home .wizard-text { gap: .9rem; padding-block: 5.5rem 1.25rem; } .wizard-text form { gap: .9rem; } .home .wizard-text:has(.wizard-keep) .days { display: none; } }
