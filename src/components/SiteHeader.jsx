@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { contact, menus, repo } from '../data/links.js'
+import { contact, menus, pricing, repo } from '../data/links.js'
 import Button from './Button.jsx'
 
 function Chevron() {
@@ -51,6 +51,7 @@ export default function SiteHeader({ docs = false, home = false }) {
               {label}<Chevron />
             </button>
           ))}
+          <a href={pricing} onPointerEnter={hover(null)}>Pricing</a>
           <a href={home ? '/#faq' : '/product/#faq'} onPointerEnter={hover(null)}>FAQ</a>
         </nav>
         <div className="header-actions">
@@ -73,6 +74,7 @@ export default function SiteHeader({ docs = false, home = false }) {
         {menus.map(({ id, label, links }) => (
           <details key={id}><summary>{label}<Chevron /></summary><MenuLinks links={links} /></details>
         ))}
+        <a href={pricing}>Pricing</a>
         <a href={home ? '/#faq' : '/product/#faq'}>FAQ</a>
         <a href={repo}>GitHub</a>
       </nav>

@@ -24,6 +24,7 @@ import { logos } from '../components/funds/logos.js'
 import { bento, contactCards, contacted, engagement, features, workCards } from './artCopy.js'
 import Dive from './Dive.jsx'
 import Radar from './Radar.jsx'
+import PricingPage from './PricingPage.jsx'
 import { getSession } from './reportApi.js'
 import { ask, page } from './reportCopy.js'
 import ReportWizard from './ReportWizard.jsx'
@@ -47,7 +48,7 @@ const toCheck = () => {
   input.focus({ preventScroll: true })
 }
 
-export default function CyberPage() {
+function CyberHome() {
   const [open, setOpen] = useState(false)
   const [session, setSession] = useState({})
   const [asked, setAsked] = useState(null) // from the input, until the wizard closes
@@ -78,7 +79,7 @@ export default function CyberPage() {
       <header className="site-header">
         <div className="header-bar">
           <a href="/" className="wordmark" aria-label="CyberKit home"><CyberMark />cyberkit</a>
-          <nav className="header-nav" aria-label="Primary"><a href="#work">What we do</a><a href="#binary">How we read a file</a><a href="#faq">Questions</a></nav>
+          <nav className="header-nav" aria-label="Primary"><a href="#work">What we do</a><a href="#binary">How we read a file</a><a href="/pricing/">Pricing</a><a href="#faq">Questions</a></nav>
           <div className="header-actions"><button type="button" className="button button-outline" onClick={start}>{label}</button></div>
         </div>
       </header>
@@ -103,4 +104,9 @@ export default function CyberPage() {
       <MeetWizard brand="cyberkit" />
     </div>
   )
+}
+
+// /pricing/ is CyberKit's own page (PricingPage.jsx); the front page is CyberHome above.
+export default function CyberPage() {
+  return window.location.pathname.replace(/\/+$/, '').endsWith('/pricing') ? <PricingPage /> : <CyberHome />
 }

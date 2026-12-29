@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { installReveal, startLenis } from '../components/enhance.js'
+import { toCyberKitPricing } from '../components/handOver.js'
 import MeetWizard from '../components/MeetWizard.jsx'
 import BreachPage from './BreachPage.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -13,9 +14,12 @@ const path = () => (window.location.pathname.replace(/\/+$/, '') || '/')
 
 export default function App() {
   const p = path()
+  const pricing = p === '/pricing'
   const check = p === '/check' || p === '/report'
-  useLayoutEffect(() => (check ? undefined : installReveal()), [check])
-  useEffect(() => (check ? undefined : startLenis()), [check])
+  useLayoutEffect(() => (check || pricing ? undefined : installReveal()), [check, pricing])
+  useEffect(() => (check || pricing ? undefined : startLenis()), [check, pricing])
+  useEffect(() => { if (pricing) window.location.replace(toCyberKitPricing()) }, [pricing])
+  if (pricing) return <div className="home breach" />
   if (check) return <BreachPage />
 
   const Page = p === '/product' ? ProductPage : p === '/our-data' ? OurDataPage : HomePage
