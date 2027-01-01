@@ -5,6 +5,14 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { saveDirectKey } from './secretStore.js'
 
+// A port that is free right now. A random number can be one that Windows keeps for itself (netsh shows which).
+function freePort() {
+  const server = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() })
+  const { port } = server
+  server.stop(true)
+  return port
+}
+
 test('starts one detached proxy, reports health, and stops it', async () => {
   const home = mkdtempSync(join(tmpdir(), 'ck-proxy-'))
   const upstream = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => Response.json({ id: 'mock' }) })
@@ -17,7 +25,7 @@ test('starts one detached proxy, reports health, and stops it', async () => {
     const started = run('start', '--port', '0', '--upstream', `http://127.0.0.1:${upstream.port}/v1`)
     // The background launcher requires a fixed port so its health check can find the child.
     expect(started.status).not.toBe(0)
-    const port = 42000 + Math.floor(Math.random() * 20000)
+    const port = freePort()
     const first = run('start', '--port', String(port), '--upstream', `http://127.0.0.1:${upstream.port}/v1`)
     expect({ status: first.status, stdout: first.stdout, stderr: first.stderr }).toEqual({ status: 0, stdout: expect.any(String), stderr: '' })
     const pid = JSON.parse(readFileSync(join(home, 'proxy.json'), 'utf8')).pid
@@ -61,7 +69,7 @@ test('configured provider model and key reach a mock upstream and Codex settings
   } })
   const config = join(home, 'codex.toml')
   const entry = join(import.meta.dir, '..', 'index.ts')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   writeFileSync(config, 'model = "original-model"\n[features]\nweb_search = true\n')
   writeFileSync(join(home, 'proxy-provider.json'), JSON.stringify({ provider: 'custom-responses', upstreamBaseUrl: `http://127.0.0.1:${upstream.port}/v1`, model: 'selected-model', apiKeyEnv: 'TEST_PROVIDER_KEY' }))
   const env = { ...process.env, CHEATINGKIT_HOME: home, CHEATINGKIT_CODEX_CONFIG: config, CHEATINGKIT_CONFIG: join(import.meta.dir, '..', '..', '..', 'cheatingkit.yaml'), TEST_PROVIDER_KEY: 'provider-secret' }
@@ -93,7 +101,7 @@ test('Hermes-only install starts Chat Completions relay and restores Hermes sett
   } })
   const config = join(home, 'hermes.yaml')
   const entry = join(import.meta.dir, '..', 'index.ts')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   writeFileSync(config, 'model:\n  default: original-model\n  provider: nous\nagent:\n  max_turns: 10\n')
   writeFileSync(join(home, 'proxy-hermes-provider.json'), JSON.stringify({ upstreamBaseUrl: `http://127.0.0.1:${upstream.port}/v1`, model: 'selected-model', apiKeyEnv: 'HERMES_PROVIDER_KEY' }))
   const env = { ...process.env, CHEATINGKIT_HOME: home, CHEATINGKIT_HERMES_CONFIG: config, CHEATINGKIT_CONFIG: join(import.meta.dir, '..', '..', '..', 'cheatingkit.yaml'), HERMES_PROVIDER_KEY: 'provider-secret' }
@@ -129,7 +137,7 @@ test('Codex Anthropic profile installs translated route and restores hosted sear
   } })
   const config = join(home, 'codex.toml')
   const entry = join(import.meta.dir, '..', 'index.ts')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   const original = 'model = "original-model"\nweb_search = "cached"\n'
   writeFileSync(config, original)
   writeFileSync(join(home, 'proxy-provider.json'), JSON.stringify({ provider: 'anthropic', upstreamBaseUrl: `http://127.0.0.1:${upstream.port}/v1`, model: 'claude-test', apiKeyEnv: 'TEST_ANTHROPIC_KEY' }))
@@ -161,7 +169,7 @@ test('Codex Chat profile installs translated route, keeps Hermes destination, an
   const hermesUpstream = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => Response.json({ id: 'hermes-only' }) })
   const config = join(home, 'codex.toml')
   const entry = join(import.meta.dir, '..', 'index.ts')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   const original = 'model = "original-model"\nweb_search = "cached"\n'
   writeFileSync(config, original)
   writeFileSync(join(home, 'proxy-provider.json'), JSON.stringify({ provider: 'chat-completions', upstreamBaseUrl: `http://127.0.0.1:${upstream.port}/v1`, model: 'chat-task-model', apiKeyEnv: 'TEST_CHAT_KEY' }))
@@ -200,7 +208,7 @@ test('stored Codex API key survives restart and is removed without appearing in 
   } })
   const config = join(home, 'codex.toml')
   const entry = join(import.meta.dir, '..', 'index.ts')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   writeFileSync(config, 'model = "original-model"\n')
   saveDirectKey('codex', 'direct-key-sentinel')
   saveDirectKey('analysis', 'analysis-key-sentinel')
@@ -252,7 +260,7 @@ test('stored Hermes and Claude keys start separate routes and are removed indepe
   const hermesConfig = join(home, 'hermes.yaml')
   const claudeSettings = join(home, 'claude.json')
   const entry = join(import.meta.dir, '..', 'index.ts')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   writeFileSync(hermesConfig, 'model:\n  default: original\n  provider: nous\n')
   writeFileSync(claudeSettings, '{}\n')
   saveDirectKey('hermes', 'hermes-key-sentinel')
