@@ -1,7 +1,7 @@
 name: pages
 
-# A merge to main that passed its checks puts the pages live. cheatingkit.com goes to Cloudflare from here. The CyberKit and
-# BreachKit pages go into the "pages" release, and the server that shows them fetches them from there (deploy/README.md).
+# A merge to main that passed its checks puts the pages live, all three on Cloudflare (deploy/README.md). The CyberKit and
+# BreachKit pages also go into the "pages" release, where node03 fetches its own copy.
 on:
   workflow_run:
     workflows: [check]
@@ -86,3 +86,34 @@ jobs:
           want=$(grep -oE 'assets/index-[^"]*js' dist/index.html)
           for _ in $(seq 12); do curl -fsS https://cheatingkit.com/ | grep -qF "$want" && exit 0; sleep 5; done
           echo "::error::cheatingkit.com does not show $want"; exit 1
+
+  kits:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: deploy
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages
+      - name: Publish cyber.cheatingkit.com and breach.cheatingkit.com
+        run: |
+          tar -xzf pages.tar.gz
+          mv cyberkit dist-cyber
+          mv breachkit dist-breach
+          for kit in cyber breach; do npx --yes wrangler@4 deploy -c deploy/wrangler.jsonc -e "$kit"; done
+      - name: Look whether they are live
+        run: |
+          for kit in cyber breach; do
+            want=$(grep -oE 'assets/index-[^"]*js' "dist-$kit/index.html" | head -1)
+            for try in $(seq 12); do
+              curl -fsS "https://$kit.cheatingkit.com/" | grep -qF "$want" && break
+              [ "$try" != 12 ] || { echo "::error::$kit.cheatingkit.com does not show $want"; exit 1; }
+              sleep 5
+            done
+          done
