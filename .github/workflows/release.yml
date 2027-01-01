@@ -1,5 +1,6 @@
 name: release
 
+# npm only signs where a package came from on GitHub's own machines. This runs on Namespace, so it publishes with NPM_TOKEN.
 on:
   workflow_run:
     workflows: [check]
@@ -9,12 +10,11 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  id-token: write
 
 jobs:
   release:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
-    runs-on: ubuntu-latest
+    runs-on: nscloud-ubuntu-24.04-amd64-4x8
     steps:
       - uses: googleapis/release-please-action@v4
         id: release
@@ -41,4 +41,6 @@ jobs:
         if: steps.release.outputs.release_created
       - name: Publish stable ck to npm
         if: steps.release.outputs.release_created
-        run: npm publish ./.release/ck --tag latest --access public --provenance
+        run: npm publish ./.release/ck --tag latest --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
