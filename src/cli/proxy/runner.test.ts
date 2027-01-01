@@ -6,6 +6,14 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { runHarness } from './runner.js'
 
+// A port that is free right now. A random number can be one that Windows keeps for itself (netsh shows which).
+function freePort() {
+  const server = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() })
+  const { port } = server
+  server.stop(true)
+  return port
+}
+
 test('runner does not launch a harness when proxy startup fails', async () => {
   let launched = false
   await expect(runHarness('codex', [], { ensureProxy: async () => { throw new Error('proxy unavailable') }, spawnHarness: () => { launched = true; return new EventEmitter() as any } })).rejects.toThrow('proxy unavailable')
@@ -18,7 +26,7 @@ test('runner recovers stale proxy state before launching harness and propagates 
   const config = join(home, 'codex.toml')
   const observed = join(home, 'observed.txt')
   const harness = join(home, 'mock-harness.mjs')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   writeFileSync(config, 'model = "original"\n')
   writeFileSync(join(home, 'proxy-provider.json'), JSON.stringify({ provider: 'custom-responses', upstreamBaseUrl: 'https://example.test/v1', model: 'mock-model', apiKeyEnv: null }))
   writeFileSync(harness, `const response = await fetch('http://127.0.0.1:${port}/health'); await Bun.write(${JSON.stringify(observed)}, String(response.ok)); process.exit(7);`)
@@ -43,6 +51,6 @@ test('runner recovers stale proxy state before launching harness and propagates 
     expect(run('stop').status).toBe(0)
   } finally {
     try { process.kill(JSON.parse(readFileSync(join(home, 'proxy.json'), 'utf8')).pid) } catch {}
-    rmSync(home, { recursive: true, force: true })
+    rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
   }
 }, 60000)

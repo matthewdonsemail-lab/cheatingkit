@@ -1,0 +1,21 @@
+// The two pages on Cloudflare (README.md here). A route goes in front of the tunnel and leaves its DNS record alone.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "cheatingkit",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "cyber": {
+      "name": "cheatingkit-cyber",
+      "routes": [{ "pattern": "cyber.cheatingkit.com/*", "zone_name": "cheatingkit.com" }],
+      "assets": { "directory": "../dist-cyber", "run_worker_first": ["/api/*"] }
+    },
+    "breach": {
+      "name": "cheatingkit-breach",
+      "routes": [{ "pattern": "breach.cheatingkit.com/*", "zone_name": "cheatingkit.com" }],
+      "assets": { "directory": "../dist-breach", "run_worker_first": ["/api/*"] }
+    }
+  }
+}

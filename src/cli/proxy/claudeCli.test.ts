@@ -4,12 +4,20 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+// A port that is free right now. A random number can be one that Windows keeps for itself (netsh shows which).
+function freePort() {
+  const server = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() })
+  const { port } = server
+  server.stop(true)
+  return port
+}
+
 test('Claude-only install starts a resident proxy, changes settings and restores them', async () => {
   const home = mkdtempSync(join(tmpdir(), 'ck-claude-cli-'))
   const entry = join(import.meta.dir, '..', 'index.ts')
   const claudeSettings = join(home, 'claude-settings.json')
   const codexConfig = join(home, 'codex.toml')
-  const port = 42000 + Math.floor(Math.random() * 20000)
+  const port = freePort()
   const original = '{"theme":"dark"}\n'
   writeFileSync(claudeSettings, original)
   writeFileSync(codexConfig, 'model = "original"\n')

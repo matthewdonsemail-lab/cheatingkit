@@ -30,6 +30,7 @@ export default defineConfig(({ command }) => ({
         const out = resolve(here, 'dist-cyber')
         cpSync(resolve(here, 'public', fonts), resolve(out, fonts), { recursive: true })
         for (const name of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'logo', 'og.png', 'llms.txt', 'robots.txt', 'sitemap.xml']) cpSync(resolve(here, 'cyber', name), resolve(out, name), { recursive: true })
+        cpSync(resolve(here, 'deploy', '_headers'), resolve(out, '_headers'))
         // /pricing/ gets its own index.html, with its own title and address for link previews.
         const home = readFileSync(resolve(out, 'index.html'), 'utf8')
         const homeTitle = home.match(/<title>(.*?)<\/title>/)[1]

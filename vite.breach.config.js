@@ -37,6 +37,7 @@ export default defineConfig(({ command }) => ({
         const out = resolve(here, 'dist-breach')
         cpSync(resolve(here, 'public', fonts), resolve(out, fonts), { recursive: true })
         for (const name of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'llms.txt', 'robots.txt', 'sitemap.xml']) cpSync(resolve(here, 'breach', name), resolve(out, name))
+        cpSync(resolve(here, 'deploy', '_headers'), resolve(out, '_headers'))
         const home = readFileSync(resolve(out, 'index.html'), 'utf8')
         const homeTitle = home.match(/<title>(.*?)<\/title>/)[1]
         const homeText = home.match(/<meta name="description" content="(.*?)"/)[1]

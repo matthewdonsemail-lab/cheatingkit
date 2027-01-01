@@ -6,3 +6,4 @@ film/build/
 .release/
 .DS_Store
 *.local
+.wrangler/
